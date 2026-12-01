@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campeonato de Pilotos - Clasificación en Vivo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js para gráfico de evolución -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter & Titillium Web (estética motorsport) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Titillium+Web:ital,wght@0,600;0,700;0,900;1,700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        racing: ['"Titillium Web"', 'sans-serif'],
+                    },
+                    colors: {
+                        f1: {
+                            bg: '#0d0f14',
+                            card: '#161a23',
+                            cardHover: '#1d222e',
+                            border: '#262c3a',
+                            red: '#e10600',
+                            redHover: '#ff1e18',
+                            gold: '#f5b041',
+                            silver: '#aeb6bf',
+                            bronze: '#cd7f32'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0d0f14;
+            color: #f3f4f6;
+            overflow-x: hidden;
+        }
+        /* Detalles visuales estilo fibra de carbono / racing */
+        .racing-stripe {
+            background: repeating-linear-gradient(
+                -45deg,
+                rgba(225, 6, 0, 0.15),
+                rgba(225, 6, 0, 0.15) 10px,
+                transparent 10px,
+                transparent 20px
+            );
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0d0f14;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #262c3a;
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #e10600;
+        }
+        @keyframes pulse-fast {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.92); }
+        }
+        .live-dot {
+            animation: pulse-fast 1.5s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-f1-red selection:text-white">
+
+    <!-- Notificación Toast Flotante (Reemplazo seguro de alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Modal de PIN para Modo Admin -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-f1-card border border-f1-border rounded-2xl w-full max-w-md p-6 shadow-2xl transform transition-all">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2 h-6 bg-f1-red rounded-full"></span>
+                    <h3 class="font-racing text-xl font-bold uppercase tracking-wide text-white">Acceso Dirección de Carrera</h3>
+                </div>
+                <button onclick="closeAdminModal()" class="text-gray-400 hover:text-white p-1 rounded-lg transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <p class="text-sm text-gray-400 mb-4">Ingresá el PIN de administrador para cargar resultados de carreras, gestionar pilotos y configurar el torneo.</p>
+            
+            <div class="bg-f1-bg/80 border border-f1-border/80 rounded-xl p-3 mb-4 flex items-center justify-between text-xs">
+                <span class="text-gray-400">PIN de prueba por defecto:</span>
+                <span class="font-mono font-bold text-f1-red bg-f1-red/10 px-2.5 py-1 rounded">1234</span>
+            </div>
+
+            <form id="pin-form" onsubmit="verifyPin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">PIN de Seguridad</label>
+                    <input type="password" id="pin-input" maxlength="8" placeholder="••••" required
+                        class="w-full bg-f1-bg border border-f1-border focus:border-f1-red focus:ring-1 focus:ring-f1-red rounded-xl px-4 py-3 text-center font-mono text-2xl tracking-[0.5em] text-white outline-none transition">
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeAdminModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-f1-border text-gray-300 hover:bg-f1-cardHover font-medium text-sm transition">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-f1-red hover:bg-f1-redHover text-white font-semibold text-sm shadow-lg shadow-f1-red/25 transition">
+                        Desbloquear
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmación Personalizado -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-f1-card border border-f1-border rounded-2xl w-full max-w-md p-6 shadow-2xl">
+            <h3 id="confirm-title" class="font-racing text-xl font-bold uppercase text-white mb-2">Confirmar Acción</h3>
+            <p id="confirm-message" class="text-sm text-gray-300 mb-6">¿Estás seguro de realizar esta acción?</p>
+            <div class="flex gap-3">
+                <button id="confirm-cancel-btn" class="flex-1 py-2.5 px-4 rounded-xl border border-f1-border text-gray-300 hover:bg-f1-cardHover font-medium text-sm transition">
+                    Cancelar
+                </button>
+                <button id="confirm-ok-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-f1-red hover:bg-f1-redHover text-white font-semibold text-sm transition">
+                    Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HEADER PRINCIPAL -->
+    <header class="sticky top-0 z-40 bg-f1-bg/95 backdrop-blur-md border-b border-f1-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between py-4 gap-3">
+                <!-- Título y Badge En Vivo -->
+                <div class="flex items-center gap-3.5">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-f1-red to-red-800 flex items-center justify-center shadow-lg shadow-f1-red/20 shrink-0">
+                        <svg class="w-6 h-6 sm:w-7 sm:h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-f1-red/15 text-f1-red border border-f1-red/30">
+                                <span class="w-2 h-2 rounded-full bg-f1-red live-dot"></span>
+                                EN VIVO
+                            </span>
+                            <span id="season-subtitle" class="text-xs font-medium text-gray-400 uppercase tracking-widest">Temporada Oficial</span>
+                        </div>
+                        <div class="flex items-center gap-2 mt-0.5">
+                            <h1 id="championship-title" class="font-racing text-xl sm:text-2xl md:text-3xl font-black uppercase tracking-tight text-white">
+                                CAMPEONATO DE PILOTOS - TEMPORADA 2026
+                            </h1>
+                            <button id="edit-title-btn" onclick="editChampionshipTitle()" title="Editar nombre del torneo" class="hidden text-gray-400 hover:text-white p-1 rounded-lg bg-f1-card border border-f1-border transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botón Modo Admin -->
+                <div class="flex items-center gap-2.5 self-start sm:self-center">
+                    <button id="admin-toggle-btn" onclick="handleAdminToggle()" 
+                        class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-f1-border bg-f1-card hover:bg-f1-cardHover text-gray-200 transition shadow-sm">
+                        <svg id="admin-lock-icon" class="w-4 h-4 text-f1-red" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                        <span id="admin-btn-text">Modo Admin</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- TARJETAS DE KPI DESTACADOS -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- KPI 1: Líder del Campeonato -->
+            <div class="bg-f1-card border border-f1-border rounded-2xl p-4 sm:p-5 relative overflow-hidden group hover:border-f1-gold/50 transition">
+                <div class="absolute top-0 right-0 w-24 h-24 bg-f1-gold/5 rounded-bl-full -mr-4 -mt-4"></div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Líder del Mundial</span>
+                    <span class="p-1.5 rounded-lg bg-f1-gold/15 text-f1-gold">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    </span>
+                </div>
+                <div id="kpi-leader-name" class="font-racing text-2xl font-black text-white truncate">-</div>
+                <div id="kpi-leader-sub" class="text-xs font-semibold text-f1-gold mt-1">0 PTS</div>
+            </div>
+
+            <!-- KPI 2: Récord de Vueltas Rápidas -->
+            <div class="bg-f1-card border border-f1-border rounded-2xl p-4 sm:p-5 relative overflow-hidden group hover:border-purple-500/50 transition">
+                <div class="absolute top-0 right-0 w-24 h-24 bg-purple-500/5 rounded-bl-full -mr-4 -mt-4"></div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Rey Vuelta Rápida</span>
+                    <span class="p-1.5 rounded-lg bg-purple-500/15 text-purple-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </span>
+                </div>
+                <div id="kpi-fl-name" class="font-racing text-2xl font-black text-white truncate">-</div>
+                <div id="kpi-fl-sub" class="text-xs font-semibold text-purple-400 mt-1">0 Vueltas Rápidas</div>
+            </div>
+
+            <!-- KPI 3: Más Victorias -->
+            <div class="bg-f1-card border border-f1-border rounded-2xl p-4 sm:p-5 relative overflow-hidden group hover:border-f1-red/50 transition">
+                <div class="absolute top-0 right-0 w-24 h-24 bg-f1-red/5 rounded-bl-full -mr-4 -mt-4"></div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Más Victorias</span>
+                    <span class="p-1.5 rounded-lg bg-f1-red/15 text-f1-red">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                    </span>
+                </div>
+                <div id="kpi-wins-name" class="font-racing text-2xl font-black text-white truncate">-</div>
+                <div id="kpi-wins-sub" class="text-xs font-semibold text-f1-red mt-1">0 Grandes Premios</div>
+            </div>
+
+            <!-- KPI 4: Último Circuito Disputado -->
+            <div class="bg-f1-card border border-f1-border rounded-2xl p-4 sm:p-5 relative overflow-hidden group hover:border-emerald-500/50 transition">
+                <div class="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-bl-full -mr-4 -mt-4"></div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Último Circuito</span>
+                    <span class="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    </span>
+                </div>
+                <div id="kpi-last-circuit" class="font-racing text-2xl font-black text-white truncate">-</div>
+                <div id="kpi-last-winner" class="text-xs font-semibold text-emerald-400 mt-1">Ganador: -</div>
+            </div>
+        </section>
+
+        <!-- PANEL DE ADMINISTRACIÓN (OCULTO POR DEFECTO) -->
+        <section id="admin-panel" class="hidden bg-f1-card border-2 border-f1-red/60 rounded-2xl overflow-hidden shadow-2xl shadow-f1-red/10">
+            <div class="bg-gradient-to-r from-f1-red/20 via-f1-card to-f1-card px-5 py-3.5 border-b border-f1-border flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-f1-red text-white text-[11px] font-black uppercase tracking-wider">ADMIN</span>
+                    <h2 class="font-racing text-lg font-bold uppercase text-white tracking-wide">Panel de Control de Dirección de Carrera</h2>
+                </div>
+                <div class="flex items-center gap-2 text-xs">
+                    <button onclick="exportTournamentJSON()" class="px-3 py-1.5 rounded-lg bg-f1-bg hover:bg-f1-cardHover border border-f1-border text-gray-200 font-medium transition flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        Exportar JSON
+                    </button>
+                    <label class="px-3 py-1.5 rounded-lg bg-f1-bg hover:bg-f1-cardHover border border-f1-border text-gray-200 font-medium transition flex items-center gap-1.5 cursor-pointer">
+                        <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        Importar JSON
+                        <input type="file" id="import-json-input" accept=".json" onchange="importTournamentJSON(event)" class="hidden">
+                    </label>
+                    <button onclick="confirmResetDemo()" class="px-3 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/60 border border-red-800/60 text-red-300 font-medium transition">
+                        Reiniciar Demo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sub-pestañas del Panel Admin -->
+            <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- COLUMNA IZQUIERDA (7 cols): CARGAR NUEVA CARRERA -->
+                <div class="lg:col-span-7 bg-f1-bg/70 border border-f1-border rounded-xl p-4 sm:p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-racing text-lg font-bold uppercase text-white flex items-center gap-2">
+                            <span class="w-1.5 h-5 bg-f1-red rounded-full"></span>
+                            Cargar Resultado de Nueva Carrera
+                        </h3>
+                        <span class="text-xs text-gray-400" id="next-round-label">Ronda #4</span>
+                    </div>
+
+                    <form id="new-race-form" onsubmit="submitNewRace(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-gray-400 mb-1">Nombre del Circuito / GP *</label>
+                                <input type="text" id="race-circuit-input" required placeholder="Ej: GP de Suzuka"
+                                    class="w-full bg-f1-card border border-f1-border focus:border-f1-red rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-gray-400 mb-1">Fecha de Carrera</label>
+                                <input type="date" id="race-date-input"
+                                    class="w-full bg-f1-card border border-f1-border focus:border-f1-red rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-purple-400 mb-1">Vuelta Rápida (VR)</label>
+                                <select id="race-fl-select"
+                                    class="w-full bg-f1-card border border-f1-border focus:border-purple-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition">
+                                    <option value="">-- Ninguno --</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-amber-400 mb-1">Pole Position (Clasificación)</label>
+                                <select id="race-pole-select"
+                                    class="w-full bg-f1-card border border-f1-border focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition">
+                                    <option value="">-- Ninguno --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Opciones extra de puntuación -->
+                        <div class="flex flex-wrap items-center gap-4 bg-f1-card/60 border border-f1-border/60 rounded-xl p-3 text-xs">
+                            <label class="inline-flex items-center gap-2 cursor-pointer text-gray-300">
+                                <input type="checkbox" id="fl-point-toggle" checked class="rounded text-f1-red focus:ring-0 bg-f1-bg border-f1-border">
+                                <span>Sumar <strong>+1 pt</strong> por Vuelta Rápida (si termina en Top 10)</span>
+                            </label>
+                            <label class="inline-flex items-center gap-2 cursor-pointer text-gray-300">
+                                <input type="checkbox" id="pole-point-toggle" class="rounded text-f1-red focus:ring-0 bg-f1-bg border-f1-border">
+                                <span>Sumar <strong>+1 pt</strong> por Pole Position</span>
+                            </label>
+                        </div>
+
+                        <!-- Orden de llegada -->
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="block text-xs font-semibold uppercase text-gray-300">Orden de Llegada (Posición 1º a Último)</label>
+                                <span class="text-[11px] text-gray-400">Marcá DNF si abandonó</span>
+                            </div>
+                            <div id="race-positions-container" class="space-y-2 max-h-72 overflow-y-auto pr-1 custom-scrollbar">
+                                <!-- Se genera dinámicamente según los pilotos inscritos -->
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-3 px-5 rounded-xl bg-f1-red hover:bg-f1-redHover text-white font-racing font-bold uppercase tracking-wider text-base shadow-lg shadow-f1-red/25 transition flex items-center justify-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                            Publicar Resultados en Vivo
+                        </button>
+                    </form>
+                </div>
+
+                <!-- COLUMNA DERECHA (5 cols): GESTIÓN DE PILOTOS Y SISTEMA DE PUNTOS -->
+                <div class="lg:col-span-5 flex flex-col gap-5">
+                    
+                    <!-- Gestión de Pilotos -->
+                    <div class="bg-f1-bg/70 border border-f1-border rounded-xl p-4 sm:p-5">
+                        <h3 class="font-racing text-lg font-bold uppercase text-white flex items-center gap-2 mb-3">
+                            <span class="w-1.5 h-5 bg-emerald-500 rounded-full"></span>
+                            Parrilla de Pilotos
+                        </h3>
+
+                        <form onsubmit="addDriver(event)" class="space-y-2.5 mb-4">
+                            <div class="grid grid-cols-12 gap-2">
+                                <input type="text" id="new-driver-name" required placeholder="Nombre / Nick"
+                                    class="col-span-6 bg-f1-card border border-f1-border focus:border-emerald-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
+                                <input type="text" id="new-driver-team" placeholder="Escudería"
+                                    class="col-span-4 bg-f1-card border border-f1-border focus:border-emerald-500 rounded-xl px-3 py-2 text-sm text-white outline-none">
+                                <input type="color" id="new-driver-color" value="#e10600" title="Color del equipo"
+                                    class="col-span-2 w-full h-[38px] bg-f1-card border border-f1-border rounded-xl p-1 cursor-pointer">
+                            </div>
+                            <button type="submit" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs uppercase tracking-wider transition">
+                                + Agregar Piloto al Campeonato
+                            </button>
+                        </form>
+
+                        <div id="admin-drivers-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-1 custom-scrollbar">
+                            <!-- Lista de pilotos para eliminar -->
+                        </div>
+                    </div>
+
+                    <!-- Sistema de Puntuación -->
+                    <div class="bg-f1-bg/70 border border-f1-border rounded-xl p-4 sm:p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-racing text-base font-bold uppercase text-white flex items-center gap-2">
+                                <span class="w-1.5 h-4 bg-amber-400 rounded-full"></span>
+                                Sistema de Puntos (1º al 10º)
+                            </h3>
+                            <button type="button" onclick="resetDefaultPoints()" class="text-[11px] text-gray-400 hover:text-white underline">F1 Estándar</button>
+                        </div>
+                        <p class="text-xs text-gray-400 mb-2.5">Separados por coma (ej: 25, 18, 15, 12, 10, 8, 6, 4, 2, 1)</p>
+                        <div class="flex gap-2">
+                            <input type="text" id="points-system-input"
+                                class="flex-1 bg-f1-card border border-f1-border focus:border-amber-400 rounded-xl px-3 py-2 text-xs font-mono text-white outline-none">
+                            <button type="button" onclick="savePointsSystem()" class="px-3.5 py-2 rounded-xl bg-f1-card hover:bg-f1-cardHover border border-f1-border text-xs font-semibold text-amber-400 transition">
+                                Guardar
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- BARRA DE NAVEGACIÓN DE PESTAÑAS -->
+        <nav class="flex items-center gap-2 border-b border-f1-border pb-1 overflow-x-auto custom-scrollbar">
+            <button onclick="switchTab('standings')" id="tab-btn-standings"
+                class="tab-btn px-4 py-2.5 rounded-t-xl font-racing text-sm sm:text-base font-bold uppercase tracking-wide border-b-2 border-f1-red text-white bg-f1-card/60 transition whitespace-nowrap flex items-center gap-2">
+                <svg class="w-4 h-4 text-f1-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                Clasificación General
+            </button>
+            <button onclick="switchTab('history')" id="tab-btn-history"
+                class="tab-btn px-4 py-2.5 rounded-t-xl font-racing text-sm sm:text-base font-bold uppercase tracking-wide border-b-2 border-transparent text-gray-400 hover:text-gray-200 transition whitespace-nowrap flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Historial de Carreras
+                <span id="races-count-badge" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-f1-card text-gray-300 border border-f1-border">0</span>
+            </button>
+            <button onclick="switchTab('chart')" id="tab-btn-chart"
+                class="tab-btn px-4 py-2.5 rounded-t-xl font-racing text-sm sm:text-base font-bold uppercase tracking-wide border-b-2 border-transparent text-gray-400 hover:text-gray-200 transition whitespace-nowrap flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+                Evolución de Puntos
+            </button>
+        </nav>
+
+        <!-- VISTA 1: CLASIFICACIÓN GENERAL -->
+        <section id="view-standings" class="space-y-4">
+            <div class="bg-f1-card border border-f1-border rounded-2xl overflow-hidden shadow-xl">
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-f1-bg/90 border-b border-f1-border text-[11px] font-bold uppercase tracking-wider text-gray-400">
+                                <th class="py-3.5 px-4 text-center w-16">Pos</th>
+                                <th class="py-3.5 px-4">Piloto</th>
+                                <th class="py-3.5 px-4 hidden md:table-cell">Escudería</th>
+                                <th class="py-3.5 px-4 text-right">Puntos</th>
+                                <th class="py-3.5 px-4 text-right hidden sm:table-cell">Dif. Líder</th>
+                                <th class="py-3.5 px-3 text-center" title="Victorias">Vic</th>
+                                <th class="py-3.5 px-3 text-center" title="Podios">Pod</th>
+                                <th class="py-3.5 px-3 text-center hidden sm:table-cell" title="Pole Positions">Poles</th>
+                                <th class="py-3.5 px-3 text-center text-purple-400" title="Vueltas Rápidas">VR</th>
+                                <th class="py-3.5 px-4 text-center hidden md:table-cell" title="Carreras Disputadas">GP</th>
+                            </tr>
+                        </thead>
+                        <tbody id="standings-tbody" class="divide-y divide-f1-border/60 text-sm">
+                            <!-- Filas generadas por JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Leyenda inferior -->
+                <div class="bg-f1-bg/60 px-4 py-3 border-t border-f1-border flex flex-wrap items-center justify-between gap-2 text-xs text-gray-400">
+                    <div class="flex flex-wrap items-center gap-4">
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-f1-gold"></span> 1º Puesto</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-f1-silver"></span> 2º Puesto</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-f1-bronze"></span> 3º Puesto</span>
+                        <span class="flex items-center gap-1.5"><span class="px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-300 font-bold text-[10px]">VR</span> Vuelta Rápida</span>
+                    </div>
+                    <div id="points-legend" class="font-mono text-[11px] text-gray-500">
+                        Sistema: 25-18-15-12-10-8-6-4-2-1
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VISTA 2: HISTORIAL DE CARRERAS -->
+        <section id="view-history" class="hidden space-y-4">
+            <div id="races-history-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Tarjetas de carreras generadas por JS -->
+            </div>
+        </section>
+
+        <!-- VISTA 3: GRÁFICO DE EVOLUCIÓN -->
+        <section id="view-chart" class="hidden">
+            <div class="bg-f1-card border border-f1-border rounded-2xl p-4 sm:p-6 shadow-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="font-racing text-xl font-bold uppercase text-white">Progresión Acumulada del Campeonato</h3>
+                        <p class="text-xs text-gray-400">Evolución de puntos totales carrera tras carrera</p>
+                    </div>
+                </div>
+                <div class="relative w-full h-[340px] sm:h-[420px]">
+                    <canvas id="points-chart"></canvas>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-f1-border bg-f1-card/40 py-5 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
+            <div>Telemetry & Live Standings System • Datos guardados localmente en el navegador</div>
+            <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>Listo para sincronización en tiempo real</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- LÓGICA DE LA APLICACIÓN -->
+    <script>
+        // ==========================================
+        // CONFIGURACIÓN Y ESTADO INICIAL (DEMO DATA)
+        // ==========================================
+        const STORAGE_KEY = 'f1_championship_live_data_v1';
+        const ADMIN_PIN = '1234';
+
+        const DEFAULT_STATE = {
+            title: 'CAMPEONATO DE PILOTOS - TEMPORADA 2026',
+            pointsSystem: [25, 18, 15, 12, 10, 8, 6, 4, 2, 1],
+            drivers: [
+                { id: 'd1', name: 'Mateo "Rayo" Rossi', team: 'Scuderia Rosso', color: '#e10600' },
+                { id: 'd2', name: 'Lucas Fernández', team: 'Silver Arrows', color: '#00d2be' },
+                { id: 'd3', name: 'Nico Gómez', team: 'Bull Racing', color: '#3671c6' },
+                { id: 'd4', name: 'Santi Pérez', team: 'Papaya GP', color: '#ff8000' },
+                { id: 'd5', name: 'Fede Álvarez', team: 'British Green', color: '#229971' },
+                { id: 'd6', name: 'Tomi Silva', team: 'Alpine Blue', color: '#0093cc' }
+            ],
+            races: [
+                {
+                    id: 'r1',
+                    round: 1,
+                    circuit: 'GP de Monza (Italia)',
+                    date: '2026-09-06',
+                    fastestLapDriverId: 'd1',
+                    poleDriverId: 'd2',
+                    flBonus: true,
+                    poleBonus: false,
+                    results: [
+                        { driverId: 'd1', position: 1, dnf: false },
+                        { driverId: 'd2', position: 2, dnf: false },
+                        { driverId: 'd3', position: 3, dnf: false },
+                        { driverId: 'd4', position: 4, dnf: false },
+                        { driverId: 'd5', position: 5, dnf: false },
+                        { driverId: 'd6', position: 6, dnf: true }
+                    ]
+                },
+                {
+                    id: 'r2',
+                    round: 2,
+                    circuit: 'GP de Spa-Francorchamps (Bélgica)',
+                    date: '2026-09-20',
+                    fastestLapDriverId: 'd2',
+                    poleDriverId: 'd1',
+                    flBonus: true,
+                    poleBonus: false,
+                    results: [
+                        { driverId: 'd2', position: 1, dnf: false },
+                        { driverId: 'd3', position: 2, dnf: false },
+                        { driverId: 'd1', position: 3, dnf: false },
+                        { driverId: 'd5', position: 4, dnf: false },
+                        { driverId: 'd4', position: 5, dnf: false },
+                        { driverId: 'd6', position: 6, dnf: false }
+                    ]
+                },
+                {
+                    id: 'r3',
+                    round: 3,
+                    circuit: 'GP de Interlagos (Brasil)',
+                    date: '2026-10-04',
+                    fastestLapDriverId: 'd3',
+                    poleDriverId: 'd3',
+                    flBonus: true,
+                    poleBonus: false,
+                    results: [
+                        { driverId: 'd1', position: 1, dnf: false },
+                        { driverId: 'd3', position: 2, dnf: false },
+                        { driverId: 'd4', position: 3, dnf: false },
+                        { driverId: 'd2', position: 4, dnf: false },
+                        { driverId: 'd6', position: 5, dnf: false },
+                        { driverId: 'd5', position: 6, dnf: true }
+                    ]
+                }
+            ]
+        };
+
+        let appState = loadState();
+        let isAdmin = false;
+        let currentTab = 'standings';
+        let pointsChartInstance = null;
+
+        // ==========================================
+        // PERSISTENCIA EN LOCALSTORAGE
+        // ==========================================
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+                return JSON.parse(raw);
+            } catch (e) {
+                console.error('Error cargando estado:', e);
+                return JSON.parse(JSON.stringify(DEFAULT_STATE));
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                renderAll();
+            } catch (e) {
+                showToast('Error al guardar los datos localmente', 'error');
+            }
+        }
+
+        // ==========================================
+        // MOTOR DE CÁLCULO DE ESTADÍSTICAS
+        // ==========================================
+        function calculateStandings() {
+            const statsMap = {};
+
+            // Inicializar estadísticas para cada piloto
+            appState.drivers.forEach(driver => {
+                statsMap[driver.id] = {
+                    ...driver,
+                    points: 0,
+                    wins: 0,
+                    podiums: 0,
+                    poles: 0,
+                    fastestLaps: 0,
+                    racesCount: 0,
+                    dnfs: 0,
+                    historyPoints: [] // Puntos acumulados tras cada carrera
+                };
+            });
+
+            // Procesar carrera por carrera en orden cronológico
+            appState.races.forEach((race) => {
+                // Calcular puntos de esta carrera
+                race.results.forEach(res => {
+                    const driverStat = statsMap[res.driverId];
+                    if (!driverStat) return;
+
+                    driverStat.racesCount += 1;
+
+                    if (res.dnf) {
+                        driverStat.dnfs += 1;
+                    } else {
+                        // Puntos por posición
+                        const posIndex = res.position - 1;
+                        const basePts = appState.pointsSystem[posIndex] || 0;
+                        driverStat.points += basePts;
+
+                        if (res.position === 1) driverStat.wins += 1;
+                        if (res.position <= 3) driverStat.podiums += 1;
+                    }
+                });
+
+                // Pole Position
+                if (race.poleDriverId && statsMap[race.poleDriverId]) {
+                    statsMap[race.poleDriverId].poles += 1;
+                    if (race.poleBonus) {
+                        statsMap[race.poleDriverId].points += 1;
+                    }
+                }
+
+                // Vuelta Rápida
+                if (race.fastestLapDriverId && statsMap[race.fastestLapDriverId]) {
+                    statsMap[race.fastestLapDriverId].fastestLaps += 1;
+                    if (race.flBonus) {
+                        // Verificar si terminó en Top 10 y no fue DNF
+                        const resObj = race.results.find(r => r.driverId === race.fastestLapDriverId);
+                        if (resObj && !resObj.dnf && resObj.position <= 10) {
+                            statsMap[race.fastestLapDriverId].points += 1;
+                        }
+                    }
+                }
+
+                // Guardar snapshot acumulado para el gráfico
+                Object.values(statsMap).forEach(st => {
+                    st.historyPoints.push(st.points);
+                });
+            });
+
+            // Convertir a array y ordenar por Puntos -> Victorias -> Podios -> Vueltas Rápidas
+            const standingsArray = Object.values(statsMap).sort((a, b) => {
+                if (b.points !== a.points) return b.points - a.points;
+                if (b.wins !== a.wins) return b.wins - a.wins;
+                if (b.podiums !== a.podiums) return b.podiums - a.podiums;
+                return b.fastestLaps - a.fastestLaps;
+            });
+
+            return standingsArray;
+        }
+
+        // ==========================================
+        // RENDERIZADO DE LA INTERFAZ
+        // ==========================================
+        function renderAll() {
+            // Título
+            document.getElementById('championship-title').textContent = appState.title;
+            document.getElementById('points-legend').textContent = `Sistema: ${appState.pointsSystem.join('-')}`;
+            document.getElementById('races-count-badge').textContent = appState.races.length;
+
+            const standings = calculateStandings();
+
+            renderKPIs(standings);
+            renderStandingsTable(standings);
+            renderRaceHistory();
+            renderAdminForms();
+
+            if (currentTab === 'chart') {
+                renderChart(standings);
+            }
+        }
+
+        function renderKPIs(standings) {
+            // 1. Líder
+            if (standings.length > 0 && appState.races.length > 0) {
+                const leader = standings[0];
+                document.getElementById('kpi-leader-name').textContent = leader.name;
+                document.getElementById('kpi-leader-sub').textContent = `${leader.points} PTS • ${leader.team || 'Independiente'}`;
+            } else {
+                document.getElementById('kpi-leader-name').textContent = 'Sin datos';
+                document.getElementById('kpi-leader-sub').textContent = '0 PTS';
+            }
+
+            // 2. Vueltas Rápidas
+            const topFL = [...standings].sort((a, b) => b.fastestLaps - a.fastestLaps)[0];
+            if (topFL && topFL.fastestLaps > 0) {
+                document.getElementById('kpi-fl-name').textContent = topFL.name;
+                document.getElementById('kpi-fl-sub').textContent = `${topFL.fastestLaps} ${topFL.fastestLaps === 1 ? 'Vuelta Rápida' : 'Vueltas Rápidas'}`;
+            } else {
+                document.getElementById('kpi-fl-name').textContent = '-';
+                document.getElementById('kpi-fl-sub').textContent = '0 Vueltas Rápidas';
+            }
+
+            // 3. Más Victorias
+            const topWins = [...standings].sort((a, b) => b.wins - a.wins)[0];
+            if (topWins && topWins.wins > 0) {
+                document.getElementById('kpi-wins-name').textContent = topWins.name;
+                document.getElementById('kpi-wins-sub').textContent = `${topWins.wins} ${topWins.wins === 1 ? 'Victoria' : 'Victorias'}`;
+            } else {
+                document.getElementById('kpi-wins-name').textContent = '-';
+                document.getElementById('kpi-wins-sub').textContent = '0 Grandes Premios';
+            }
+
+            // 4. Último Circuito
+            if (appState.races.length > 0) {
+                const lastRace = appState.races[appState.races.length - 1];
+                const winnerRes = lastRace.results.find(r => r.position === 1 && !r.dnf);
+                const winnerDriver = winnerRes ? appState.drivers.find(d => d.id === winnerRes.driverId) : null;
+                document.getElementById('kpi-last-circuit').textContent = lastRace.circuit;
+                document.getElementById('kpi-last-winner').textContent = `Ganador: ${winnerDriver ? winnerDriver.name : 'N/A'}`;
+            } else {
+                document.getElementById('kpi-last-circuit').textContent = 'Sin carreras';
+                document.getElementById('kpi-last-winner').textContent = 'Esperando fecha 1';
+            }
+        }
+
+        function renderStandingsTable(standings) {
+            const tbody = document.getElementById('standings-tbody');
+            tbody.innerHTML = '';
+
+            if (standings.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-gray-400">No hay pilotos registrados en el campeonato.</td></tr>`;
+                return;
+            }
+
+            const leaderPoints = standings[0].points;
+
+            standings.forEach((driver, index) => {
+                const pos = index + 1;
+                const diff = pos === 1 ? '-' : `-${leaderPoints - driver.points}`;
+
+                // Estilos de medalla para el Top 3
+                let posBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg font-racing font-bold text-gray-300 bg-f1-bg border border-f1-border">${pos}</span>`;
+                let rowBg = 'hover:bg-f1-cardHover/80 transition';
+
+                if (pos === 1) {
+                    posBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg font-racing font-black text-black bg-f1-gold shadow-md shadow-f1-gold/20">1</span>`;
+                    rowBg = 'bg-f1-gold/[0.04] hover:bg-f1-gold/[0.08] transition';
+                } else if (pos === 2) {
+                    posBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg font-racing font-black text-black bg-f1-silver">2</span>`;
+                } else if (pos === 3) {
+                    posBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg font-racing font-black text-white bg-f1-bronze">3</span>`;
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = rowBg;
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 text-center">${posBadge}</td>
+                    <td class="py-3.5 px-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-1.5 h-8 rounded-full shrink-0" style="background-color: ${driver.color || '#e10600'}"></span>
+                            <div>
+                                <div class="font-bold text-white text-sm sm:text-base leading-tight">${escapeHTML(driver.name)}</div>
+                                <div class="text-xs text-gray-400 md:hidden">${escapeHTML(driver.team || 'Privado')}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-4 hidden md:table-cell">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-f1-bg border border-f1-border text-gray-300">
+                            <span class="w-2 h-2 rounded-full" style="background-color: ${driver.color || '#e10600'}"></span>
+                            ${escapeHTML(driver.team || 'Independiente')}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4 text-right">
+                        <span class="font-racing text-lg sm:text-xl font-black text-white">${driver.points}</span>
+                    </td>
+                    <td class="py-3.5 px-4 text-right hidden sm:table-cell font-mono text-xs text-gray-400">
+                        ${diff}
+                    </td>
+                    <td class="py-3.5 px-3 text-center font-semibold ${driver.wins > 0 ? 'text-white' : 'text-gray-500'}">
+                        ${driver.wins}
+                    </td>
+                    <td class="py-3.5 px-3 text-center ${driver.podiums > 0 ? 'text-gray-200' : 'text-gray-500'}">
+                        ${driver.podiums}
+                    </td>
+                    <td class="py-3.5 px-3 text-center hidden sm:table-cell ${driver.poles > 0 ? 'text-amber-400 font-semibold' : 'text-gray-500'}">
+                        ${driver.poles}
+                    </td>
+                    <td class="py-3.5 px-3 text-center">
+                        ${driver.fastestLaps > 0 
+                            ? `<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">${driver.fastestLaps}</span>`
+                            : `<span class="text-gray-600">0</span>`
+                        }
+                    </td>
+                    <td class="py-3.5 px-4 text-center hidden md:table-cell text-gray-400">
+                        ${driver.racesCount}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderRaceHistory() {
+            const container = document.getElementById('races-history-container');
+            container.innerHTML = '';
+
+            if (appState.races.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-f1-card border border-f1-border rounded-2xl p-8 text-center text-gray-400">
+                        Todavía no se han cargado resultados de carreras en esta temporada.
+                    </div>
+                `;
+                return;
+            }
+
+            // Mostrar desde la más reciente a la primera
+            const reversedRaces = [...appState.races].reverse();
+
+            reversedRaces.forEach(race => {
+                const flDriver = appState.drivers.find(d => d.id === race.fastestLapDriverId);
+                const poleDriver = appState.drivers.find(d => d.id === race.poleDriverId);
+
+                // Ordenar resultados de la carrera
+                const sortedResults = [...race.results].sort((a, b) => a.position - b.position);
+
+                let rowsHTML = '';
+                sortedResults.forEach(res => {
+                    const drv = appState.drivers.find(d => d.id === res.driverId);
+                    if (!drv) return;
+
+                    let pts = 0;
+                    if (!res.dnf) {
+                        pts += appState.pointsSystem[res.position - 1] || 0;
+                        if (race.flBonus && race.fastestLapDriverId === drv.id && res.position <= 10) pts += 1;
+                    }
+                    if (race.poleBonus && race.poleDriverId === drv.id) pts += 1;
+
+                    const isFL = race.fastestLapDriverId === drv.id;
+                    const isPole = race.poleDriverId === drv.id;
+
+                    rowsHTML += `
+                        <div class="flex items-center justify-between py-2 px-3 rounded-lg ${res.position === 1 && !res.dnf ? 'bg-f1-gold/10 border border-f1-gold/20' : 'bg-f1-bg/60'} text-xs">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-5 font-racing font-bold text-gray-400 text-center">${res.dnf ? 'DNF' : res.position + 'º'}</span>
+                                <span class="w-1 h-4 rounded-full shrink-0" style="background-color: ${drv.color}"></span>
+                                <span class="font-semibold text-white truncate">${escapeHTML(drv.name)}</span>
+                                ${isFL ? '<span class="px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-300 font-bold text-[10px]" title="Vuelta Rápida">VR</span>' : ''}
+                                ${isPole ? '<span class="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-bold text-[10px]" title="Pole Position">P</span>' : ''}
+                            </div>
+                            <span class="font-mono font-bold ${res.dnf ? 'text-red-400' : 'text-gray-200'} shrink-0 ml-2">
+                                ${res.dnf ? '0 pts' : `+${pts} pts`}
+                            </span>
+                        </div>
+                    `;
+                });
+
+                const card = document.createElement('div');
+                card.className = 'bg-f1-card border border-f1-border rounded-2xl p-5 flex flex-col justify-between shadow-lg';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-f1-red">Ronda ${race.round} • ${race.date || 'Fecha sin definir'}</span>
+                                <h3 class="font-racing text-xl font-black text-white uppercase mt-0.5">${escapeHTML(race.circuit)}</h3>
+                            </div>
+                            ${isAdmin ? `
+                                <button onclick="confirmDeleteRace('${race.id}')" title="Eliminar carrera" class="p-1.5 rounded-lg bg-red-950/50 hover:bg-red-900/70 text-red-400 border border-red-800/50 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                </button>
+                            ` : ''}
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 mb-4 text-xs">
+                            <span class="px-2.5 py-1 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-300">
+                                ⏱ VR: <strong>${flDriver ? escapeHTML(flDriver.name) : 'N/A'}</strong>
+                            </span>
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-300">
+                                ⚡ Pole: <strong>${poleDriver ? escapeHTML(poleDriver.name) : 'N/A'}</strong>
+                            </span>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            ${rowsHTML}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderChart(standings) {
+            const ctx = document.getElementById('points-chart').getContext('2d');
+            if (pointsChartInstance) {
+                pointsChartInstance.destroy();
+            }
+
+            const labels = ['Inicio', ...appState.races.map(r => `R${r.round}: ${r.circuit.replace('GP de ', '')}`)];
+
+            const datasets = standings.map(driver => ({
+                label: driver.name,
+                data: [0, ...driver.historyPoints],
+                borderColor: driver.color || '#e10600',
+                backgroundColor: driver.color || '#e10600',
+                borderWidth: 3,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                tension: 0.25,
+                fill: false
+            }));
+
+            pointsChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: { labels, datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#d1d5db',
+                                usePointStyle: true,
+                                padding: 18,
+                                font: { family: 'Inter', size: 12, weight: '600' }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#161a23',
+                            titleColor: '#ffffff',
+                            bodyColor: '#e5e7eb',
+                            borderColor: '#262c3a',
+                            borderWidth: 1,
+                            padding: 12,
+                            itemSort: (a, b) => b.raw - a.raw
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { color: '#9ca3af', font: { size: 11 } }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255,255,255,0.06)' },
+                            ticks: { color: '#9ca3af', font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ==========================================
+        // PANEL DE ADMINISTRACIÓN Y FORMULARIOS
+        // ==========================================
+        function renderAdminForms() {
+            // Ronda siguiente
+            document.getElementById('next-round-label').textContent = `Ronda #${appState.races.length + 1}`;
+            document.getElementById('race-date-input').valueAsDate = new Date();
+            document.getElementById('points-system-input').value = appState.pointsSystem.join(', ');
+
+            // Selects de Vuelta Rápida y Pole
+            const flSelect = document.getElementById('race-fl-select');
+            const poleSelect = document.getElementById('race-pole-select');
+            const optionsHTML = `<option value="">-- Ninguno --</option>` + 
+                appState.drivers.map(d => `<option value="${d.id}">${escapeHTML(d.name)}</option>`).join('');
+            flSelect.innerHTML = optionsHTML;
+            poleSelect.innerHTML = optionsHTML;
+
+            // Posiciones de llegada (1º al Nº)
+            const posContainer = document.getElementById('race-positions-container');
+            posContainer.innerHTML = '';
+
+            appState.drivers.forEach((driver, index) => {
+                const pos = index + 1;
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-2 bg-f1-card border border-f1-border rounded-xl p-2';
+                
+                const driverOptions = appState.drivers.map((d, i) => 
+                    `<option value="${d.id}" ${i === index ? 'selected' : ''}>${escapeHTML(d.name)} (${escapeHTML(d.team || 'Privado')})</option>`
+                ).join('');
+
+                row.innerHTML = `
+                    <span class="w-8 text-center font-racing font-bold text-sm ${pos <= 3 ? 'text-f1-gold' : 'text-gray-400'}">${pos}º</span>
+                    <select name="pos-driver-${pos}" data-pos="${pos}" class="race-pos-select flex-1 bg-f1-bg border border-f1-border rounded-lg px-2.5 py-1.5 text-xs sm:text-sm text-white outline-none">
+                        ${driverOptions}
+                    </select>
+                    <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-red-950/40 border border-red-900/40 text-xs text-red-300 cursor-pointer shrink-0">
+                        <input type="checkbox" class="race-dnf-check rounded text-f1-red bg-f1-bg border-f1-border">
+                        <span>DNF</span>
+                    </label>
+                `;
+                posContainer.appendChild(row);
+            });
+
+            // Lista de pilotos inscritos en el panel admin
+            const adminDriversList = document.getElementById('admin-drivers-list');
+            adminDriversList.innerHTML = '';
+            appState.drivers.forEach(driver => {
+                const item = document.createElement('div');
+                item.className = 'flex items-center justify-between bg-f1-card border border-f1-border rounded-xl px-3 py-2 text-xs';
+                item.innerHTML = `
+                    <div class="flex items-center gap-2 truncate">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${driver.color}"></span>
+                        <span class="font-semibold text-white truncate">${escapeHTML(driver.name)}</span>
+                        <span class="text-gray-400 truncate">(${escapeHTML(driver.team || 'Privado')})</span>
+                    </div>
+                    <button type="button" onclick="confirmRemoveDriver('${driver.id}')" class="text-gray-400 hover:text-red-400 p-1 transition" title="Eliminar piloto">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                `;
+                adminDriversList.appendChild(item);
+            });
+        }
+
+        function submitNewRace(event) {
+            event.preventDefault();
+            const circuit = document.getElementById('race-circuit-input').value.trim();
+            const date = document.getElementById('race-date-input').value;
+            const fastestLapDriverId = document.getElementById('race-fl-select').value;
+            const poleDriverId = document.getElementById('race-pole-select').value;
+            const flBonus = document.getElementById('fl-point-toggle').checked;
+            const poleBonus = document.getElementById('pole-point-toggle').checked;
+
+            const selects = document.querySelectorAll('.race-pos-select');
+            const dnfChecks = document.querySelectorAll('.race-dnf-check');
+
+            const results = [];
+            const usedDrivers = new Set();
+
+            for (let i = 0; i < selects.length; i++) {
+                const driverId = selects[i].value;
+                if (usedDrivers.has(driverId)) {
+                    showToast('¡Error! Hay un piloto repetido en dos posiciones distintas.', 'error');
+                    return;
+                }
+                usedDrivers.add(driverId);
+                results.push({
+                    driverId,
+                    position: i + 1,
+                    dnf: dnfChecks[i].checked
+                });
+            }
+
+            const newRace = {
+                id: 'r_' + Date.now(),
+                round: appState.races.length + 1,
+                circuit,
+                date,
+                fastestLapDriverId,
+                poleDriverId,
+                flBonus,
+                poleBonus,
+                results
+            };
+
+            appState.races.push(newRace);
+            saveState();
+
+            document.getElementById('race-circuit-input').value = '';
+            showToast(`¡Resultados de "${circuit}" publicados en vivo!`, 'success');
+            switchTab('standings');
+        }
+
+        function addDriver(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById('new-driver-name');
+            const teamInput = document.getElementById('new-driver-team');
+            const colorInput = document.getElementById('new-driver-color');
+
+            const name = nameInput.value.trim();
+            if (!name) return;
+
+            appState.drivers.push({
+                id: 'd_' + Date.now(),
+                name,
+                team: teamInput.value.trim() || 'Escudería Privada',
+                color: colorInput.value
+            });
+
+            nameInput.value = '';
+            teamInput.value = '';
+            saveState();
+            showToast(`Piloto "${name}" agregado al campeonato.`, 'success');
+        }
+
+        function confirmRemoveDriver(driverId) {
+            if (appState.drivers.length <= 2) {
+                showToast('Debe haber al menos 2 pilotos en el campeonato.', 'error');
+                return;
+            }
+            const drv = appState.drivers.find(d => d.id === driverId);
+            openConfirmModal(
+                'Eliminar Piloto',
+                `¿Seguro que querés eliminar a "${drv.name}" de la parrilla?`,
+                () => {
+                    appState.drivers = appState.drivers.filter(d => d.id !== driverId);
+                    saveState();
+                    showToast('Piloto eliminado.', 'info');
+                }
+            );
+        }
+
+        function confirmDeleteRace(raceId) {
+            const race = appState.races.find(r => r.id === raceId);
+            openConfirmModal(
+                'Eliminar Carrera',
+                `¿Querés borrar el "${race.circuit}"? Los puntos se recalcularán automáticamente.`,
+                () => {
+                    appState.races = appState.races.filter(r => r.id !== raceId);
+                    // Re-numerar rondas
+                    appState.races.forEach((r, idx) => r.round = idx + 1);
+                    saveState();
+                    showToast('Carrera eliminada y tabla recalculada.', 'info');
+                }
+            );
+        }
+
+        function savePointsSystem() {
+            const raw = document.getElementById('points-system-input').value;
+            const parsed = raw.split(',').map(n => parseInt(n.trim(), 10)).filter(n => !isNaN(n) && n >= 0);
+            if (parsed.length === 0) {
+                showToast('Ingresá números válidos separados por coma.', 'error');
+                return;
+            }
+            appState.pointsSystem = parsed;
+            saveState();
+            showToast('Sistema de puntos actualizado y recalculado.', 'success');
+        }
+
+        function resetDefaultPoints() {
+            appState.pointsSystem = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+            saveState();
+            showToast('Sistema de puntos F1 estándar restaurado.', 'info');
+        }
+
+        function editChampionshipTitle() {
+            const current = appState.title;
+            const titleEl = document.getElementById('championship-title');
+            titleEl.innerHTML = `
+                <input type="text" id="inline-title-input" value="${escapeHTML(current)}" 
+                    class="bg-f1-card border border-f1-red rounded-lg px-2.5 py-1 text-lg sm:text-2xl font-racing font-bold text-white outline-none">
+            `;
+            const input = document.getElementById('inline-title-input');
+            input.focus();
+            input.addEventListener('blur', () => {
+                const val = input.value.trim();
+                if (val) appState.title = val;
+                saveState();
+            });
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') input.blur();
+            });
+        }
+
+        // ==========================================
+        // EXPORTAR / IMPORTAR / REINICIAR
+        // ==========================================
+        function exportTournamentJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState, null, 2));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", `campeonato_standings_${new Date().toISOString().slice(0,10)}.json`);
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+            showToast('Archivo JSON exportado correctamente.', 'success');
+        }
+
+        function importTournamentJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && Array.isArray(imported.drivers) && Array.isArray(imported.races)) {
+                        appState = imported;
+                        saveState();
+                        showToast('Datos del campeonato importados con éxito.', 'success');
+                    } else {
+                        showToast('El archivo JSON no tiene un formato válido.', 'error');
+                    }
+                } catch (err) {
+                    showToast('Error al leer el archivo JSON.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function confirmResetDemo() {
+            openConfirmModal(
+                'Reiniciar Campeonato',
+                'Se borrarán todas las carreras cargadas y volverán los datos de demostración iniciales. ¿Continuar?',
+                () => {
+                    appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+                    saveState();
+                    showToast('Torneo reiniciado a los valores de demostración.', 'info');
+                }
+            );
+        }
+
+        // ==========================================
+        // CONTROL DE NAVEGACIÓN Y MODO ADMIN
+        // ==========================================
+        function switchTab(tabName) {
+            currentTab = tabName;
+            ['standings', 'history', 'chart'].forEach(t => {
+                const view = document.getElementById(`view-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (t === tabName) {
+                    view.classList.remove('hidden');
+                    btn.classList.add('border-f1-red', 'text-white', 'bg-f1-card/60');
+                    btn.classList.remove('border-transparent', 'text-gray-400');
+                } else {
+                    view.classList.add('hidden');
+                    btn.classList.remove('border-f1-red', 'text-white', 'bg-f1-card/60');
+                    btn.classList.add('border-transparent', 'text-gray-400');
+                }
+            });
+
+            if (tabName === 'chart') {
+                renderChart(calculateStandings());
+            }
+        }
+
+        function handleAdminToggle() {
+            if (isAdmin) {
+                isAdmin = false;
+                updateAdminUI();
+                showToast('Modo Administrador cerrado.', 'info');
+            } else {
+                document.getElementById('admin-modal').classList.remove('hidden');
+                document.getElementById('admin-modal').classList.add('flex');
+                document.getElementById('pin-input').value = '';
+                setTimeout(() => document.getElementById('pin-input').focus(), 100);
+            }
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden');
+            document.getElementById('admin-modal').classList.remove('flex');
+        }
+
+        function verifyPin(event) {
+            event.preventDefault();
+            const entered = document.getElementById('pin-input').value;
+            if (entered === ADMIN_PIN) {
+                isAdmin = true;
+                closeAdminModal();
+                updateAdminUI();
+                showToast('Modo Administrador desbloqueado.', 'success');
+            } else {
+                showToast('PIN incorrecto. Probá con 1234.', 'error');
+                document.getElementById('pin-input').value = '';
+            }
+        }
+
+        function updateAdminUI() {
+            const panel = document.getElementById('admin-panel');
+            const btn = document.getElementById('admin-toggle-btn');
+            const btnText = document.getElementById('admin-btn-text');
+            const editTitleBtn = document.getElementById('edit-title-btn');
+
+            if (isAdmin) {
+                panel.classList.remove('hidden');
+                editTitleBtn.classList.remove('hidden');
+                btn.classList.add('border-f1-red', 'bg-f1-red/15', 'text-white');
+                btnText.textContent = 'Salir Admin';
+            } else {
+                panel.classList.add('hidden');
+                editTitleBtn.classList.add('hidden');
+                btn.classList.remove('border-f1-red', 'bg-f1-red/15', 'text-white');
+                btnText.textContent = 'Modo Admin';
+            }
+            renderRaceHistory();
+        }
+
+        // ==========================================
+        // UTILIDADES UI (TOASTS, MODALES, SEGURIDAD)
+        // ==========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let borderClass = 'border-f1-border';
+            let iconColor = 'text-blue-400';
+            if (type === 'success') { borderClass = 'border-emerald-500/60'; iconColor = 'text-emerald-400'; }
+            if (type === 'error') { borderClass = 'border-f1-red/80'; iconColor = 'text-f1-red'; }
+
+            toast.className = `pointer-events-auto bg-f1-card border ${borderClass} text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <span class="w-2 h-2 rounded-full bg-current ${iconColor}"></span>
+                <span>${escapeHTML(message)}</span>
+            `;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            
+            const okBtn = document.getElementById('confirm-ok-btn');
+            const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            okBtn.onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+            cancelBtn.onclick = cleanup;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+
+        // Inicializar aplicación al cargar
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAll();
+        });
+    </script>
+</body>
+</html>

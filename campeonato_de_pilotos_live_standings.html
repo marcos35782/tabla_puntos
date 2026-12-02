@@ -342,7 +342,7 @@
                     <div class="bg-f1-bg/70 border border-f1-border rounded-xl p-4 sm:p-5">
                         <h3 class="font-racing text-lg font-bold uppercase text-white flex items-center gap-2 mb-3">
                             <span class="w-1.5 h-5 bg-emerald-500 rounded-full"></span>
-                            Parrilla de Pilotos
+                            Parrilla de Pilotos y Ajustes
                         </h3>
 
                         <form onsubmit="addDriver(event)" class="space-y-2.5 mb-4">
@@ -354,13 +354,19 @@
                                 <input type="color" id="new-driver-color" value="#e10600" title="Color del equipo"
                                     class="col-span-2 w-full h-[38px] bg-f1-card border border-f1-border rounded-xl p-1 cursor-pointer">
                             </div>
+                            <div class="grid grid-cols-12 gap-2">
+                                <input type="number" id="new-driver-bonus" placeholder="Pts Extra (+/-)" title="Bonificación inicial o sanción (ej: 15 o -5)"
+                                    class="col-span-5 bg-f1-card border border-f1-border focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                                <input type="text" id="new-driver-bonus-note" placeholder="Motivo (ej: Bienvenida)"
+                                    class="col-span-7 bg-f1-card border border-f1-border focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                            </div>
                             <button type="submit" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs uppercase tracking-wider transition">
                                 + Agregar Piloto al Campeonato
                             </button>
                         </form>
 
-                        <div id="admin-drivers-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-1 custom-scrollbar">
-                            <!-- Lista de pilotos para eliminar -->
+                        <div id="admin-drivers-list" class="space-y-2 max-h-60 overflow-y-auto pr-1 custom-scrollbar">
+                            <!-- Lista de pilotos con editor de puntos extra -->
                         </div>
                     </div>
 
@@ -438,6 +444,7 @@
                         <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-f1-silver"></span> 2º Puesto</span>
                         <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-f1-bronze"></span> 3º Puesto</span>
                         <span class="flex items-center gap-1.5"><span class="px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-300 font-bold text-[10px]">VR</span> Vuelta Rápida</span>
+                        <span class="flex items-center gap-1.5"><span class="px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 font-bold text-[10px]">+/-</span> Ajuste / Bonus</span>
                     </div>
                     <div id="points-legend" class="font-mono text-[11px] text-gray-500">
                         Sistema: 25-18-15-12-10-8-6-4-2-1
@@ -484,75 +491,55 @@
     <!-- LÓGICA DE LA APLICACIÓN -->
     <script>
         // ==========================================
-        // CONFIGURACIÓN Y ESTADO INICIAL (DEMO DATA)
+        // CONFIGURACIÓN Y ESTADO INICIAL (VILLA ELITE 2026)
         // ==========================================
-        const STORAGE_KEY = 'f1_championship_live_data_v1';
+        const STORAGE_KEY = 'villa_elite_championship_2026_v1';
         const ADMIN_PIN = '1234';
 
         const DEFAULT_STATE = {
-            title: 'CAMPEONATO DE PILOTOS - TEMPORADA 2026',
+            title: 'CAMPEONATO DE VILLA ELITE - TEMPORADA 2026',
             pointsSystem: [25, 18, 15, 12, 10, 8, 6, 4, 2, 1],
             drivers: [
-                { id: 'd1', name: 'Mateo "Rayo" Rossi', team: 'Scuderia Rosso', color: '#e10600' },
-                { id: 'd2', name: 'Lucas Fernández', team: 'Silver Arrows', color: '#00d2be' },
-                { id: 'd3', name: 'Nico Gómez', team: 'Bull Racing', color: '#3671c6' },
-                { id: 'd4', name: 'Santi Pérez', team: 'Papaya GP', color: '#ff8000' },
-                { id: 'd5', name: 'Fede Álvarez', team: 'British Green', color: '#229971' },
-                { id: 'd6', name: 'Tomi Silva', team: 'Alpine Blue', color: '#0093cc' }
+                { id: 'd_antsaws', name: 'Antsaws', team: 'Nerv', color: '#9333ea', bonusPoints: 0, bonusNote: '' },
+                { id: 'd_gaspar', name: 'Gaspar', team: 'Mercado Libre', color: '#facc15', bonusPoints: 0, bonusNote: '' },
+                { id: 'd_marke', name: 'MarKE', team: 'El Mango', color: '#d97706', bonusPoints: 0, bonusNote: '' },
+                { id: 'd_kiwi', name: 'Kiwi', team: 'McLaren', color: '#2563eb', bonusPoints: 0, bonusNote: '' },
+                { id: 'd_nauta', name: 'Nauta', team: 'GPT', color: '#dc2626', bonusPoints: 0, bonusNote: '' },
+                { id: 'd_bagna', name: 'Bagna', team: 'Mercedes', color: '#6b7280', bonusPoints: 0, bonusNote: '' }
             ],
             races: [
                 {
-                    id: 'r1',
+                    id: 'r_road_america',
                     round: 1,
-                    circuit: 'GP de Monza (Italia)',
-                    date: '2026-09-06',
-                    fastestLapDriverId: 'd1',
-                    poleDriverId: 'd2',
+                    circuit: 'GP ROAD AMERICA',
+                    date: '2026-12-01',
+                    fastestLapDriverId: 'd_antsaws',
+                    poleDriverId: 'd_antsaws',
                     flBonus: true,
-                    poleBonus: false,
+                    poleBonus: true,
                     results: [
-                        { driverId: 'd1', position: 1, dnf: false },
-                        { driverId: 'd2', position: 2, dnf: false },
-                        { driverId: 'd3', position: 3, dnf: false },
-                        { driverId: 'd4', position: 4, dnf: false },
-                        { driverId: 'd5', position: 5, dnf: false },
-                        { driverId: 'd6', position: 6, dnf: true }
+                        { driverId: 'd_antsaws', position: 1, dnf: false },
+                        { driverId: 'd_gaspar', position: 2, dnf: false },
+                        { driverId: 'd_kiwi', position: 3, dnf: false },
+                        { driverId: 'd_marke', position: 4, dnf: false },
+                        { driverId: 'd_nauta', position: 5, dnf: false }
                     ]
                 },
                 {
-                    id: 'r2',
+                    id: 'r_magione',
                     round: 2,
-                    circuit: 'GP de Spa-Francorchamps (Bélgica)',
-                    date: '2026-09-20',
-                    fastestLapDriverId: 'd2',
-                    poleDriverId: 'd1',
+                    circuit: 'GP DE MAGIONE',
+                    date: '2026-12-01',
+                    fastestLapDriverId: 'd_marke',
+                    poleDriverId: 'd_antsaws',
                     flBonus: true,
-                    poleBonus: false,
+                    poleBonus: true,
                     results: [
-                        { driverId: 'd2', position: 1, dnf: false },
-                        { driverId: 'd3', position: 2, dnf: false },
-                        { driverId: 'd1', position: 3, dnf: false },
-                        { driverId: 'd5', position: 4, dnf: false },
-                        { driverId: 'd4', position: 5, dnf: false },
-                        { driverId: 'd6', position: 6, dnf: false }
-                    ]
-                },
-                {
-                    id: 'r3',
-                    round: 3,
-                    circuit: 'GP de Interlagos (Brasil)',
-                    date: '2026-10-04',
-                    fastestLapDriverId: 'd3',
-                    poleDriverId: 'd3',
-                    flBonus: true,
-                    poleBonus: false,
-                    results: [
-                        { driverId: 'd1', position: 1, dnf: false },
-                        { driverId: 'd3', position: 2, dnf: false },
-                        { driverId: 'd4', position: 3, dnf: false },
-                        { driverId: 'd2', position: 4, dnf: false },
-                        { driverId: 'd6', position: 5, dnf: false },
-                        { driverId: 'd5', position: 6, dnf: true }
+                        { driverId: 'd_gaspar', position: 1, dnf: false },
+                        { driverId: 'd_antsaws', position: 2, dnf: false },
+                        { driverId: 'd_marke', position: 3, dnf: false },
+                        { driverId: 'd_kiwi', position: 4, dnf: false },
+                        { driverId: 'd_nauta', position: 5, dnf: false }
                     ]
                 }
             ]
@@ -592,11 +579,14 @@
         function calculateStandings() {
             const statsMap = {};
 
-            // Inicializar estadísticas para cada piloto
+            // Inicializar estadísticas para cada piloto (incluyendo ajuste/bonificación inicial)
             appState.drivers.forEach(driver => {
+                const bonus = Number(driver.bonusPoints) || 0;
                 statsMap[driver.id] = {
                     ...driver,
-                    points: 0,
+                    bonusPoints: bonus,
+                    bonusNote: driver.bonusNote || '',
+                    points: bonus,
                     wins: 0,
                     podiums: 0,
                     poles: 0,
@@ -779,7 +769,15 @@
                         </span>
                     </td>
                     <td class="py-3.5 px-4 text-right">
-                        <span class="font-racing text-lg sm:text-xl font-black text-white">${driver.points}</span>
+                        <div class="inline-flex flex-col items-end">
+                            <span class="font-racing text-lg sm:text-xl font-black text-white">${driver.points}</span>
+                            ${driver.bonusPoints !== 0 ? `
+                                <span title="${escapeHTML(driver.bonusNote || 'Ajuste manual de puntos')}" 
+                                      class="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded cursor-help ${driver.bonusPoints > 0 ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30' : 'bg-red-500/20 text-red-300 border border-red-500/30'}">
+                                    ${driver.bonusPoints > 0 ? '+' + driver.bonusPoints : driver.bonusPoints} pts${driver.bonusNote ? ' • ' + escapeHTML(driver.bonusNote) : ''}
+                                </span>
+                            ` : ''}
+                        </div>
                     </td>
                     <td class="py-3.5 px-4 text-right hidden sm:table-cell font-mono text-xs text-gray-400">
                         ${diff}
@@ -905,7 +903,7 @@
 
             const datasets = standings.map(driver => ({
                 label: driver.name,
-                data: [0, ...driver.historyPoints],
+                data: [driver.bonusPoints || 0, ...driver.historyPoints],
                 borderColor: driver.color || '#e10600',
                 backgroundColor: driver.color || '#e10600',
                 borderWidth: 3,
@@ -985,39 +983,56 @@
                 const pos = index + 1;
                 const row = document.createElement('div');
                 row.className = 'flex items-center gap-2 bg-f1-card border border-f1-border rounded-xl p-2';
-                
-                const driverOptions = appState.drivers.map((d, i) => 
-                    `<option value="${d.id}" ${i === index ? 'selected' : ''}>${escapeHTML(d.name)} (${escapeHTML(d.team || 'Privado')})</option>`
-                ).join('');
-
                 row.innerHTML = `
-                    <span class="w-8 text-center font-racing font-bold text-sm ${pos <= 3 ? 'text-f1-gold' : 'text-gray-400'}">${pos}º</span>
-                    <select name="pos-driver-${pos}" data-pos="${pos}" class="race-pos-select flex-1 bg-f1-bg border border-f1-border rounded-lg px-2.5 py-1.5 text-xs sm:text-sm text-white outline-none">
-                        ${driverOptions}
+                    <span class="w-8 text-center font-racing font-bold text-sm ${pos === 1 ? 'text-f1-gold' : pos === 2 ? 'text-f1-silver' : pos === 3 ? 'text-f1-bronze' : 'text-gray-400'}">
+                        ${pos}º
+                    </span>
+                    <select class="race-pos-select flex-1 bg-f1-bg border border-f1-border rounded-lg px-2.5 py-1.5 text-xs sm:text-sm text-white outline-none">
+                        ${appState.drivers.map(d => `<option value="${d.id}" ${d.id === driver.id ? 'selected' : ''}>${escapeHTML(d.name)}</option>`).join('')}
                     </select>
-                    <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-red-950/40 border border-red-900/40 text-xs text-red-300 cursor-pointer shrink-0">
-                        <input type="checkbox" class="race-dnf-check rounded text-f1-red bg-f1-bg border-f1-border">
+                    <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-red-950/30 border border-red-900/40 text-xs text-red-300 cursor-pointer shrink-0">
+                        <input type="checkbox" class="race-dnf-check rounded text-f1-red focus:ring-0 bg-f1-bg border-f1-border">
                         <span>DNF</span>
                     </label>
                 `;
                 posContainer.appendChild(row);
             });
 
-            // Lista de pilotos inscritos en el panel admin
+            // Lista de pilotos inscritos en el panel admin con editor rápido de puntos extra
             const adminDriversList = document.getElementById('admin-drivers-list');
             adminDriversList.innerHTML = '';
             appState.drivers.forEach(driver => {
+                const currentBonus = Number(driver.bonusPoints) || 0;
                 const item = document.createElement('div');
-                item.className = 'flex items-center justify-between bg-f1-card border border-f1-border rounded-xl px-3 py-2 text-xs';
+                item.className = 'bg-f1-card border border-f1-border rounded-xl p-2.5 text-xs space-y-2';
                 item.innerHTML = `
-                    <div class="flex items-center gap-2 truncate">
-                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${driver.color}"></span>
-                        <span class="font-semibold text-white truncate">${escapeHTML(driver.name)}</span>
-                        <span class="text-gray-400 truncate">(${escapeHTML(driver.team || 'Privado')})</span>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2 truncate">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${driver.color}"></span>
+                            <span class="font-semibold text-white truncate">${escapeHTML(driver.name)}</span>
+                            <span class="text-gray-400 truncate">(${escapeHTML(driver.team || 'Privado')})</span>
+                        </div>
+                        <button type="button" onclick="confirmRemoveDriver('${driver.id}')" class="text-gray-400 hover:text-red-400 p-1 transition" title="Eliminar piloto">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
                     </div>
-                    <button type="button" onclick="confirmRemoveDriver('${driver.id}')" class="text-gray-400 hover:text-red-400 p-1 transition" title="Eliminar piloto">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                    </button>
+                    <div class="grid grid-cols-12 gap-1.5 items-center pt-1 border-t border-f1-border/60">
+                        <div class="col-span-4 flex items-center gap-1">
+                            <span class="text-[10px] text-gray-400 font-semibold">Pts:</span>
+                            <input type="number" id="bonus-pts-${driver.id}" value="${currentBonus}" 
+                                class="w-full bg-f1-bg border border-f1-border focus:border-cyan-400 rounded-lg px-2 py-1 text-xs font-mono text-white outline-none">
+                        </div>
+                        <div class="col-span-5">
+                            <input type="text" id="bonus-note-${driver.id}" value="${escapeHTML(driver.bonusNote || '')}" placeholder="Motivo (opcional)"
+                                class="w-full bg-f1-bg border border-f1-border focus:border-cyan-400 rounded-lg px-2 py-1 text-xs text-white outline-none">
+                        </div>
+                        <div class="col-span-3">
+                            <button type="button" onclick="updateDriverBonus('${driver.id}')" 
+                                class="w-full py-1 px-2 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/40 border border-cyan-500/40 text-cyan-300 font-semibold text-[11px] transition">
+                                Aplicar
+                            </button>
+                        </div>
+                    </div>
                 `;
                 adminDriversList.appendChild(item);
             });
@@ -1077,21 +1092,47 @@
             const nameInput = document.getElementById('new-driver-name');
             const teamInput = document.getElementById('new-driver-team');
             const colorInput = document.getElementById('new-driver-color');
+            const bonusInput = document.getElementById('new-driver-bonus');
+            const noteInput = document.getElementById('new-driver-bonus-note');
 
             const name = nameInput.value.trim();
             if (!name) return;
+
+            const bonusPoints = parseInt(bonusInput.value, 10) || 0;
+            const bonusNote = noteInput.value.trim();
 
             appState.drivers.push({
                 id: 'd_' + Date.now(),
                 name,
                 team: teamInput.value.trim() || 'Escudería Privada',
-                color: colorInput.value
+                color: colorInput.value,
+                bonusPoints,
+                bonusNote
             });
 
             nameInput.value = '';
             teamInput.value = '';
+            bonusInput.value = '';
+            noteInput.value = '';
             saveState();
-            showToast(`Piloto "${name}" agregado al campeonato.`, 'success');
+            showToast(`Piloto "${name}" agregado${bonusPoints !== 0 ? ` (${bonusPoints > 0 ? '+' : ''}${bonusPoints} pts)` : ''}.`, 'success');
+        }
+
+        function updateDriverBonus(driverId) {
+            const drv = appState.drivers.find(d => d.id === driverId);
+            if (!drv) return;
+
+            const ptsInput = document.getElementById(`bonus-pts-${driverId}`);
+            const noteInput = document.getElementById(`bonus-note-${driverId}`);
+
+            const newPts = parseInt(ptsInput.value, 10) || 0;
+            const newNote = noteInput.value.trim();
+
+            drv.bonusPoints = newPts;
+            drv.bonusNote = newNote;
+
+            saveState();
+            showToast(`Ajuste guardado para ${drv.name}: ${newPts >= 0 ? '+' : ''}${newPts} pts`, 'success');
         }
 
         function confirmRemoveDriver(driverId) {

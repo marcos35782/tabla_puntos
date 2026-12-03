@@ -45,7 +45,6 @@
             color: #f3f4f6;
             overflow-x: hidden;
         }
-        /* Detalles visuales estilo fibra de carbono / racing */
         .racing-stripe {
             background: repeating-linear-gradient(
                 -45deg,
@@ -80,7 +79,7 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-f1-red selection:text-white">
 
-    <!-- Notificación Toast Flotante (Reemplazo seguro de alert) -->
+    <!-- Notificación Toast Flotante -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- Modal de PIN para Modo Admin -->
@@ -271,7 +270,7 @@
                             <span class="w-1.5 h-5 bg-f1-red rounded-full"></span>
                             Cargar Resultado de Nueva Carrera
                         </h3>
-                        <span class="text-xs text-gray-400" id="next-round-label">Ronda #4</span>
+                        <span class="text-xs text-gray-400" id="next-round-label">Ronda #3</span>
                     </div>
 
                     <form id="new-race-form" onsubmit="submitNewRace(event)" class="space-y-4">
@@ -490,13 +489,101 @@
         </div>
     </footer>
 
-    <!-- Motor de puntos compartido (también lo usan los tests en Node) -->
-    <script src="js/scoring.js"></script>
-    <!-- Datos oficiales generados por "node scripts/build.js" a partir de data/raw/ -->
-    <script src="data/tournament.js"></script>
+    <!-- Datos oficiales opcionales (si existe data/tournament.js) -->
+    <script src="data/tournament.js" onerror="this.remove()"></script>
 
     <!-- LÓGICA DE LA APLICACIÓN -->
     <script>
+        // ==========================================
+        // MOTOR DE CÁLCULO INTEGRADO (SIN DEPENDENCIAS EXTERNAS)
+        // ==========================================
+        const ScoringEngine = {
+            computeRacePoints(race, pointsSystem) {
+                const racePoints = {};
+                if (!race || !Array.isArray(race.results)) return racePoints;
+
+                race.results.forEach(res => {
+                    let pts = 0;
+                    if (!res.dnf) {
+                        pts += pointsSystem[res.position - 1] || 0;
+                        if (race.flBonus && race.fastestLapDriverId === res.driverId && res.position <= 10) {
+                            pts += 1;
+                        }
+                    }
+                    if (race.poleBonus && race.poleDriverId === res.driverId) {
+                        pts += 1;
+                    }
+                    racePoints[res.driverId] = pts;
+                });
+
+                return racePoints;
+            },
+
+            calculateStandings(state) {
+                const statsMap = {};
+
+                state.drivers.forEach(driver => {
+                    const bonus = Number(driver.bonusPoints) || 0;
+                    const licensePts = driver.licensePoints !== undefined ? Math.min(5, Math.max(0, Number(driver.licensePoints))) : 5;
+                    statsMap[driver.id] = {
+                        ...driver,
+                        bonusPoints: bonus,
+                        bonusNote: driver.bonusNote || '',
+                        licensePoints: licensePts,
+                        points: bonus,
+                        wins: 0,
+                        podiums: 0,
+                        poles: 0,
+                        fastestLaps: 0,
+                        racesCount: 0,
+                        dnfs: 0,
+                        historyPoints: []
+                    };
+                });
+
+                state.races.forEach(race => {
+                    const racePoints = this.computeRacePoints(race, state.pointsSystem);
+
+                    race.results.forEach(res => {
+                        const driverStat = statsMap[res.driverId];
+                        if (!driverStat) return;
+
+                        driverStat.racesCount += 1;
+                        if (res.dnf) {
+                            driverStat.dnfs += 1;
+                        } else {
+                            if (res.position === 1) driverStat.wins += 1;
+                            if (res.position <= 3) driverStat.podiums += 1;
+                        }
+                        driverStat.points += racePoints[res.driverId] || 0;
+                    });
+
+                    // Si el poleman no figurara en results pero sí recibió punto por pole
+                    if (race.poleDriverId && statsMap[race.poleDriverId]) {
+                        statsMap[race.poleDriverId].poles += 1;
+                        if (race.poleBonus && racePoints[race.poleDriverId] === undefined) {
+                            statsMap[race.poleDriverId].points += 1;
+                        }
+                    }
+
+                    if (race.fastestLapDriverId && statsMap[race.fastestLapDriverId]) {
+                        statsMap[race.fastestLapDriverId].fastestLaps += 1;
+                    }
+
+                    Object.values(statsMap).forEach(st => {
+                        st.historyPoints.push(st.points);
+                    });
+                });
+
+                return Object.values(statsMap).sort((a, b) => {
+                    if (b.points !== a.points) return b.points - a.points;
+                    if (b.wins !== a.wins) return b.wins - a.wins;
+                    if (b.podiums !== a.podiums) return b.podiums - a.podiums;
+                    return b.fastestLaps - a.fastestLaps;
+                });
+            }
+        };
+
         // ==========================================
         // CONFIGURACIÓN Y ESTADO INICIAL (VILLA ELITE 2026)
         // ==========================================
@@ -552,7 +639,6 @@
             ]
         };
 
-        // Si existe data/tournament.js, la web muestra los resultados oficiales procesados de Assetto Corsa
         const OFFICIAL_DATA = (typeof window !== 'undefined' && window.TOURNAMENT_DATA) ? window.TOURNAMENT_DATA : null;
 
         let appState = loadState();
@@ -566,13 +652,15 @@
         function loadState() {
             if (OFFICIAL_DATA) {
                 const state = JSON.parse(JSON.stringify(OFFICIAL_DATA));
-                state.pendingRounds = state.pendingRounds || [];
+                delete state.pendingRounds;
                 return state;
             }
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
-                return JSON.parse(raw);
+                const parsed = JSON.parse(raw);
+                delete parsed.pendingRounds;
+                return parsed;
             } catch (e) {
                 console.error('Error cargando estado:', e);
                 return JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -581,7 +669,6 @@
 
         function saveState() {
             try {
-                // Con datos oficiales los cambios del panel admin son solo una vista previa (no se persisten)
                 if (!OFFICIAL_DATA) localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
                 renderAll();
             } catch (e) {
@@ -593,8 +680,7 @@
         // MOTOR DE CÁLCULO DE ESTADÍSTICAS
         // ==========================================
         function calculateStandings() {
-            // La lógica vive en js/scoring.js para poder testearla y reutilizarla
-            return Scoring.calculateStandings(appState);
+            return ScoringEngine.calculateStandings(appState);
         }
 
         // ==========================================
@@ -605,7 +691,6 @@
                 const updated = OFFICIAL_DATA.generatedAt ? new Date(OFFICIAL_DATA.generatedAt).toLocaleString('es-AR') : '-';
                 document.getElementById('data-source-label').textContent = `Resultados oficiales de Assetto Corsa • Actualizado: ${updated}`;
             }
-            // Título
             document.getElementById('championship-title').textContent = appState.title;
             document.getElementById('points-legend').textContent = `Sistema: ${appState.pointsSystem.join('-')}`;
             document.getElementById('races-count-badge').textContent = appState.races.length;
@@ -623,7 +708,6 @@
         }
 
         function renderKPIs(standings) {
-            // 1. Líder
             if (standings.length > 0 && appState.races.length > 0) {
                 const leader = standings[0];
                 document.getElementById('kpi-leader-name').textContent = leader.name;
@@ -633,7 +717,6 @@
                 document.getElementById('kpi-leader-sub').textContent = '0 PTS';
             }
 
-            // 2. Vueltas Rápidas
             const topFL = [...standings].sort((a, b) => b.fastestLaps - a.fastestLaps)[0];
             if (topFL && topFL.fastestLaps > 0) {
                 document.getElementById('kpi-fl-name').textContent = topFL.name;
@@ -643,7 +726,6 @@
                 document.getElementById('kpi-fl-sub').textContent = '0 Vueltas Rápidas';
             }
 
-            // 3. Más Victorias
             const topWins = [...standings].sort((a, b) => b.wins - a.wins)[0];
             if (topWins && topWins.wins > 0) {
                 document.getElementById('kpi-wins-name').textContent = topWins.name;
@@ -653,7 +735,6 @@
                 document.getElementById('kpi-wins-sub').textContent = '0 Grandes Premios';
             }
 
-            // 4. Último Circuito
             if (appState.races.length > 0) {
                 const lastRace = appState.races[appState.races.length - 1];
                 const winnerRes = lastRace.results.find(r => r.position === 1 && !r.dnf);
@@ -681,7 +762,6 @@
                 const pos = index + 1;
                 const diff = pos === 1 ? '-' : `-${leaderPoints - driver.points}`;
 
-                // Estilos de medalla para el Top 3
                 let posBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg font-racing font-bold text-gray-300 bg-f1-bg border border-f1-border">${pos}</span>`;
                 let rowBg = 'hover:bg-f1-cardHover/80 transition';
 
@@ -792,15 +872,13 @@
                 return;
             }
 
-            // Mostrar desde la más reciente a la primera
             const reversedRaces = [...appState.races].reverse();
 
             reversedRaces.forEach(race => {
                 const flDriver = appState.drivers.find(d => d.id === race.fastestLapDriverId);
                 const poleDriver = appState.drivers.find(d => d.id === race.poleDriverId);
-                const racePoints = Scoring.computeRacePoints(race, appState.pointsSystem);
+                const racePoints = ScoringEngine.computeRacePoints(race, appState.pointsSystem);
 
-                // Ordenar resultados de la carrera
                 const sortedResults = [...race.results].sort((a, b) => a.position - b.position);
 
                 let rowsHTML = '';
@@ -809,7 +887,6 @@
                     if (!drv) return;
 
                     const pts = racePoints[drv.id] || 0;
-
                     const isFL = race.fastestLapDriverId === drv.id;
                     const isPole = race.poleDriverId === drv.id;
 
@@ -861,20 +938,6 @@
                     </div>
                 `;
                 container.appendChild(card);
-            });
-
-            // Rondas disputadas pero sin archivo de carrera (no suman puntos)
-            (appState.pendingRounds || []).forEach(p => {
-                const card = document.createElement('div');
-                card.dataset.round = p.round;
-                card.className = 'bg-f1-card/50 border border-dashed border-amber-500/40 rounded-2xl p-5 shadow-lg';
-                card.innerHTML = `
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Ronda ${p.round} • ${p.date || 'Fecha sin definir'}</span>
-                    <h3 class="font-racing text-xl font-black text-white uppercase mt-0.5">${escapeHTML(p.circuit)}</h3>
-                    <p class="mt-3 text-xs text-amber-300/90">⚠ Resultados pendientes: ${escapeHTML(p.reason)}. Esta ronda no suma puntos todavía.</p>
-                `;
-                const next = [...container.children].find(c => Number(c.dataset.round) < p.round);
-                container.insertBefore(card, next || null);
             });
         }
 
@@ -947,12 +1010,10 @@
         // PANEL DE ADMINISTRACIÓN Y FORMULARIOS
         // ==========================================
         function renderAdminForms() {
-            // Ronda siguiente
             document.getElementById('next-round-label').textContent = `Ronda #${appState.races.length + 1}`;
             document.getElementById('race-date-input').valueAsDate = new Date();
             document.getElementById('points-system-input').value = appState.pointsSystem.join(', ');
 
-            // Selects de Vuelta Rápida y Pole
             const flSelect = document.getElementById('race-fl-select');
             const poleSelect = document.getElementById('race-pole-select');
             const optionsHTML = `<option value="">-- Ninguno --</option>` + 
@@ -960,7 +1021,6 @@
             flSelect.innerHTML = optionsHTML;
             poleSelect.innerHTML = optionsHTML;
 
-            // Posiciones de llegada (1º al Nº)
             const posContainer = document.getElementById('race-positions-container');
             posContainer.innerHTML = '';
 
@@ -983,7 +1043,6 @@
                 posContainer.appendChild(row);
             });
 
-            // Lista de pilotos inscritos en el panel admin con editor rápido de puntos extra y Super Licencia
             const adminDriversList = document.getElementById('admin-drivers-list');
             adminDriversList.innerHTML = '';
             appState.drivers.forEach(driver => {
@@ -1200,7 +1259,6 @@
                 `¿Querés borrar el "${race.circuit}"? Los puntos se recalcularán automáticamente.`,
                 () => {
                     appState.races = appState.races.filter(r => r.id !== raceId);
-                    // Re-numerar rondas
                     appState.races.forEach((r, idx) => r.round = idx + 1);
                     saveState();
                     showToast('Carrera eliminada y tabla recalculada.', 'info');
@@ -1267,6 +1325,7 @@
                 try {
                     const imported = JSON.parse(e.target.result);
                     if (imported && Array.isArray(imported.drivers) && Array.isArray(imported.races)) {
+                        delete imported.pendingRounds;
                         appState = imported;
                         saveState();
                         showToast('Datos del campeonato importados con éxito.', 'success');

@@ -1,0 +1,59 @@
+# Publica la tabla en GitHub Pages cada vez que se sube algo a main
+# (por ejemplo, los JSON de una carrera nueva en data/raw/).
+#
+# Requisito (una sola vez): Settings > Pages > Source: "GitHub Actions"
+
+name: Publicar tabla de posiciones
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # permite correrlo a mano desde la pestaña Actions
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Procesar resultados de Assetto Corsa
+        run: node scripts/build.js
+
+      - name: Tests (si fallan, NO se publica nada)
+        run: node --test
+
+      - name: Armar el sitio
+        run: |
+          mkdir -p _site/data
+          cp campeonato_de_pilotos_live_standings.html _site/index.html
+          cp -r js _site/js
+          cp data/tournament.js data/tournament.json _site/data/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

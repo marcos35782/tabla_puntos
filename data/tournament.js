@@ -70,10 +70,10 @@ window.TOURNAMENT_DATA = {
       "licensePoints": 5
     },
     {
-      "id": "guid_76561198126616939",
+      "id": "d_peluca",
       "name": "Peluca",
       "team": "Privado",
-      "color": "#9ca3af",
+      "color": "#10b981",
       "bonusPoints": 0,
       "bonusNote": "",
       "licensePoints": 5
@@ -307,7 +307,7 @@ window.TOURNAMENT_DATA = {
           "totalTime": 617414
         },
         {
-          "driverId": "guid_76561198126616939",
+          "driverId": "d_peluca",
           "position": 6,
           "dnf": false,
           "laps": 8,
@@ -380,7 +380,7 @@ window.TOURNAMENT_DATA = {
           "totalTime": 686859
         },
         {
-          "driverId": "guid_76561198126616939",
+          "driverId": "d_peluca",
           "position": 6,
           "dnf": false,
           "laps": 10,
@@ -407,8 +407,7 @@ window.TOURNAMENT_DATA = {
     }
   ],
   "warnings": [
-    "Ronda 3 (GP de Lime Rock Park): no hay archivo *_RACE.json en \"lime rock park\". No suma puntos.",
-    "Piloto sin registrar en config/drivers.json: \"Peluca\" (76561198126616939). Se agregó automáticamente."
+    "Ronda 3 (GP de Lime Rock Park): no hay archivo *_RACE.json en \"lime rock park\". No suma puntos."
   ],
-  "generatedAt": "2026-12-03T05:46:42.934Z"
+  "generatedAt": "2026-12-03T17:41:54.059Z"
 };

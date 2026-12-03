@@ -112,12 +112,25 @@ test('Ronda 4 Virginia: ignora el slot vacío (Nauta sin conectarse) e incluye a
 });
 
 test('el orden de rondas sigue la cronología de los archivos', () => {
-    assert.deepEqual(tournament.races.map((r) => r.round), [1, 2, 4]);
+    const rounds = tournament.races.map((r) => r.round);
+    assert.deepEqual(rounds.slice(0, 3), [1, 2, 4]);
+    rounds.forEach((r, i) => i && assert.ok(r > rounds[i - 1], `rondas desordenadas: ${rounds}`));
+    const dates = tournament.races.map((r) => r.date);
+    assert.deepEqual([...dates].sort(), dates);
 });
 
-test('clasificación general acumulada', () => {
-    const table = calculateStandings(tournament).map((d) => `${d.name}:${d.points}`);
+test('clasificación acumulada tras las primeras 4 rondas (fija, no cambia con carreras nuevas)', () => {
+    const firstRounds = { ...tournament, races: tournament.races.filter((r) => r.round <= 4) };
+    const table = calculateStandings(firstRounds).filter((d) => d.racesCount > 0).map((d) => `${d.name}:${d.points}`);
     assert.deepEqual(table, ['Gaspar:69', 'Antsaws:65', 'MarKE:40', 'Kiwi:37', 'Nauta:20', 'Bagna:15']);
+});
+
+test('cada carrera tiene ganador, posiciones consecutivas y nombres de GP configurados', () => {
+    for (const r of tournament.races) {
+        assert.deepEqual(r.results.map((x) => x.position), r.results.map((_, i) => i + 1), `Ronda ${r.round}`);
+        assert.ok(r.results.length > 0 && !r.results[0].dnf, `Ronda ${r.round} sin ganador`);
+        assert.ok(championship.trackNames[r.trackId], `Falta el nombre de "${r.trackId}" en config/championship.json > trackNames`);
+    }
 });
 
 // ---------------------------------------------------------------------------

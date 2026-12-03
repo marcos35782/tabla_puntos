@@ -1,0 +1,14 @@
+{
+  "title": "CAMPEONATO DE VILLA ELITE - TEMPORADA 2026",
+  "season": "s1",
+  "pointsSystem": [25, 18, 15, 12, 10, 8, 6, 4, 2, 1],
+  "fastestLapBonus": true,
+  "poleBonus": true,
+  "dnfMinLapsPct": 0.5,
+  "trackNames": {
+    "lilski_road_america": "GP de Road America",
+    "magione": "GP de Magione",
+    "rt_lime_rock_park": "GP de Lime Rock Park",
+    "vir": "GP de Virginia"
+  }
+}

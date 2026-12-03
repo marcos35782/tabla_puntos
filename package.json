@@ -1,0 +1,10 @@
+{
+  "name": "tabla-puntos-assetto",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Campeonato de Assetto Corsa: procesa los resultados del servidor y genera la tabla de posiciones",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test"
+  }
+}

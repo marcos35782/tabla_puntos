@@ -1,0 +1,544 @@
+{
+	"TrackName": "csp/0/../rt_lime_rock_park",
+	"TrackConfig": "chicane",
+	"Type": "QUALIFY",
+	"DurationSecs": 0,
+	"RaceLaps": 0,
+	"Cars": [
+		{
+			"CarId": 0,
+			"Driver": {
+				"Name": "MarKE",
+				"Team": "",
+				"Nation": "DEU",
+				"Guid": "76561198127327705",
+				"GuidsList": [
+					"76561198127327705"
+				]
+			},
+			"Model": "ks_mazda_mx5_cup",
+			"Skin": "21_marke_35/ABAH",
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"CarId": 1,
+			"Driver": {
+				"Name": "GasparTrooper",
+				"Team": "",
+				"Nation": "ARG",
+				"Guid": "76561198125014864",
+				"GuidsList": [
+					"76561198125014864"
+				]
+			},
+			"Model": "ks_mazda_mx5_cup",
+			"Skin": "20_gaspar_911/ABAH",
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"CarId": 2,
+			"Driver": {
+				"Name": "antsaws",
+				"Team": "",
+				"Nation": "CHL",
+				"Guid": "76561198012125830",
+				"GuidsList": [
+					"76561198012125830"
+				]
+			},
+			"Model": "ks_mazda_mx5_cup",
+			"Skin": "99_rei_ayanami/ABAH",
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"CarId": 3,
+			"Driver": {
+				"Name": "stefano",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198080462192",
+				"GuidsList": [
+					"76561198080462192"
+				]
+			},
+			"Model": "ks_mazda_mx5_cup",
+			"Skin": "23_kiwi_25/ABAH",
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"CarId": 4,
+			"Driver": {
+				"Name": "",
+				"Team": "",
+				"Nation": "",
+				"Guid": "76561198170493259",
+				"GuidsList": [
+					"76561198170493259"
+				]
+			},
+			"Model": "ks_mazda_mx5_cup",
+			"Skin": "22_sexoanal_73/ABAH",
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"CarId": 5,
+			"Driver": {
+				"Name": "Bagna",
+				"Team": "",
+				"Nation": "AFG",
+				"Guid": "76561198837224223",
+				"GuidsList": [
+					"76561198837224223"
+				]
+			},
+			"Model": "ks_mazda_mx5_cup",
+			"Skin": "18_antsaws_27",
+			"BallastKG": 0,
+			"Restrictor": 0
+		}
+	],
+	"Result": [
+		{
+			"DriverName": "antsaws",
+			"DriverGuid": "76561198012125830",
+			"CarId": 2,
+			"CarModel": "ks_mazda_mx5_cup",
+			"BestLap": 62205,
+			"TotalTime": 329520,
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "GasparTrooper",
+			"DriverGuid": "76561198125014864",
+			"CarId": 1,
+			"CarModel": "ks_mazda_mx5_cup",
+			"BestLap": 65192,
+			"TotalTime": 361364,
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Bagna",
+			"DriverGuid": "76561198837224223",
+			"CarId": 5,
+			"CarModel": "ks_mazda_mx5_cup",
+			"BestLap": 65328,
+			"TotalTime": 158880,
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "stefano",
+			"DriverGuid": "76561198080462192",
+			"CarId": 3,
+			"CarModel": "ks_mazda_mx5_cup",
+			"BestLap": 67264,
+			"TotalTime": 364878,
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "MarKE",
+			"DriverGuid": "76561198127327705",
+			"CarId": 0,
+			"CarModel": "ks_mazda_mx5_cup",
+			"BestLap": 68269,
+			"TotalTime": 300405,
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "",
+			"DriverGuid": "76561198170493259",
+			"CarId": 4,
+			"CarModel": "ks_mazda_mx5_cup",
+			"BestLap": 999999999,
+			"TotalTime": 0,
+			"BallastKG": 0,
+			"Restrictor": 0
+		}
+	],
+	"Laps": [
+		{
+			"DriverName": "antsaws",
+			"DriverGuid": "76561198012125830",
+			"CarId": 2,
+			"CarModel": "ks_mazda_mx5_cup",
+			"Timestamp": 487927,
+			"LapTime": 76342,
+			"Sectors": [
+				38596,
+				23985,
+				13761
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "H",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "GasparTrooper",
+			"DriverGuid": "76561198125014864",
+			"CarId": 1,
+			"CarModel": "ks_mazda_mx5_cup",
+			"Timestamp": 490232,
+			"LapTime": 78615,
+			"Sectors": [
+				36724,
+				26185,
+				15706
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "H",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "stefano",
+			"DriverGuid": "76561198080462192",
+			"CarId": 3,
+			"CarModel": "ks_mazda_mx5_cup",
+			"Timestamp": 498349,
+			"LapTime": 86731,
+			"Sectors": [
+				44355,
+				27675,
+				14701
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "H",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "MarKE",
+			"DriverGuid": "76561198127327705",
+			"CarId": 0,
+			"CarModel": "ks_mazda_mx5_cup",
+			"Timestamp": 499869,
+			"LapTime": 88253,
+			"Sectors": [
+				46908,
+				27130,
+				14215
+			],
+			"Cuts": 2,
+			"BallastKG": 0,
+			"Tyre": "H",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Bagna",
+			"DriverGuid": "76561198837224223",
+			"CarId": 5,
+			"CarModel": "ks_mazda_mx5_cup",
+			"Timestamp": 505156,
+			"LapTime": 93508,
+			"Sectors": [
+				51744,
+				27017,
+				14747
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "H",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "antsaws",
+			"DriverGuid": "76561198012125830",
+			"CarId": 2,
+			"CarModel": "ks_mazda_mx5_cup",
+			"Timestamp": 552563,
+			"LapTime": 64635,
+			"Sectors": [
+				28729,
+				22608,
+				13298
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "H",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "GasparTrooper",
+			"DriverGuid": "76561198125014864",
+			"CarId": 1,
+			"CarModel": "ks_mazda_mx5_cup",
+			"Timestamp": 557228,
+			"LapTime": 67004,
+			"Sectors": [
+				28835,
+				24633,
+				13536
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "H",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "stefano",
+			"DriverGuid": "76561198080462192",
+			"CarId": 3,
+			"CarModel": "ks_mazda_mx5_cup",
+			"Timestamp": 568356,
+			"LapTime": 70007,
+			"Sectors": [
+				29818,
+				25591,
+				14598
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "H",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "MarKE",
+			"DriverGuid": "76561198127327705",
+			"CarId": 0,
+			"CarModel": "ks_mazda_mx5_cup",
+			"Timestamp": 569217,
+			"LapTime": 69348,
+			"Sectors": [
+				29788,
+				25429,
+				14131
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "H",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Bagna",
+			"DriverGuid": "76561198837224223",
+			"CarId": 5,
+			"CarModel": "ks_mazda_mx5_cup",
+			"Timestamp": 570484,
+			"LapTime": 65328,
+			"Sectors": [
+				28567,
+				23274,
+				13487
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "H",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "antsaws",
+			"DriverGuid": "76561198012125830",
+			"CarId": 2,
+			"CarModel": "ks_mazda_mx5_cup",
+			"Timestamp": 615286,
+			"LapTime": 62725,
+			"Sectors": [
+				27611,
+				22028,
+				13086
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "H",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "GasparTrooper",
+			"DriverGuid": "76561198125014864",
+			"CarId": 1,
+			"CarModel": "ks_mazda_mx5_cup",
+			"Timestamp": 623002,
+			"LapTime": 65775,
+			"Sectors": [
+				28168,
+				24179,
+				13428
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "H",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "stefano",
+			"DriverGuid": "76561198080462192",
+			"CarId": 3,
+			"CarModel": "ks_mazda_mx5_cup",
+			"Timestamp": 637526,
+			"LapTime": 69168,
+			"Sectors": [
+				30567,
+				24749,
+				13852
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "H",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "MarKE",
+			"DriverGuid": "76561198127327705",
+			"CarId": 0,
+			"CarModel": "ks_mazda_mx5_cup",
+			"Timestamp": 643728,
+			"LapTime": 74511,
+			"Sectors": [
+				30181,
+				24898,
+				19432
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "H",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Bagna",
+			"DriverGuid": "76561198837224223",
+			"CarId": 5,
+			"CarModel": "ks_mazda_mx5_cup",
+			"Timestamp": 672431,
+			"LapTime": 101947,
+			"Sectors": [
+				64507,
+				23702,
+				13738
+			],
+			"Cuts": 1,
+			"BallastKG": 0,
+			"Tyre": "H",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "antsaws",
+			"DriverGuid": "76561198012125830",
+			"CarId": 2,
+			"CarModel": "ks_mazda_mx5_cup",
+			"Timestamp": 677491,
+			"LapTime": 62205,
+			"Sectors": [
+				27455,
+				21852,
+				12898
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "H",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "GasparTrooper",
+			"DriverGuid": "76561198125014864",
+			"CarId": 1,
+			"CarModel": "ks_mazda_mx5_cup",
+			"Timestamp": 707759,
+			"LapTime": 84757,
+			"Sectors": [
+				46422,
+				24448,
+				13887
+			],
+			"Cuts": 1,
+			"BallastKG": 0,
+			"Tyre": "H",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "stefano",
+			"DriverGuid": "76561198080462192",
+			"CarId": 3,
+			"CarModel": "ks_mazda_mx5_cup",
+			"Timestamp": 709233,
+			"LapTime": 71675,
+			"Sectors": [
+				29799,
+				27463,
+				14413
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "H",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "MarKE",
+			"DriverGuid": "76561198127327705",
+			"CarId": 0,
+			"CarModel": "ks_mazda_mx5_cup",
+			"Timestamp": 711993,
+			"LapTime": 68269,
+			"Sectors": [
+				30001,
+				24476,
+				13792
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "H",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "antsaws",
+			"DriverGuid": "76561198012125830",
+			"CarId": 2,
+			"CarModel": "ks_mazda_mx5_cup",
+			"Timestamp": 741090,
+			"LapTime": 63602,
+			"Sectors": [
+				27346,
+				23206,
+				13050
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "H",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "GasparTrooper",
+			"DriverGuid": "76561198125014864",
+			"CarId": 1,
+			"CarModel": "ks_mazda_mx5_cup",
+			"Timestamp": 772951,
+			"LapTime": 65192,
+			"Sectors": [
+				28585,
+				23198,
+				13409
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "H",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "stefano",
+			"DriverGuid": "76561198080462192",
+			"CarId": 3,
+			"CarModel": "ks_mazda_mx5_cup",
+			"Timestamp": 776466,
+			"LapTime": 67264,
+			"Sectors": [
+				28523,
+				24679,
+				14062
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "H",
+			"Restrictor": 0
+		}
+	],
+	"Events": null
+}

@@ -482,13 +482,18 @@
     <!-- FOOTER -->
     <footer class="border-t border-f1-border bg-f1-card/40 py-5 mt-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
-            <div>Telemetry & Live Standings System • Datos guardados localmente en el navegador</div>
+            <div id="data-source-label">Telemetry & Live Standings System • Datos guardados localmente en el navegador</div>
             <div class="flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                 <span>Listo para sincronización en tiempo real</span>
             </div>
         </div>
     </footer>
+
+    <!-- Motor de puntos compartido (también lo usan los tests en Node) -->
+    <script src="js/scoring.js"></script>
+    <!-- Datos oficiales generados por "node scripts/build.js" a partir de data/raw/ -->
+    <script src="data/tournament.js"></script>
 
     <!-- LÓGICA DE LA APLICACIÓN -->
     <script>
@@ -547,6 +552,9 @@
             ]
         };
 
+        // Si existe data/tournament.js, la web muestra los resultados oficiales procesados de Assetto Corsa
+        const OFFICIAL_DATA = (typeof window !== 'undefined' && window.TOURNAMENT_DATA) ? window.TOURNAMENT_DATA : null;
+
         let appState = loadState();
         let isAdmin = false;
         let currentTab = 'standings';
@@ -556,6 +564,11 @@
         // PERSISTENCIA EN LOCALSTORAGE
         // ==========================================
         function loadState() {
+            if (OFFICIAL_DATA) {
+                const state = JSON.parse(JSON.stringify(OFFICIAL_DATA));
+                state.pendingRounds = state.pendingRounds || [];
+                return state;
+            }
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -568,7 +581,8 @@
 
         function saveState() {
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                // Con datos oficiales los cambios del panel admin son solo una vista previa (no se persisten)
+                if (!OFFICIAL_DATA) localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
                 renderAll();
             } catch (e) {
                 showToast('Error al guardar los datos localmente', 'error');
@@ -579,91 +593,18 @@
         // MOTOR DE CÁLCULO DE ESTADÍSTICAS
         // ==========================================
         function calculateStandings() {
-            const statsMap = {};
-
-            // Inicializar estadísticas para cada piloto (incluyendo ajuste/bonificación inicial y Super Licencia)
-            appState.drivers.forEach(driver => {
-                const bonus = Number(driver.bonusPoints) || 0;
-                const licensePts = driver.licensePoints !== undefined ? Math.min(5, Math.max(0, Number(driver.licensePoints))) : 5;
-                statsMap[driver.id] = {
-                    ...driver,
-                    bonusPoints: bonus,
-                    bonusNote: driver.bonusNote || '',
-                    licensePoints: licensePts,
-                    points: bonus,
-                    wins: 0,
-                    podiums: 0,
-                    poles: 0,
-                    fastestLaps: 0,
-                    racesCount: 0,
-                    dnfs: 0,
-                    historyPoints: [] // Puntos acumulados tras cada carrera
-                };
-            });
-
-            // Procesar carrera por carrera en orden cronológico
-            appState.races.forEach((race) => {
-                // Calcular puntos de esta carrera
-                race.results.forEach(res => {
-                    const driverStat = statsMap[res.driverId];
-                    if (!driverStat) return;
-
-                    driverStat.racesCount += 1;
-
-                    if (res.dnf) {
-                        driverStat.dnfs += 1;
-                    } else {
-                        // Puntos por posición
-                        const posIndex = res.position - 1;
-                        const basePts = appState.pointsSystem[posIndex] || 0;
-                        driverStat.points += basePts;
-
-                        if (res.position === 1) driverStat.wins += 1;
-                        if (res.position <= 3) driverStat.podiums += 1;
-                    }
-                });
-
-                // Pole Position
-                if (race.poleDriverId && statsMap[race.poleDriverId]) {
-                    statsMap[race.poleDriverId].poles += 1;
-                    if (race.poleBonus) {
-                        statsMap[race.poleDriverId].points += 1;
-                    }
-                }
-
-                // Vuelta Rápida
-                if (race.fastestLapDriverId && statsMap[race.fastestLapDriverId]) {
-                    statsMap[race.fastestLapDriverId].fastestLaps += 1;
-                    if (race.flBonus) {
-                        // Verificar si terminó en Top 10 y no fue DNF
-                        const resObj = race.results.find(r => r.driverId === race.fastestLapDriverId);
-                        if (resObj && !resObj.dnf && resObj.position <= 10) {
-                            statsMap[race.fastestLapDriverId].points += 1;
-                        }
-                    }
-                }
-
-                // Guardar snapshot acumulado para el gráfico
-                Object.values(statsMap).forEach(st => {
-                    st.historyPoints.push(st.points);
-                });
-            });
-
-            // Convertir a array y ordenar por Puntos -> Victorias -> Podios -> Vueltas Rápidas
-            const standingsArray = Object.values(statsMap).sort((a, b) => {
-                if (b.points !== a.points) return b.points - a.points;
-                if (b.wins !== a.wins) return b.wins - a.wins;
-                if (b.podiums !== a.podiums) return b.podiums - a.podiums;
-                return b.fastestLaps - a.fastestLaps;
-            });
-
-            return standingsArray;
+            // La lógica vive en js/scoring.js para poder testearla y reutilizarla
+            return Scoring.calculateStandings(appState);
         }
 
         // ==========================================
         // RENDERIZADO DE LA INTERFAZ
         // ==========================================
         function renderAll() {
+            if (OFFICIAL_DATA) {
+                const updated = OFFICIAL_DATA.generatedAt ? new Date(OFFICIAL_DATA.generatedAt).toLocaleString('es-AR') : '-';
+                document.getElementById('data-source-label').textContent = `Resultados oficiales de Assetto Corsa • Actualizado: ${updated}`;
+            }
             // Título
             document.getElementById('championship-title').textContent = appState.title;
             document.getElementById('points-legend').textContent = `Sistema: ${appState.pointsSystem.join('-')}`;
@@ -857,6 +798,7 @@
             reversedRaces.forEach(race => {
                 const flDriver = appState.drivers.find(d => d.id === race.fastestLapDriverId);
                 const poleDriver = appState.drivers.find(d => d.id === race.poleDriverId);
+                const racePoints = Scoring.computeRacePoints(race, appState.pointsSystem);
 
                 // Ordenar resultados de la carrera
                 const sortedResults = [...race.results].sort((a, b) => a.position - b.position);
@@ -866,12 +808,7 @@
                     const drv = appState.drivers.find(d => d.id === res.driverId);
                     if (!drv) return;
 
-                    let pts = 0;
-                    if (!res.dnf) {
-                        pts += appState.pointsSystem[res.position - 1] || 0;
-                        if (race.flBonus && race.fastestLapDriverId === drv.id && res.position <= 10) pts += 1;
-                    }
-                    if (race.poleBonus && race.poleDriverId === drv.id) pts += 1;
+                    const pts = racePoints[drv.id] || 0;
 
                     const isFL = race.fastestLapDriverId === drv.id;
                     const isPole = race.poleDriverId === drv.id;
@@ -893,6 +830,7 @@
                 });
 
                 const card = document.createElement('div');
+                card.dataset.round = race.round;
                 card.className = 'bg-f1-card border border-f1-border rounded-2xl p-5 flex flex-col justify-between shadow-lg';
                 card.innerHTML = `
                     <div>
@@ -923,6 +861,20 @@
                     </div>
                 `;
                 container.appendChild(card);
+            });
+
+            // Rondas disputadas pero sin archivo de carrera (no suman puntos)
+            (appState.pendingRounds || []).forEach(p => {
+                const card = document.createElement('div');
+                card.dataset.round = p.round;
+                card.className = 'bg-f1-card/50 border border-dashed border-amber-500/40 rounded-2xl p-5 shadow-lg';
+                card.innerHTML = `
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Ronda ${p.round} • ${p.date || 'Fecha sin definir'}</span>
+                    <h3 class="font-racing text-xl font-black text-white uppercase mt-0.5">${escapeHTML(p.circuit)}</h3>
+                    <p class="mt-3 text-xs text-amber-300/90">⚠ Resultados pendientes: ${escapeHTML(p.reason)}. Esta ronda no suma puntos todavía.</p>
+                `;
+                const next = [...container.children].find(c => Number(c.dataset.round) < p.round);
+                container.insertBefore(card, next || null);
             });
         }
 

@@ -1,0 +1,8 @@
+[
+  { "id": "d_antsaws", "guids": ["76561198012125830"], "name": "Antsaws", "team": "Nerv",          "color": "#9333ea", "bonusPoints": 0, "bonusNote": "", "licensePoints": 5 },
+  { "id": "d_gaspar",  "guids": ["76561198125014864"], "name": "Gaspar",  "team": "Mercado Libre", "color": "#facc15", "bonusPoints": 0, "bonusNote": "", "licensePoints": 5 },
+  { "id": "d_marke",   "guids": ["76561198127327705"], "name": "MarKE",   "team": "El Mango",      "color": "#d97706", "bonusPoints": 0, "bonusNote": "", "licensePoints": 5 },
+  { "id": "d_kiwi",    "guids": ["76561198080462192"], "name": "Kiwi",    "team": "McLaren",       "color": "#2563eb", "bonusPoints": 0, "bonusNote": "", "licensePoints": 5 },
+  { "id": "d_nauta",   "guids": ["76561198170493259"], "name": "Nauta",   "team": "GPT",           "color": "#dc2626", "bonusPoints": 0, "bonusNote": "", "licensePoints": 5 },
+  { "id": "d_bagna",   "guids": ["76561198837224223"], "name": "Bagna",   "team": "Mercedes",      "color": "#6b7280", "bonusPoints": 0, "bonusNote": "", "licensePoints": 5 }
+]

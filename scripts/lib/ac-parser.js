@@ -1,0 +1,107 @@
+/**
+ * Parser de archivos de resultados de Assetto Corsa (acServer / Content Manager).
+ *
+ * Patrones detectados en los JSON del servidor:
+ *  - Nombre de archivo: YYYY_M_D_H_m_TIPO.json  (TIPO = PRACTICE | QUALIFY | RACE), sin ceros a la izquierda.
+ *  - TrackName: "csp/0/../<id_pista>"  -> nos quedamos con el último segmento.
+ *  - Result: ya viene en el orden oficial de AC (más vueltas primero, luego menor tiempo total).
+ *    Los doblados terminan con menos vueltas pero SIGUEN clasificados.
+ *  - Slots vacíos / pilotos que nunca salieron: DriverName "" o BestLap 999999999 con 0 vueltas.
+ *  - Laps: cada vuelta con DriverGuid, LapTime (ms) y Cuts (cortes de pista).
+ */
+
+const INVALID_LAP = 999999999;
+
+/** "2026_12_1_3_9_RACE.json" -> { date: '2026-12-01', type: 'RACE', sortKey: 202612010309 } */
+function parseSessionFilename(filename) {
+    const m = /^(\d{4})_(\d{1,2})_(\d{1,2})_(\d{1,2})_(\d{1,2})_([A-Z]+)\.json$/i.exec(filename);
+    if (!m) return null;
+    const [, y, mo, d, h, mi, type] = m;
+    const pad = (n) => String(n).padStart(2, '0');
+    return {
+        date: `${y}-${pad(mo)}-${pad(d)}`,
+        time: `${pad(h)}:${pad(mi)}`,
+        type: type.toUpperCase(),
+        sortKey: Number(`${y}${pad(mo)}${pad(d)}${pad(h)}${pad(mi)}`),
+    };
+}
+
+/** "csp/0/../lilski_road_america" -> "lilski_road_america" */
+function trackIdFrom(trackName) {
+    const parts = String(trackName || '').split('/').filter(Boolean);
+    return parts[parts.length - 1] || 'desconocido';
+}
+
+function lapsByGuid(session) {
+    const map = {};
+    for (const lap of session.Laps || []) {
+        (map[lap.DriverGuid] = map[lap.DriverGuid] || []).push(lap);
+    }
+    return map;
+}
+
+/** Un piloto "participó" si tiene nombre o completó al menos una vuelta. */
+function isRealEntry(entry, laps) {
+    return (entry.DriverName && entry.DriverName.trim() !== '') || (laps && laps.length > 0);
+}
+
+/**
+ * Procesa una sesión RACE.
+ * @returns {{ classification: Array, fastestLap: {guid, time}|null, raceLaps: number }}
+ */
+function parseRace(session, { dnfMinLapsPct = 0.5 } = {}) {
+    const laps = lapsByGuid(session);
+    const entries = (session.Result || [])
+        .map((r) => ({
+            guid: r.DriverGuid,
+            name: r.DriverName,
+            laps: (laps[r.DriverGuid] || []).length,
+            bestLap: r.BestLap < INVALID_LAP ? r.BestLap : null,
+            totalTime: r.TotalTime,
+            _raw: r,
+        }))
+        .filter((e) => isRealEntry(e._raw, laps[e.guid]))
+        .filter((e) => e.laps > 0); // 0 vueltas en carrera = no largó (DNS)
+
+    const winnerLaps = entries.length ? Math.max(...entries.map((e) => e.laps)) : 0;
+    const minLaps = Math.ceil(winnerLaps * dnfMinLapsPct);
+
+    const classification = entries.map((e, i) => ({
+        guid: e.guid,
+        name: e.name,
+        position: i + 1,
+        laps: e.laps,
+        bestLap: e.bestLap,
+        totalTime: e.totalTime,
+        dnf: e.laps < minLaps,
+    }));
+
+    return { classification, fastestLap: findFastestLap(session, classification), raceLaps: session.RaceLaps || winnerLaps };
+}
+
+/** Vuelta rápida: la vuelta más rápida SIN cortes entre los pilotos clasificados. */
+function findFastestLap(session, classification) {
+    const valid = new Set(classification.map((c) => c.guid));
+    let best = null;
+    for (const lap of session.Laps || []) {
+        if (!valid.has(lap.DriverGuid) || lap.Cuts > 0 || !(lap.LapTime > 0)) continue;
+        if (!best || lap.LapTime < best.time) best = { guid: lap.DriverGuid, time: lap.LapTime };
+    }
+    if (best) return best;
+    // Fallback: BestLap reportado por el servidor
+    for (const c of classification) {
+        if (c.bestLap && (!best || c.bestLap < best.time)) best = { guid: c.guid, time: c.bestLap };
+    }
+    return best;
+}
+
+/** Pole: mejor vuelta válida de la sesión QUALIFY. */
+function findPole(qualifySession) {
+    if (!qualifySession) return null;
+    const valid = (qualifySession.Result || [])
+        .filter((r) => r.BestLap > 0 && r.BestLap < INVALID_LAP)
+        .sort((a, b) => a.BestLap - b.BestLap);
+    return valid.length ? { guid: valid[0].DriverGuid, time: valid[0].BestLap } : null;
+}
+
+module.exports = { INVALID_LAP, parseSessionFilename, trackIdFrom, parseRace, findFastestLap, findPole };

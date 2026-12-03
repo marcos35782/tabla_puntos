@@ -1,0 +1,160 @@
+/**
+ * Tests de lectura de archivos de Assetto Corsa y cálculo de puntos.
+ * Correr con:  node --test
+ */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+
+const { parseSessionFilename, trackIdFrom, parseRace, findPole } = require('../scripts/lib/ac-parser');
+const { buildTournament, readJson } = require('../scripts/lib/build-tournament');
+const { computeRacePoints, calculateStandings } = require('../js/scoring');
+
+const ROOT = path.resolve(__dirname, '..');
+const championship = readJson(path.join(ROOT, 'config/championship.json'));
+const drivers = readJson(path.join(ROOT, 'config/drivers.json'));
+const RAW = path.join(ROOT, 'data/raw', championship.season);
+
+const tournament = buildTournament({ rawDir: RAW, championship, drivers });
+const nameOf = (id) => tournament.drivers.find((d) => d.id === id).name;
+const raceByRound = (n) => tournament.races.find((r) => r.round === n);
+
+/** Resumen legible de una carrera: [{ pos, name, pts }] */
+function summary(race) {
+    const pts = computeRacePoints(race, tournament.pointsSystem);
+    return race.results.map((r) => ({ pos: r.position, name: nameOf(r.driverId), pts: pts[r.driverId], dnf: r.dnf }));
+}
+
+// ---------------------------------------------------------------------------
+// Parser: patrones de los archivos
+// ---------------------------------------------------------------------------
+test('parsea el nombre de archivo de sesión (sin ceros a la izquierda)', () => {
+    assert.deepEqual(parseSessionFilename('2026_12_1_3_9_RACE.json'), {
+        date: '2026-12-01', time: '03:09', type: 'RACE', sortKey: 202612010309,
+    });
+    assert.equal(parseSessionFilename('2026_12_2_1_0_QUALIFY.json').type, 'QUALIFY');
+    assert.equal(parseSessionFilename('README.md'), null);
+});
+
+test('extrae el id de pista del TrackName de CSP', () => {
+    assert.equal(trackIdFrom('csp/0/../lilski_road_america'), 'lilski_road_america');
+    assert.equal(trackIdFrom('magione'), 'magione');
+});
+
+test('todos los JSON crudos se leen sin errores y tienen la estructura esperada', () => {
+    for (const folder of fs.readdirSync(RAW)) {
+        for (const file of fs.readdirSync(path.join(RAW, folder))) {
+            const meta = parseSessionFilename(file);
+            assert.ok(meta, `nombre inesperado: ${folder}/${file}`);
+            const data = readJson(path.join(RAW, folder, file));
+            assert.equal(data.Type, meta.type, `${file}: el Type interno no coincide con el nombre`);
+            assert.ok(Array.isArray(data.Result) && Array.isArray(data.Laps) && Array.isArray(data.Cars));
+        }
+    }
+});
+
+test('todos los pilotos reales están registrados en config/drivers.json', () => {
+    assert.deepEqual(tournament.warnings.filter((w) => w.includes('sin registrar')), []);
+});
+
+// ---------------------------------------------------------------------------
+// Ronda 1 - GP de Road America (caso de control dado por el usuario)
+// ---------------------------------------------------------------------------
+test('Ronda 1 Road America: fecha, VR y Pole', () => {
+    const r1 = raceByRound(1);
+    assert.equal(r1.circuit, 'GP de Road America');
+    assert.equal(r1.date, '2026-12-01');
+    assert.equal(nameOf(r1.fastestLapDriverId), 'Antsaws');
+    assert.equal(nameOf(r1.poleDriverId), 'Antsaws');
+});
+
+test('Ronda 1 Road America: posiciones y puntos', () => {
+    assert.deepEqual(summary(raceByRound(1)).map(({ pos, name, pts }) => ({ pos, name, pts })), [
+        { pos: 1, name: 'Antsaws', pts: 27 },
+        { pos: 2, name: 'Gaspar', pts: 18 },
+        { pos: 3, name: 'Kiwi', pts: 15 },
+        { pos: 4, name: 'MarKE', pts: 12 },
+        { pos: 5, name: 'Nauta', pts: 10 },
+    ]);
+});
+
+test('Ronda 1: los doblados (9 y 8 vueltas de 10) siguen clasificados, no son DNF', () => {
+    const r1 = raceByRound(1);
+    assert.deepEqual(r1.results.map((r) => r.laps), [10, 10, 9, 9, 8]);
+    assert.ok(r1.results.every((r) => !r.dnf));
+});
+
+// ---------------------------------------------------------------------------
+// Resto de la temporada
+// ---------------------------------------------------------------------------
+test('Ronda 2 Magione: Gaspar gana, Pole Antsaws, VR MarKE', () => {
+    const r2 = raceByRound(2);
+    assert.equal(r2.circuit, 'GP de Magione');
+    assert.equal(nameOf(r2.poleDriverId), 'Antsaws');
+    assert.equal(nameOf(r2.fastestLapDriverId), 'MarKE');
+    assert.deepEqual(summary(r2).map((s) => `${s.pos}.${s.name}:${s.pts}`),
+        ['1.Gaspar:25', '2.Antsaws:19', '3.MarKE:16', '4.Kiwi:12', '5.Nauta:10']);
+});
+
+test('Ronda 3 Lime Rock Park: queda pendiente porque falta el RACE.json', () => {
+    assert.equal(raceByRound(3), undefined);
+    assert.deepEqual(tournament.pendingRounds.map((p) => [p.round, p.circuit]), [[3, 'GP de Lime Rock Park']]);
+});
+
+test('Ronda 4 Virginia: ignora el slot vacío (Nauta sin conectarse) e incluye a Bagna', () => {
+    const r4 = raceByRound(4);
+    assert.equal(r4.date, '2026-12-02');
+    assert.equal(nameOf(r4.poleDriverId), 'Gaspar');
+    assert.equal(nameOf(r4.fastestLapDriverId), 'Antsaws');
+    assert.deepEqual(summary(r4).map((s) => `${s.pos}.${s.name}:${s.pts}`),
+        ['1.Gaspar:26', '2.Antsaws:19', '3.Bagna:15', '4.MarKE:12', '5.Kiwi:10']);
+});
+
+test('el orden de rondas sigue la cronología de los archivos', () => {
+    assert.deepEqual(tournament.races.map((r) => r.round), [1, 2, 4]);
+});
+
+test('clasificación general acumulada', () => {
+    const table = calculateStandings(tournament).map((d) => `${d.name}:${d.points}`);
+    assert.deepEqual(table, ['Gaspar:69', 'Antsaws:65', 'MarKE:40', 'Kiwi:37', 'Nauta:20', 'Bagna:15']);
+});
+
+// ---------------------------------------------------------------------------
+// Reglas puntuales con datos sintéticos
+// ---------------------------------------------------------------------------
+test('DNF: quien hace menos del 50% de las vueltas del ganador no puntúa', () => {
+    const lap = (guid, cuts = 0, t = 60000) => ({ DriverGuid: guid, LapTime: t, Cuts: cuts });
+    const session = {
+        RaceLaps: 4,
+        Result: [
+            { DriverName: 'A', DriverGuid: 'a', BestLap: 60000, TotalTime: 1 },
+            { DriverName: 'B', DriverGuid: 'b', BestLap: 59000, TotalTime: 1 },
+            { DriverName: '', DriverGuid: 'ghost', BestLap: 999999999, TotalTime: 0 },
+        ],
+        Laps: [lap('a'), lap('a'), lap('a'), lap('a'), lap('b', 1, 50000)],
+    };
+    const { classification, fastestLap } = parseRace(session);
+    assert.deepEqual(classification.map((c) => [c.guid, c.dnf]), [['a', false], ['b', true]]);
+    // la vuelta de 50s de B tuvo cortes, no cuenta y además B es DNF
+    assert.equal(fastestLap.guid, 'a');
+});
+
+test('Pole ignora vueltas inválidas (999999999)', () => {
+    const pole = findPole({ Result: [
+        { DriverGuid: 'x', BestLap: 999999999 },
+        { DriverGuid: 'y', BestLap: 70000 },
+        { DriverGuid: 'z', BestLap: 65000 },
+    ] });
+    assert.equal(pole.guid, 'z');
+});
+
+// ---------------------------------------------------------------------------
+// Datos publicados para la web
+// ---------------------------------------------------------------------------
+test('data/tournament.js está actualizado (correr "node scripts/build.js" si falla)', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'data/tournament.js'), 'utf8');
+    const published = JSON.parse(src.slice(src.indexOf('{'), src.lastIndexOf('}') + 1));
+    delete published.generatedAt;
+    assert.deepEqual(published, JSON.parse(JSON.stringify(tournament)));
+});

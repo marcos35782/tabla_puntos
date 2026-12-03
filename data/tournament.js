@@ -68,6 +68,15 @@ window.TOURNAMENT_DATA = {
       "bonusPoints": 0,
       "bonusNote": "",
       "licensePoints": 5
+    },
+    {
+      "id": "guid_76561198126616939",
+      "name": "Peluca",
+      "team": "Privado",
+      "color": "#9ca3af",
+      "bonusPoints": 0,
+      "bonusNote": "",
+      "licensePoints": 5
     }
   ],
   "races": [
@@ -241,6 +250,152 @@ window.TOURNAMENT_DATA = {
           "totalTime": 929221
         }
       ]
+    },
+    {
+      "id": "r_s1_05_rt_oulton_park",
+      "round": 5,
+      "circuit": "GP de Oulton Park",
+      "trackId": "rt_oulton_park",
+      "date": "2026-12-02",
+      "raceLaps": 8,
+      "sourceFile": "oulton park/2026_12_2_23_59_RACE.json",
+      "fastestLapDriverId": "d_antsaws",
+      "fastestLapTime": 69727,
+      "poleDriverId": "d_antsaws",
+      "poleTime": 71384,
+      "flBonus": true,
+      "poleBonus": true,
+      "results": [
+        {
+          "driverId": "d_bagna",
+          "position": 1,
+          "dnf": false,
+          "laps": 8,
+          "bestLap": 70606,
+          "totalTime": 585754
+        },
+        {
+          "driverId": "d_marke",
+          "position": 2,
+          "dnf": false,
+          "laps": 8,
+          "bestLap": 70665,
+          "totalTime": 586626
+        },
+        {
+          "driverId": "d_antsaws",
+          "position": 3,
+          "dnf": false,
+          "laps": 8,
+          "bestLap": 69727,
+          "totalTime": 587608
+        },
+        {
+          "driverId": "d_gaspar",
+          "position": 4,
+          "dnf": false,
+          "laps": 8,
+          "bestLap": 71000,
+          "totalTime": 598513
+        },
+        {
+          "driverId": "d_kiwi",
+          "position": 5,
+          "dnf": false,
+          "laps": 8,
+          "bestLap": 73493,
+          "totalTime": 617414
+        },
+        {
+          "driverId": "guid_76561198126616939",
+          "position": 6,
+          "dnf": false,
+          "laps": 8,
+          "bestLap": 75213,
+          "totalTime": 628566
+        },
+        {
+          "driverId": "d_nauta",
+          "position": 7,
+          "dnf": false,
+          "laps": 8,
+          "bestLap": 74057,
+          "totalTime": 635752
+        }
+      ]
+    },
+    {
+      "id": "r_s1_06_tsukuba_circuit",
+      "round": 6,
+      "circuit": "GP de Tsukuba",
+      "trackId": "tsukuba_circuit",
+      "date": "2026-12-03",
+      "raceLaps": 10,
+      "sourceFile": "tsukuba/2026_12_3_0_59_RACE.json",
+      "fastestLapDriverId": "d_antsaws",
+      "fastestLapTime": 63671,
+      "poleDriverId": "d_antsaws",
+      "poleTime": 64356,
+      "flBonus": true,
+      "poleBonus": true,
+      "results": [
+        {
+          "driverId": "d_antsaws",
+          "position": 1,
+          "dnf": false,
+          "laps": 10,
+          "bestLap": 63671,
+          "totalTime": 655329
+        },
+        {
+          "driverId": "d_marke",
+          "position": 2,
+          "dnf": false,
+          "laps": 10,
+          "bestLap": 64395,
+          "totalTime": 664299
+        },
+        {
+          "driverId": "d_bagna",
+          "position": 3,
+          "dnf": false,
+          "laps": 10,
+          "bestLap": 65127,
+          "totalTime": 677033
+        },
+        {
+          "driverId": "d_gaspar",
+          "position": 4,
+          "dnf": false,
+          "laps": 10,
+          "bestLap": 64875,
+          "totalTime": 678071
+        },
+        {
+          "driverId": "d_kiwi",
+          "position": 5,
+          "dnf": false,
+          "laps": 10,
+          "bestLap": 66335,
+          "totalTime": 686859
+        },
+        {
+          "driverId": "guid_76561198126616939",
+          "position": 6,
+          "dnf": false,
+          "laps": 10,
+          "bestLap": 66706,
+          "totalTime": 704609
+        },
+        {
+          "driverId": "d_nauta",
+          "position": 7,
+          "dnf": false,
+          "laps": 10,
+          "bestLap": 67148,
+          "totalTime": 712827
+        }
+      ]
     }
   ],
   "pendingRounds": [
@@ -252,7 +407,8 @@ window.TOURNAMENT_DATA = {
     }
   ],
   "warnings": [
-    "Ronda 3 (GP de Lime Rock Park): no hay archivo *_RACE.json en \"lime rock park\". No suma puntos."
+    "Ronda 3 (GP de Lime Rock Park): no hay archivo *_RACE.json en \"lime rock park\". No suma puntos.",
+    "Piloto sin registrar en config/drivers.json: \"Peluca\" (76561198126616939). Se agregó automáticamente."
   ],
-  "generatedAt": "2026-12-02T19:10:22.570Z"
+  "generatedAt": "2026-12-03T05:46:42.934Z"
 };

@@ -200,6 +200,8 @@ test('cartas de piloto: botón en la Parrilla y en la ficha', () => {
     App.views.cards.renderList(els['grid-container'], App.store.state, App.app.derived());
     const html = els['grid-container'].innerHTML;
     const order = [...html.matchAll(/data-action="card-open" data-id="([^"]+)"/g)].map(m => m[1]);
-    assert.deepEqual(order.slice(0, 4), ['d_antsaws', 'd_gaspar', 'd_bagna', 'd_marke']);
+    // mismo orden que la tabla general
+    assert.deepEqual(order, App.app.derived().standings.filter(s => order.includes(s.id)).map(s => s.id));
+    assert.deepEqual(order.slice(0, 4), ['d_antsaws', 'd_gaspar', 'd_marke', 'd_kiwi']);
     assert.match(strip(html), /86 3º 35 MarKE El Mango 94 RIT 89 CLA 81 CON 86 LIM 75 REM/);
 });

@@ -43,12 +43,14 @@ test('index.html publicado: sin el Tailwind del CDN si existen los estilos gener
         execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'site.js'), out], { stdio: 'pipe' });
         const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
         assert.doesNotMatch(html, /cdn\.tailwindcss\.com|tailwind\.config|tw:cdn/);
-        assert.match(html, /<link rel="stylesheet" href="css\/tailwind\.css">/);
+        assert.match(html, /<link rel="stylesheet" href="css\/tailwind\.css\?v=[\w]+">/);
+        assert.match(html, /src="js\/app\.js\?v=[\w]+"/);
+        assert.match(html, /src="data\/tournament\.js\?v=[\w]+"/);
         assert.doesNotMatch(html, /href="css\/styles\.css"/);
         assert.match(html, /<meta property="og:title"/);
         assert.doesNotMatch(html, /og:meta -->/);
         // los scripts de la app siguen ahí
-        assert.match(html, /js\/ui\/updates\.js/);
+        assert.match(html, /js\/ui\/updates\.js\?v=/);
         assert.match(html, /js\/ui\/me\.js/);
     } finally {
         if (!hadCss) fs.unlinkSync(css);

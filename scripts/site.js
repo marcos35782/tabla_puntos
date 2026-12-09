@@ -130,6 +130,9 @@ function main() {
     } else {
         console.warn('Aviso: falta css/tailwind.css, se publica con el Tailwind del CDN.');
     }
+    // Cada publicación pide los js/css nuevos (si no, el navegador usa los guardados hasta 10 min)
+    const build = (process.env.GITHUB_SHA || String(Date.now())).slice(0, 10);
+    html = html.replace(/(<(?:script|link)[^>]+(?:src|href)=")((?:js|css|data)\/[^"?]+\.(?:js|css))"/g, `$1$2?v=${build}"`);
     html = html.replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(info.description)}">`)
         .replace('    <!-- og:meta -->', metaTags(info, version));
 

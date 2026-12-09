@@ -377,8 +377,74 @@
         });
     }
 
+    // ------------------------------------------------------------------
+    // Cartas de piloto: puntajes de 40 a 99 calculados con los datos de la temporada
+    // ------------------------------------------------------------------
+    const RATING_KEYS = [
+        { key: 'pace', label: 'Ritmo', weight: 0.3 },
+        { key: 'quali', label: 'Clasificación', weight: 0.2 },
+        { key: 'consistency', label: 'Constancia', weight: 0.15 },
+        { key: 'clean', label: 'Limpieza', weight: 0.15 },
+        { key: 'racecraft', label: 'Remontada', weight: 0.2 }
+    ];
+    const clampRating = v => Math.max(40, Math.min(99, Math.round(v)));
+
+    /**
+     * Puntajes por piloto. Cada uno sale de algo concreto:
+     *  - Ritmo: qué tan cerca estuvo su mejor vuelta de la más rápida de cada carrera
+     *  - Clasificación: lugar promedio en la grilla de largada
+     *  - Constancia: qué tan parejas fueron sus vueltas (sin la primera ni las vueltas con problemas)
+     *  - Limpieza: toques por carrera (con autos o contra el muro)
+     *  - Remontada: puestos ganados o perdidos entre la largada y la llegada
+     * Devuelve { [driverId]: { overall, races, pace, quali, consistency, clean, racecraft, best } }.
+     */
+    function driverRatings(state) {
+        const acc = {};
+        const get = id => (acc[id] = acc[id] || { races: 0, gap: [], grid: [], cv: [], contacts: [], gain: [] });
+        for (const race of state.races || []) {
+            const valid = (race.results || []).filter(r => r.bestLap > 0);
+            const fastest = Math.min(...valid.map(r => r.bestLap));
+            for (const res of race.results || []) {
+                const a = get(res.driverId);
+                a.races++;
+                if (res.bestLap > 0 && Number.isFinite(fastest)) a.gap.push(res.bestLap / fastest - 1);
+                const grid = race.grid && race.grid[res.driverId];
+                if (grid) {
+                    a.grid.push(grid);
+                    if (!res.dnf && res.position) a.gain.push(grid - res.position);
+                }
+                const laps = (race.lapTimes && race.lapTimes[res.driverId]) || [];
+                const best = Math.min(...laps);
+                const clean = laps.slice(1).filter(t => t > 0 && t < best * 1.07);
+                if (clean.length >= 3) {
+                    const m = mean(clean);
+                    a.cv.push(Math.sqrt(mean(clean.map(t => (t - m) ** 2))) / m);
+                }
+                const c = race.contacts && race.contacts[res.driverId];
+                if (c) a.contacts.push((c.car || 0) + (c.wall || 0));
+            }
+        }
+        const out = {};
+        for (const [id, a] of Object.entries(acc)) {
+            const r = {
+                pace: a.gap.length ? clampRating(99 - mean(a.gap) * 100 * 4) : null,
+                quali: a.grid.length ? clampRating(100 - (mean(a.grid) - 1) * 8) : null,
+                consistency: a.cv.length ? clampRating(100 - mean(a.cv) * 100 * 12) : null,
+                clean: a.contacts.length ? clampRating(100 - mean(a.contacts) * 4) : null,
+                racecraft: a.gain.length ? clampRating(80 + mean(a.gain) * 8) : null
+            };
+            const used = RATING_KEYS.filter(k => r[k.key] !== null);
+            if (!used.length) continue;
+            const weight = used.reduce((s, k) => s + k.weight, 0);
+            const overall = clampRating(used.reduce((s, k) => s + r[k.key] * k.weight, 0) / weight);
+            const best = used.slice().sort((x, y) => r[y.key] - r[x.key])[0].key;
+            out[id] = { overall, races: a.races, best, ...r };
+        }
+        return out;
+    }
+
     return {
         prettyCar, allRaces, trackRecords, recordRaceIds, raceGains, comebacks, headToHead, racePace,
-        championScenarios, resultsForPoints, positionGoals
+        championScenarios, resultsForPoints, positionGoals, driverRatings, RATING_KEYS
     };
 });

@@ -4,7 +4,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { parseSessionFilename, trackIdFrom, parseRace, findPole, qualifyingOrder, lapsPerDriver, mainCarModel } = require('./ac-parser');
+const { parseSessionFilename, trackIdFrom, parseRace, findPole, qualifyingOrder, lapsPerDriver, contactsPerDriver, mainCarModel } = require('./ac-parser');
 const { snapshotSeason } = require('../../js/core/scoring');
 
 function readJson(file) {
@@ -117,6 +117,10 @@ function buildTournament({ rawDir, championship, drivers, rawRoot, configDir }) 
             if (list.some((l) => l.cuts > 0)) lapCuts[resolveDriver(g)] = list.map((l) => l.cuts);
         });
 
+        // Toques con otros autos y contra el muro (para la "limpieza" de las cartas)
+        const events = contactsPerDriver(raceSession.data);
+        const contacts = Object.fromEntries(classified.map((g) => [resolveDriver(g), events[g] || { car: 0, wall: 0 }]));
+
         races.push({
             id: `r_${championship.season}_${String(round).padStart(2, '0')}_${trackId}`,
             round,
@@ -135,6 +139,7 @@ function buildTournament({ rawDir, championship, drivers, rawRoot, configDir }) 
             qualiTimes,
             lapTimes,
             lapCuts,
+            contacts,
             flBonus: !!championship.fastestLapBonus,
             poleBonus: !!championship.poleBonus,
             results: parsed.classification.map((c) => ({

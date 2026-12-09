@@ -202,6 +202,28 @@ window.TOURNAMENT_DATA = {
         ]
       },
       "lapCuts": {},
+      "contacts": {
+        "d_antsaws": {
+          "car": 2,
+          "wall": 0
+        },
+        "d_gaspar": {
+          "car": 0,
+          "wall": 0
+        },
+        "d_kiwi": {
+          "car": 4,
+          "wall": 0
+        },
+        "d_marke": {
+          "car": 1,
+          "wall": 0
+        },
+        "d_nauta": {
+          "car": 5,
+          "wall": 6
+        }
+      },
       "flBonus": true,
       "poleBonus": true,
       "results": [
@@ -328,6 +350,28 @@ window.TOURNAMENT_DATA = {
         ]
       },
       "lapCuts": {},
+      "contacts": {
+        "d_gaspar": {
+          "car": 2,
+          "wall": 0
+        },
+        "d_antsaws": {
+          "car": 1,
+          "wall": 0
+        },
+        "d_marke": {
+          "car": 3,
+          "wall": 0
+        },
+        "d_kiwi": {
+          "car": 1,
+          "wall": 0
+        },
+        "d_nauta": {
+          "car": 1,
+          "wall": 0
+        }
+      },
       "flBonus": true,
       "poleBonus": true,
       "results": [
@@ -452,6 +496,28 @@ window.TOURNAMENT_DATA = {
         ]
       },
       "lapCuts": {},
+      "contacts": {
+        "d_gaspar": {
+          "car": 1,
+          "wall": 0
+        },
+        "d_antsaws": {
+          "car": 3,
+          "wall": 0
+        },
+        "d_bagna": {
+          "car": 2,
+          "wall": 0
+        },
+        "d_marke": {
+          "car": 2,
+          "wall": 0
+        },
+        "d_kiwi": {
+          "car": 3,
+          "wall": 0
+        }
+      },
       "flBonus": true,
       "poleBonus": true,
       "results": [
@@ -602,6 +668,36 @@ window.TOURNAMENT_DATA = {
         ]
       },
       "lapCuts": {},
+      "contacts": {
+        "d_bagna": {
+          "car": 2,
+          "wall": 0
+        },
+        "d_marke": {
+          "car": 3,
+          "wall": 1
+        },
+        "d_antsaws": {
+          "car": 5,
+          "wall": 1
+        },
+        "d_gaspar": {
+          "car": 3,
+          "wall": 0
+        },
+        "d_kiwi": {
+          "car": 3,
+          "wall": 0
+        },
+        "d_peluca": {
+          "car": 6,
+          "wall": 3
+        },
+        "d_nauta": {
+          "car": 2,
+          "wall": 2
+        }
+      },
       "flBonus": true,
       "poleBonus": true,
       "results": [
@@ -782,6 +878,36 @@ window.TOURNAMENT_DATA = {
         ]
       },
       "lapCuts": {},
+      "contacts": {
+        "d_antsaws": {
+          "car": 2,
+          "wall": 0
+        },
+        "d_marke": {
+          "car": 5,
+          "wall": 2
+        },
+        "d_bagna": {
+          "car": 5,
+          "wall": 2
+        },
+        "d_gaspar": {
+          "car": 3,
+          "wall": 0
+        },
+        "d_kiwi": {
+          "car": 8,
+          "wall": 0
+        },
+        "d_peluca": {
+          "car": 6,
+          "wall": 3
+        },
+        "d_nauta": {
+          "car": 5,
+          "wall": 1
+        }
+      },
       "flBonus": true,
       "poleBonus": true,
       "results": [
@@ -847,5 +973,5 @@ window.TOURNAMENT_DATA = {
   "pendingRounds": [],
   "warnings": [],
   "pastSeasons": [],
-  "generatedAt": "2026-12-09T19:52:45.313Z"
+  "generatedAt": "2026-12-09T22:30:25.750Z"
 };

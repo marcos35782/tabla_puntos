@@ -193,3 +193,13 @@ test('sponsor: tarjeta de El Mango debajo de la tabla, con link a Play Store', (
     App.app.render();
     assert.doesNotMatch(els['standings-content'].innerHTML, /sponsor-card/);
 });
+
+test('cartas de piloto: botón en la Parrilla y en la ficha', () => {
+    const { els, App } = loadPage({ tournament: OFFICIAL });
+    assert.match(els['grid-toolbar'].innerHTML, /data-mode="cards"/);
+    App.views.cards.renderList(els['grid-container'], App.store.state, App.app.derived());
+    const html = els['grid-container'].innerHTML;
+    const order = [...html.matchAll(/data-action="card-open" data-id="([^"]+)"/g)].map(m => m[1]);
+    assert.deepEqual(order.slice(0, 4), ['d_antsaws', 'd_gaspar', 'd_bagna', 'd_marke']);
+    assert.match(strip(html), /86 3º 35 MarKE El Mango 94 RIT 89 CLA 81 CON 86 LIM 75 REM/);
+});

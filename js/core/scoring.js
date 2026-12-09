@@ -227,7 +227,7 @@
             standings,
             constructors: calculateConstructors(standings).map(t => ({ name: t.name, color: t.color, points: t.points, wins: t.wins })),
             // Sin los tiempos vuelta a vuelta para no inflar el archivo (el Salón de la Fama no los usa)
-            races: (state.races || []).map(({ lapTimes, lapCuts, ...r }) => JSON.parse(JSON.stringify(r))),
+            races: (state.races || []).map(({ lapTimes, lapCuts, contacts, ...r }) => JSON.parse(JSON.stringify(r))),
             drivers: (state.drivers || []).map(d => ({ id: d.id, name: d.name, team: d.team, color: d.color, number: d.number ?? null, ...(d.carImage ? { carImage: d.carImage } : {}) })),
             ...extra
         };

@@ -115,6 +115,13 @@
     function renderGrid(state, derived) {
         const el = document.getElementById('grid-container');
         if (!el) return;
+        const bar = document.getElementById('grid-toolbar');
+        if (bar && App.views.cards) bar.innerHTML = App.views.cards.toolbar();
+        if (App.views.cards && App.views.cards.mode === 'cards') {
+            App.views.cards.renderList(el, state, derived);
+            return;
+        }
+        el.className = 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4';
         const byId = Object.fromEntries(state.drivers.map(d => [d.id, d]));
         const list = derived.standings.filter(d => byId[d.id] && byId[d.id].active !== false);
         if (!list.length) {
@@ -187,5 +194,5 @@
     }
 
     App.views = App.views || {};
-    App.views.garage = { driverFigureSVG, garageCardHTML, renderGrid, drawGarage, carImageOf, setPreview };
+    App.views.garage = { driverFigureSVG, garageCardHTML, renderGrid, drawGarage, carImageOf, setPreview, loadImage, figureImage, shade };
 })(window.App = window.App || {});

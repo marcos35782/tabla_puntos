@@ -165,3 +165,27 @@ test('objetivos por puesto: con el título definido, el 2º puede quedar asegura
     const sc = stats.championScenarios(state, 1);
     assert.equal(sc.drivers[0].status, 'champion');
 });
+
+test('cartas de piloto: puntajes con los datos reales de la temporada', () => {
+    const stats = require('../js/core/stats.js');
+    const official = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'data', 'tournament.json'), 'utf8'));
+    const r = stats.driverRatings(official);
+    assert.deepEqual(
+        Object.entries(r).sort((a, b) => b[1].overall - a[1].overall).map(([id, x]) => [id, x.overall]),
+        [['d_antsaws', 90], ['d_gaspar', 89], ['d_bagna', 87], ['d_marke', 86], ['d_kiwi', 80], ['d_peluca', 71], ['d_nauta', 70]]);
+    assert.deepEqual(r.d_marke, { overall: 86, races: 5, best: 'pace', pace: 94, quali: 89, consistency: 81, clean: 86, racecraft: 75 });
+    // Gaspar es el más limpio (9 toques en 5 carreras)
+    assert.equal(Math.max(...Object.values(r).map(x => x.clean)), r.d_gaspar.clean);
+    for (const x of Object.values(r)) for (const k of stats.RATING_KEYS) assert.ok(x[k.key] >= 40 && x[k.key] <= 99);
+});
+
+test('cartas de piloto: sin datos de toques ni grilla igual calcula con lo que hay', () => {
+    const stats = require('../js/core/stats.js');
+    const state = { races: [{ results: [
+        { driverId: 'a', position: 1, bestLap: 60000 }, { driverId: 'b', position: 2, bestLap: 61200 }] }] };
+    const r = stats.driverRatings(state);
+    assert.equal(r.a.pace, 99);
+    assert.equal(r.b.pace, 91);
+    assert.equal(r.a.clean, null);
+    assert.equal(r.a.overall, 99);
+});

@@ -127,6 +127,22 @@ function lapsPerDriver(session) {
     return map;
 }
 
+/**
+ * Toques por piloto según los eventos del servidor: { guid: { car, wall } }.
+ * Cada choque entre dos autos aparece una vez por auto, así que a cada uno le cuenta uno.
+ */
+function contactsPerDriver(session) {
+    const map = {};
+    for (const ev of session.Events || []) {
+        const guid = ev.Driver && ev.Driver.Guid;
+        if (!guid) continue;
+        const c = (map[guid] = map[guid] || { car: 0, wall: 0 });
+        if (ev.Type === 'COLLISION_WITH_CAR') c.car++;
+        else if (ev.Type === 'COLLISION_WITH_ENV') c.wall++;
+    }
+    return map;
+}
+
 /** Auto más usado en la sesión (ej: "ks_mazda_mx5_cup"). */
 function mainCarModel(session) {
     const count = {};
@@ -138,5 +154,5 @@ function mainCarModel(session) {
 
 module.exports = {
     INVALID_LAP, parseSessionFilename, trackIdFrom, parseRace, findFastestLap, findPole,
-    qualifyingOrder, lapsPerDriver, mainCarModel,
+    qualifyingOrder, lapsPerDriver, contactsPerDriver, mainCarModel,
 };

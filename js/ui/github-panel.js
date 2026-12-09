@@ -386,6 +386,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div><label class="field-label">Nombre del campeonato</label><input name="title" required value="${escapeHTML(state.title)}" class="input input-sm"></div>
                 <div><label class="field-label">Puntos (1º en adelante)</label><input name="points" required value="${state.pointsSystem.join(', ')}" class="input input-sm font-mono"></div>
+                <div><label class="field-label">Fechas totales del campeonato</label><input name="totalRounds" type="number" min="0" max="50" value="${state.totalRounds || ''}" placeholder="Ej: 10" class="input input-sm"></div>
             </div>
             <div class="flex flex-wrap gap-1.5">${cfg.POINTS_PRESETS.map(p => `<button type="button" data-action="points-preset" data-id="${p.id}" class="chip-lg chip-gray hover:text-white">${p.label}</button>`).join('')}</div>
             <div class="flex flex-wrap gap-x-5 gap-y-2">
@@ -403,10 +404,13 @@
         const title = form.title.value.trim();
         const fl = form.fastestLapBonus.checked;
         const pole = form.poleBonus.checked;
+        const totalRounds = parseInt(form.totalRounds.value, 10);
         const commit = await run('Guardando el reglamento', async () => {
             const gh = client();
             const champ = JSON.parse(await gh.readText('config/championship.json'));
             Object.assign(champ, { title, pointsSystem: points, fastestLapBonus: fl, poleBonus: pole });
+            if (totalRounds > 0) champ.totalRounds = totalRounds;
+            else delete champ.totalRounds;
             return gh.commitFiles([{ path: 'config/championship.json', text: JSON.stringify(champ, null, 2) + '\n' }], 'Panel: actualizar reglamento');
         });
         if (commit) markPublishing('reglamento', commit);

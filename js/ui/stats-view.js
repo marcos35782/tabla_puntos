@@ -7,12 +7,90 @@
     const { escapeHTML, formatLapTime, formatDate, safeColor, hexToRgba, signed } = App.utils;
     const C = App.components;
     let h2h = { a: null, b: null };
+    let manualRemaining = null; // si no hay "fechas totales" configuradas, lo elige el usuario
 
     const noData = text => `<div class="card-inset p-6 text-center text-sm text-gray-400">${text}</div>`;
 
     function driverChip(d) {
         if (!d) return '<span class="text-gray-500">—</span>';
         return `<span class="inline-flex items-center gap-1.5 min-w-0">${C.teamStripe(d.color, 'w-1 h-4')}<span class="font-semibold text-white truncate">${escapeHTML(d.name)}</span></span>`;
+    }
+
+    // ------------------------------------------------------------------
+    // ¿Quién puede ser campeón?
+    // ------------------------------------------------------------------
+    function remainingRounds(state) {
+        if (Number(state.totalRounds) > 0) return Math.max(0, state.totalRounds - state.races.length);
+        if (manualRemaining !== null) return manualRemaining;
+        return Math.max(1, (state.pendingRounds || []).length);
+    }
+
+    const STATUS = {
+        champion: { chip: 'chip-amber', label: '🏆 Campeón' },
+        leader: { chip: 'chip-amber', label: 'Líder' },
+        tied: { chip: 'chip-amber', label: 'Empate' },
+        own: { chip: 'chip-green', label: 'Depende de él' },
+        needs: { chip: 'chip-sky', label: 'Necesita ayuda' },
+        'tie-only': { chip: 'chip-gray', label: 'Solo empata' },
+        out: { chip: 'chip-gray', label: 'Sin chances' }
+    };
+
+    function championPhrase(d, sc, leaderName) {
+        const R = sc.remaining;
+        const fechas = R === 1 ? 'la última fecha' : `las ${R} fechas que quedan`;
+        switch (d.status) {
+            case 'champion': return R === 0 ? 'Campeón de la temporada.' : '¡Campeón matemático! Nadie lo puede alcanzar.';
+            case 'tied': return 'Terminó empatado en puntos: define el desempate (victorias, segundos puestos…).';
+            case 'leader': {
+                const c = d.clinchNext;
+                if (!c) return 'Lidera el campeonato.';
+                const when = R === 1 ? 'Es campeón' : 'Se consagra en la próxima fecha';
+                if (!c.possible) return `Todavía no puede consagrarse en la próxima fecha: necesitaría sacarle ${c.need} puntos a ${escapeHTML(c.name)}.`;
+                if (c.need > 0) return `${when} si le saca al menos ${c.need} ${c.need === 1 ? 'punto' : 'puntos'} a ${escapeHTML(c.name)}.`;
+                return `${when} si ${escapeHTML(c.name)} no le descuenta más de ${Math.abs(c.need)} puntos.`;
+            }
+            case 'own': return `Si gana ${fechas} con pole y vuelta rápida, es campeón pase lo que pase.`;
+            case 'needs': return `Aun ganando ${fechas} con pole y VR (+${R * sc.maxPerRace}), ${escapeHTML(leaderName)} no puede sumar más de ${d.leaderMax} ${d.leaderMax === 1 ? 'punto' : 'puntos'}.`;
+            case 'tie-only': return `Como mucho puede empatar a ${escapeHTML(leaderName)} en puntos.`;
+            default: return R === 0 ? '' : `Aunque gane todo (${d.maxPossible} pts) no alcanza a ${escapeHTML(leaderName)}.`;
+        }
+    }
+
+    function championHTML(state) {
+        if (!state.races.length) return noData('Los escenarios aparecen después de la primera fecha.');
+        const R = remainingRounds(state);
+        const sc = App.stats.championScenarios(state, R);
+        const byId = Object.fromEntries(state.drivers.map(d => [d.id, d]));
+        const leaderName = sc.drivers[0] ? sc.drivers[0].name : '';
+        const configured = Number(state.totalRounds) > 0;
+        const visible = sc.drivers.filter(d => d.status !== 'out' || sc.drivers.length <= 8);
+
+        return `
+        <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                ${configured
+                    ? `<p class="text-xs text-gray-400">Campeonato de <strong class="text-white">${state.totalRounds} fechas</strong> • ${R === 0 ? 'terminado' : `quedan <strong class="text-white">${R}</strong>`}${(state.pendingRounds || []).length ? ' (incluye las pendientes)' : ''}</p>`
+                    : `<label class="flex items-center gap-2 text-xs text-gray-300">Fechas que faltan
+                        <input type="number" min="0" max="30" value="${R}" data-input="champ-remaining" class="input input-sm w-20 text-center font-mono"></label>`}
+                <span class="text-[11px] text-gray-500">Máximo por fecha: ${sc.maxPerRace} pts • quien gana le descuenta hasta ${sc.maxGain} al 2º</span>
+            </div>
+            <div id="champ-list" class="space-y-1.5">
+                ${visible.map(d => `
+                <div class="flex items-start gap-3 py-2.5 px-3 rounded-xl ${d.status === 'champion' || d.status === 'leader' ? 'race-row-win' : 'bg-f1-bg/60'}">
+                    ${C.positionBadge(d.position, 'sm')}
+                    <div class="flex-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            ${driverChip(byId[d.id])}
+                            <span class="font-mono text-xs text-gray-400">${d.points} pts${d.gap ? ` (-${d.gap})` : ''}</span>
+                            <span class="chip ${STATUS[d.status].chip}" style="font-family:Inter,sans-serif">${STATUS[d.status].label}</span>
+                        </div>
+                        <p class="text-xs text-gray-300 mt-1">${championPhrase(d, sc, leaderName)}</p>
+                    </div>
+                </div>`).join('')}
+            </div>
+            ${configured ? '' : '<p class="text-[11px] text-gray-500">Tip: cargá la cantidad total de fechas en Admin → Torneo y esto se calcula solo.</p>'}
+            <p class="text-[11px] text-gray-500">Si dos pilotos terminan empatados en puntos, define el desempate: victorias, después segundos puestos, y así.</p>
+        </div>`;
     }
 
     // ------------------------------------------------------------------
@@ -188,10 +266,24 @@
     }
 
     function render(state, derived) {
+        App.ui.setHTML('stats-champion', championHTML(state));
         App.ui.setHTML('stats-records', recordsHTML(state));
         App.ui.setHTML('stats-comebacks', comebacksHTML(state));
         App.ui.setHTML('stats-h2h', h2hHTML(state, derived));
     }
+
+    App.ui.onInput('champ-remaining', el => {
+        const n = parseInt(el.value, 10);
+        if (Number.isNaN(n) || n < 0) return;
+        manualRemaining = Math.min(30, n);
+        const list = document.getElementById('champ-list');
+        // Se redibuja solo la lista para no perder el foco del input
+        const tmp = document.createElement('div');
+        tmp.innerHTML = championHTML(App.store.state);
+        const newList = tmp.querySelector('#champ-list');
+        if (list && newList) list.innerHTML = newList.innerHTML;
+        else App.ui.setHTML('stats-champion', championHTML(App.store.state));
+    });
 
     App.ui.onChange('h2h-pick', el => {
         h2h[el.name] = el.value;

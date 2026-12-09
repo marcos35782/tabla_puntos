@@ -117,6 +117,7 @@
         };
         // Metadatos que genera el pipeline de Assetto Corsa (scripts/build.js)
         if (s.season) out.season = s.season;
+        if (Number(s.totalRounds) > 0) out.totalRounds = Number(s.totalRounds);
         if (Array.isArray(s.pendingRounds)) out.pendingRounds = s.pendingRounds;
         if (Array.isArray(s.warnings)) out.warnings = s.warnings;
         return out;

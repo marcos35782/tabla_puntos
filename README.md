@@ -10,8 +10,13 @@ Cada push a `main` recalcula todo, corre los tests y publica en GitHub Pages.
 - **Carreras**: resultados, pole y vuelta rápida con tiempos, posiciones ganadas/perdidas y
   botón **Ritmo de carrera** (gráfico vuelta a vuelta, mejor ritmo y piloto más constante).
 - **Evolución** de puntos y posiciones en el campeonato.
-- **Estadísticas**: cara a cara entre dos pilotos, remontadas (largada vs. llegada) y récords de pista
-  de todas las temporadas.
+- **Estadísticas**: ¿quién puede ser campeón? (según las fechas que faltan), cara a cara entre dos
+  pilotos, remontadas (largada vs. llegada) y récords de pista de todas las temporadas.
+- **Compartir**: cada carrera genera una imagen del podio (1080×1350) lista para WhatsApp, con pole,
+  vuelta rápida, remontada del día y cómo queda el campeonato.
+
+Para que "¿quién puede ser campeón?" se calcule solo, cargá `totalRounds` (fechas totales) en
+`config/championship.json` o desde Admin → Torneo.
 - **Salón de la Fama** con las temporadas cerradas.
 
 Todo sale de los JSON de Assetto Corsa: la grilla de largada se toma del QUALIFY y los tiempos por

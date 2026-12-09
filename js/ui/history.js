@@ -62,7 +62,10 @@
                 ${race.raceLaps ? `<span class="chip-lg chip-gray">${race.raceLaps} vueltas</span>` : ''}
             </div>
             <div class="space-y-1">${rows}</div>
-            ${race.lapTimes && Object.keys(race.lapTimes).length ? `<button type="button" data-action="race-pace" data-id="${race.id}" class="btn btn-ghost btn-sm self-start">${App.ui.icon('chart')} Ritmo de carrera</button>` : ''}
+            <div class="flex flex-wrap gap-2">
+                ${race.lapTimes && Object.keys(race.lapTimes).length ? `<button type="button" data-action="race-pace" data-id="${race.id}" class="btn btn-ghost btn-sm">${App.ui.icon('chart')} Ritmo de carrera</button>` : ''}
+                <button type="button" data-action="share-race" data-id="${race.id}" class="btn btn-ghost btn-sm">${App.ui.icon('upload')} Compartir</button>
+            </div>
             ${absent.length ? `<div class="text-[11px] text-gray-500">No corrieron: ${absent.map(d => escapeHTML(d.name)).join(', ')}</div>` : ''}
         </article>`;
     }

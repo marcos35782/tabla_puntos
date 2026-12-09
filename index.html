@@ -133,6 +133,7 @@
                     <button type="button" data-action="standings-mode" data-mode="drivers" class="seg-btn">Pilotos</button>
                     <button type="button" data-action="standings-mode" data-mode="constructors" class="seg-btn">Constructores</button>
                 </div>
+                <div id="share-last"></div>
             </div>
             <div id="standings-content"></div>
         </section>
@@ -167,6 +168,13 @@
 
         <!-- Vista 4: Estadísticas -->
         <section id="view-stats" class="hidden space-y-6" role="tabpanel">
+            <div class="card p-4 sm:p-6 space-y-4">
+                <div>
+                    <h3 class="font-racing text-xl font-bold uppercase text-white">¿Quién puede ser campeón?</h3>
+                    <p class="text-xs text-gray-400">Lo que necesita cada piloto según las fechas que faltan.</p>
+                </div>
+                <div id="stats-champion"></div>
+            </div>
             <div class="card p-4 sm:p-6 space-y-4">
                 <div>
                     <h3 class="font-racing text-xl font-bold uppercase text-white">Cara a cara</h3>
@@ -226,6 +234,7 @@
     <script src="js/ui/driver-modal.js"></script>
     <script src="js/ui/history.js"></script>
     <script src="js/ui/pace.js"></script>
+    <script src="js/ui/share-image.js"></script>
     <script src="js/ui/stats-view.js"></script>
     <script src="js/ui/chart.js"></script>
     <script src="js/ui/seasons.js"></script>

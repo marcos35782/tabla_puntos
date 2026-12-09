@@ -170,6 +170,7 @@ function buildTournament({ rawDir, championship, drivers, rawRoot, configDir }) 
         title: championship.title,
         season: championship.season,
         pointsSystem: championship.pointsSystem,
+        totalRounds: championship.totalRounds || null,
         drivers: driverList,
         races,
         pendingRounds,

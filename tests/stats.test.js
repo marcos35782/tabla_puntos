@@ -82,3 +82,34 @@ test('ritmo: Road America vuelta a vuelta', () => {
     assert.ok(p.mostConsistent && p.fastestAvg);
     p.drivers.forEach(d => assert.equal(p.positions[d.driverId].length, p.maxLaps));
 });
+
+test('campeonato: con 0 fechas por correr, el líder es campeón', () => {
+    const r = stats.championScenarios(T, 0);
+    assert.equal(r.drivers[0].status, 'champion');
+    assert.ok(r.drivers.slice(1).every(d => d.status === 'out'));
+});
+
+test('campeonato: con 1 fecha, Antsaws (109) depende de que Gaspar (93) no le descuente más de 15', () => {
+    const r = stats.championScenarios(T, 1);
+    assert.equal(r.maxPerRace, 27);   // 25 + pole + VR
+    assert.equal(r.maxGain, 9);       // 27 - 18
+    const lead = r.drivers[0];
+    assert.equal(lead.name, 'Antsaws');
+    assert.equal(lead.status, 'leader');
+    assert.equal(lead.clinchNext.name, 'Gaspar');
+    assert.equal(lead.clinchNext.need, -15);
+    const gaspar = r.drivers.find(d => d.name === 'Gaspar');
+    assert.equal(gaspar.status, 'needs');
+    assert.equal(gaspar.leaderMax, 10); // 93 + 27 = 120 -> Antsaws no puede sumar más de 10
+    assert.equal(r.drivers.find(d => d.name === 'MarKE').status, 'out'); // 76 + 27 < 109
+});
+
+test('campeonato: con 3 fechas, Gaspar depende de sí mismo (16 de diferencia < 3 x 9)', () => {
+    const r = stats.championScenarios(T, 3);
+    assert.equal(r.drivers.find(d => d.name === 'Gaspar').status, 'own');
+    // Antsaws necesitaría sacarle 2 x 27 + 1 - 16 = 39 a Gaspar en una fecha: imposible (máximo 27)
+    assert.equal(r.drivers[0].clinchNext.need, 39);
+    assert.equal(r.drivers[0].clinchNext.possible, false);
+    // nadie "sin chances" puede alcanzar al líder ni ganando todo
+    r.drivers.filter(d => d.status === 'out').forEach(d => assert.ok(d.maxPossible < r.drivers[0].points));
+});

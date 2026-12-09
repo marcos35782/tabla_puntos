@@ -235,5 +235,62 @@
         return { drivers, positions, maxLaps, mostConsistent, fastestAvg };
     }
 
-    return { prettyCar, allRaces, trackRecords, recordRaceIds, raceGains, comebacks, headToHead, racePace };
+    // ------------------------------------------------------------------
+    // ¿Qué necesita para ser campeón?
+    // ------------------------------------------------------------------
+
+    /**
+     * Escenarios matemáticos con R fechas por correr.
+     * Máximo por fecha = puntos del 1º + bonus de pole y VR (si están activos).
+     * Lo máximo que un piloto le puede descontar a otro en una fecha es ganar con pole y VR
+     * mientras el otro sale 2º (P1 + bonus - P2).
+     * Los empates en puntos se consideran "no asegurado" (se definirían por desempate).
+     */
+    function championScenarios(state, remaining, { scoring } = {}) {
+        const S = scoring || (typeof self !== 'undefined' && self.App && self.App.scoring) || require('./scoring');
+        const standings = S.calculateStandings(state);
+        const R = Math.max(0, Math.floor(Number(remaining) || 0));
+        const P = state.pointsSystem || [];
+        const last = (state.races || [])[state.races.length - 1] || { flBonus: true, poleBonus: true };
+        const bonus = (last.flBonus ? 1 : 0) + (last.poleBonus ? 1 : 0);
+        const maxPerRace = (P[0] || 0) + bonus;
+        const maxGain = maxPerRace - (P[1] || 0);
+        const out = { remaining: R, maxPerRace, maxGain, finished: R === 0, drivers: [] };
+        if (!standings.length) return out;
+
+        const leader = standings[0];
+        const rivalsOf = d => standings.filter(o => o.id !== d.id);
+
+        out.drivers = standings.map(d => {
+            const maxPossible = d.points + R * maxPerRace;
+            const base = { id: d.id, name: d.name, points: d.points, position: d.position, maxPossible, gap: leader.points - d.points };
+
+            if (d.id === leader.id) {
+                const clinched = rivalsOf(d).every(o => o.points + R * maxPerRace < d.points);
+                if (clinched) return { ...base, status: 'champion' };
+                if (R === 0) return { ...base, status: 'tied' }; // empate en puntos al final: define el desempate
+                // Para consagrarse en la PRÓXIMA fecha: después de ella, nadie puede alcanzarlo en las R-1 restantes
+                const needs = rivalsOf(d)
+                    .map(o => ({ id: o.id, name: o.name, need: (R - 1) * maxPerRace + 1 - (d.points - o.points) }))
+                    // need > 0: tiene que sacarle esos puntos de ventaja; need <= 0: puede perder hasta |need|.
+                    // En una fecha la diferencia entre dos pilotos se mueve como mucho maxPerRace
+                    // (uno gana con pole y VR y el otro no suma).
+                    .filter(x => x.need > -maxPerRace)
+                    .sort((a, b) => b.need - a.need);
+                const hardest = needs[0];
+                return { ...base, status: 'leader', clinchNext: hardest ? { ...hardest, possible: hardest.need <= maxPerRace } : null, rivalsAlive: needs.map(n => n.name) };
+            }
+
+            if (R === 0 || maxPossible < leader.points) return { ...base, status: 'out' };
+            // Depende de sí mismo: si gana todas con pole y VR, ningún rival lo alcanza
+            const ownFate = rivalsOf(d).every(o => (o.points - d.points) < R * maxGain);
+            if (ownFate) return { ...base, status: 'own' };
+            // Necesita ayuda: aun ganando todo, el líder no puede sumar más que esto
+            const leaderMax = d.points + R * maxPerRace - leader.points - 1;
+            return { ...base, status: leaderMax >= 0 ? 'needs' : 'tie-only', leaderMax };
+        });
+        return out;
+    }
+
+    return { prettyCar, allRaces, trackRecords, recordRaceIds, raceGains, comebacks, headToHead, racePace, championScenarios };
 });

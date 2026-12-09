@@ -216,6 +216,10 @@
     }
 
     function render(state, derived) {
+        const last = state.races[state.races.length - 1];
+        App.ui.setHTML('share-last', last
+            ? `<button type="button" data-action="share-race" data-id="${last.id}" class="btn btn-ghost btn-sm">${App.ui.icon('upload')} Compartir última fecha</button>`
+            : '');
         renderKPIs(state, derived.standings);
         renderPodium(state, derived.standings);
         document.querySelectorAll('[data-action="standings-mode"]').forEach(btn => {

@@ -556,6 +556,7 @@
                 <dl class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                     <div class="bg-f1-bg/70 rounded-lg px-3 py-2"><dt class="text-gray-500">Nombre</dt><dd class="text-white font-semibold">${escapeHTML(state.title)}</dd></div>
                     <div class="bg-f1-bg/70 rounded-lg px-3 py-2"><dt class="text-gray-500">Puntos</dt><dd class="text-white font-mono">${state.pointsSystem.join('-')}</dd></div>
+                    <div class="bg-f1-bg/70 rounded-lg px-3 py-2"><dt class="text-gray-500">Fechas totales</dt><dd class="text-white">${state.totalRounds || 'Sin definir'}</dd></div>
                 </dl>
                 <p class="text-xs text-gray-400">Nombre, puntos, bonus de pole/VR, % de vueltas para DNF y nombres de circuitos se cambian en <span class="font-mono">config/championship.json</span>.</p>
                 ${extLink(gh.edit('config/championship.json'), 'Editar en GitHub')}

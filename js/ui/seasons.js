@@ -41,6 +41,7 @@
                     ${champion ? `<div class="mt-1.5 text-sm text-gray-200">🏆 <strong class="text-white">${escapeHTML(champion.name)}</strong> <span class="text-gray-400">• ${champion.points} pts</span>${constructors[0] ? ` <span class="text-gray-500">• Constructores: ${escapeHTML(constructors[0].name)}</span>` : ''}</div>` : ''}
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
+                    ${st.length ? `<button type="button" data-action="champ-img-archived" data-id="${season.id}" class="btn btn-gold btn-sm" title="Imágenes del campeón">🏆 <span class="hidden sm:inline">Imágenes del campeón</span></button>` : ''}
                     ${isAdmin && !App.store.isPipeline ? `<button type="button" data-action="season-delete" data-id="${season.id}" class="icon-btn icon-btn-danger" title="Eliminar temporada" aria-label="Eliminar temporada">${App.ui.icon('trash')}</button>` : ''}
                     <span class="season-chevron">${App.ui.icon('down', 'w-5 h-5')}</span>
                 </div>

@@ -141,6 +141,7 @@
                     </div>
                 </div>`).join('')}
             </div>
+            ${titleDecided ? `<div class="banner banner-gold flex flex-wrap items-center justify-between gap-2"><span>🏆 <strong>${escapeHTML(leaderName)}</strong> ya es campeón.</span><button type="button" data-action="champ-img-current" class="btn btn-gold btn-sm">Imágenes del campeón</button></div>` : ''}
             ${configured ? '' : '<p class="text-[11px] text-gray-500">Tip: cargá la cantidad total de fechas en Admin → Torneo y esto se calcula solo.</p>'}
             <p class="text-[11px] text-gray-500">Si dos pilotos terminan empatados en puntos, define el desempate: victorias, después segundos puestos, y así.</p>
         </div>`;
@@ -329,13 +330,10 @@
         const n = parseInt(el.value, 10);
         if (Number.isNaN(n) || n < 0) return;
         manualRemaining = Math.min(30, n);
-        const list = document.getElementById('champ-list');
-        // Se redibuja solo la lista para no perder el foco del input
-        const tmp = document.createElement('div');
-        tmp.innerHTML = championHTML(App.store.state);
-        const newList = tmp.querySelector('#champ-list');
-        if (list && newList) list.innerHTML = newList.innerHTML;
-        else App.ui.setHTML('stats-champion', championHTML(App.store.state));
+        // Se redibuja la tarjeta y se devuelve el foco a la casilla
+        App.ui.setHTML('stats-champion', championHTML(App.store.state));
+        const input = document.querySelector('[data-input="champ-remaining"]');
+        if (input) input.focus();
     });
 
     App.ui.onChange('h2h-pick', el => {

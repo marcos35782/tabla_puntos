@@ -786,6 +786,8 @@
         section = 'race';
         App.app.render();
         App.app.goToTab('seasons');
+        const archived = App.store.state.pastSeasons[0];
+        if (archived) App.views.seasonImage.open(App.views.seasonImage.archivedSeason(archived));
     });
 
     App.admin = {

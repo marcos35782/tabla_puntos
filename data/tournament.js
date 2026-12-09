@@ -840,5 +840,5 @@ window.TOURNAMENT_DATA = {
   "pendingRounds": [],
   "warnings": [],
   "pastSeasons": [],
-  "generatedAt": "2026-12-09T18:45:02.902Z"
+  "generatedAt": "2026-12-09T19:05:27.660Z"
 };

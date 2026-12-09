@@ -14,6 +14,9 @@ Cada push a `main` recalcula todo, corre los tests y publica en GitHub Pages.
   pilotos, remontadas (largada vs. llegada) y récords de pista de todas las temporadas.
 - **Compartir**: cada carrera genera una imagen del podio (1080×1350) lista para WhatsApp, con pole,
   vuelta rápida, remontada del día y cómo queda el campeonato.
+- **Imágenes del campeón** (3 diseños para elegir: Póster, Tabla final y Premios de la temporada):
+  desde cada temporada del Salón de la Fama, desde "¿quién puede ser campeón?" cuando el título está
+  definido, y se abren solas al cerrar la temporada desde el panel.
 
 Para que "¿quién puede ser campeón?" se calcule solo, cargá `totalRounds` (fechas totales) en
 `config/championship.json` o desde Admin → Torneo.

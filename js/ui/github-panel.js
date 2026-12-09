@@ -468,6 +468,8 @@
         const clearAdjustments = form.clearAdjustments.checked;
         const current = state.season || 's1';
         const next = nextSeasonId(current);
+        // Foto de la temporada que se cierra, para la imagen del campeón
+        const closing = App.views.seasonImage.currentSeason(state);
 
         const commit = await run('Cerrando la temporada', async () => {
             const gh = client();
@@ -497,6 +499,7 @@
             ui.closeModal('gh-season');
             ui.toast('¡Temporada cerrada! En 1-2 minutos aparece en el Salón de la Fama.', 'success');
             markPublishing('cierre de temporada', commit);
+            App.views.seasonImage.open(closing);
         }
     });
 

@@ -182,3 +182,14 @@ test('aviso de resultados nuevos: apagado al abrir el archivo suelto (sin servid
     await App.updates.check(true);
     assert.equal(called, false);
 });
+
+test('sponsor: tarjeta de El Mango debajo de la tabla, con link a Play Store', () => {
+    const { els, App } = loadPage({ tournament: OFFICIAL });
+    const html = els['standings-content'].innerHTML;
+    assert.match(html, /class="sponsor-card"/);
+    assert.match(html, /href="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.elmango\.app"/);
+    assert.match(html, /rel="noopener sponsored"/);
+    App.config.SPONSOR = null;
+    App.app.render();
+    assert.doesNotMatch(els['standings-content'].innerHTML, /sponsor-card/);
+});

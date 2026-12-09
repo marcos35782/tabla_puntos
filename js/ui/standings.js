@@ -227,9 +227,24 @@
             btn.classList.toggle('seg-active', btn.dataset.mode === tableMode);
             btn.setAttribute('aria-pressed', btn.dataset.mode === tableMode);
         });
-        App.ui.setHTML('standings-content', tableMode === 'drivers'
+        App.ui.setHTML('standings-content', (tableMode === 'drivers'
             ? driversTable(state, derived.standings)
-            : constructorsTable(derived.constructors));
+            : constructorsTable(derived.constructors)) + sponsorHTML());
+    }
+
+    function sponsorHTML() {
+        const s = App.config.SPONSOR;
+        if (!s || !s.url) return '';
+        return `
+        <a href="${escapeHTML(s.url)}" target="_blank" rel="noopener sponsored" class="sponsor-card">
+            <img src="${escapeHTML(s.logo)}" alt="" width="44" height="44" loading="lazy" class="sponsor-logo">
+            <span class="min-w-0 flex-1">
+                <span class="sponsor-kicker">Sponsor del campeonato</span>
+                <span class="sponsor-name">${escapeHTML(s.name)}</span>
+                <span class="sponsor-tag">${escapeHTML(s.tagline)}</span>
+            </span>
+            <span class="sponsor-cta">${escapeHTML(s.cta || 'Ver')}</span>
+        </a>`;
     }
 
     App.ui.on('standings-mode', el => {

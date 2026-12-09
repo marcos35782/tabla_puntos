@@ -28,6 +28,14 @@
         GITHUB_TOKEN_KEY: 'villa_elite_github_token',
         PUBLISH_KEY: 'villa_elite_publish_pending',
         ME_KEY: 'villa_elite_me',
+        // Sponsor que aparece debajo de la tabla (null para sacarlo)
+        SPONSOR: {
+            name: 'El Mango',
+            tagline: 'Tus gastos e ingresos, en orden',
+            cta: 'Probala',
+            url: 'https://play.google.com/store/apps/details?id=com.elmango.app',
+            logo: 'assets/sponsors/el-mango.webp'
+        },
 
         LICENSE_MAX: 5,
         FASTEST_LAP_TOP_N: 10,

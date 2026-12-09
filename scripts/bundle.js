@@ -35,6 +35,14 @@ html = html.replace(/<script src="data\/tournament\.js"[^>]*><\/script>/, () => 
     return `<script>\n// data/tournament.js (con imágenes incrustadas)\n${data.replace(/<\/script/gi, '<\\/script')}\n</script>`;
 });
 
+// Logos de sponsors (config.js) incrustados también
+html = html.replace(/'(assets\/sponsors\/[^']+)'/g, (m, rel) => {
+    const file = path.join(ROOT, rel);
+    if (!fs.existsSync(file)) return m;
+    const mime = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
+    return `'data:${mime};base64,${fs.readFileSync(file).toString('base64')}'`;
+});
+
 const out = path.join(ROOT, 'dist', 'campeonato.html');
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, html);

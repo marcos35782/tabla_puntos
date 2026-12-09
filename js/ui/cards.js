@@ -80,7 +80,9 @@
         const list = derived.standings
             .filter(s => ratings[s.id])
             .map(s => cardData(s.id))
-            .filter(Boolean);   // mismo orden que la tabla general
+            .filter(Boolean)
+            // De mayor a menor puntaje de carta; si empatan, manda la posición en el campeonato
+            .sort((a, b) => b.r.overall - a.r.overall || a.s.position - b.s.position);
         el.className = 'pcard-grid';
         if (!list.length) {
             el.innerHTML = App.components.emptyState('Sin cartas todavía', 'Las cartas se arman con los resultados de las carreras.', 'user');
@@ -89,7 +91,7 @@
         el.innerHTML = list.map(cardHTML).join('') + `
             <p class="pcard-note">Los puntajes salen de las carreras de la temporada: ritmo (distancia a la vuelta más rápida),
             clasificación (lugar en la largada), constancia (vueltas parejas), limpieza (toques por carrera) y remontada
-            (puestos ganados). Están en el orden del campeonato; tocá una carta para compartirla.</p>`;
+            (puestos ganados). Están ordenadas por puntaje; tocá una carta para compartirla.</p>`;
     }
 
     function toolbar() {

@@ -4,7 +4,8 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { parseSessionFilename, trackIdFrom, parseRace, findPole } = require('./ac-parser');
+const { parseSessionFilename, trackIdFrom, parseRace, findPole, qualifyingOrder, lapsPerDriver, mainCarModel } = require('./ac-parser');
+const { snapshotSeason } = require('../../js/core/scoring');
 
 function readJson(file) {
     // Algunos archivos de AC pueden venir con BOM
@@ -30,11 +31,27 @@ function loadEventFolder(folderPath) {
     return { sessions, firstKey };
 }
 
-function buildTournament({ rawDir, championship, drivers }) {
+/** Formato actual de piloto (convierte el viejo bonusPoints/bonusNote en un ajuste). */
+function normalizeDriverConfig(d) {
+    const { bonusPoints, bonusNote, ...rest } = d;
+    const adjustments = Array.isArray(d.adjustments) ? d.adjustments
+        : (Number(bonusPoints) ? [{ id: `adj_${d.id}_legacy`, points: Number(bonusPoints), note: bonusNote || 'Ajuste manual', date: null }] : []);
+    return {
+        ...rest,
+        guids: d.guids || [],
+        number: d.number ?? null,
+        active: d.active !== false,
+        licensePoints: d.licensePoints ?? 5,
+        adjustments,
+    };
+}
+
+function buildTournament({ rawDir, championship, drivers, rawRoot, configDir }) {
     const warnings = [];
     const guidToId = {};
-    const driverList = drivers.map(({ guids, ...d }) => {
-        (guids || []).forEach((g) => (guidToId[g] = d.id));
+    const driverList = drivers.map((raw) => {
+        const d = normalizeDriverConfig(raw);
+        d.guids.forEach((g) => (guidToId[g] = d.id));
         return d;
     });
 
@@ -42,13 +59,13 @@ function buildTournament({ rawDir, championship, drivers }) {
         if (guidToId[guid]) return guidToId[guid];
         const id = `guid_${guid}`;
         warnings.push(`Piloto sin registrar en config/drivers.json: "${name}" (${guid}). Se agregó automáticamente.`);
-        driverList.push({ id, name: name || guid, team: 'Privado', color: '#9ca3af', bonusPoints: 0, bonusNote: '', licensePoints: 5 });
+        driverList.push(normalizeDriverConfig({ id, guids: [guid], name: name || guid, team: 'Privado', color: '#9ca3af' }));
         guidToId[guid] = id;
         return id;
     };
 
-    const events = fs
-        .readdirSync(rawDir, { withFileTypes: true })
+    // Temporada recién creada: la carpeta puede no existir todavía
+    const events = (fs.existsSync(rawDir) ? fs.readdirSync(rawDir, { withFileTypes: true }) : [])
         .filter((d) => d.isDirectory())
         .map((d) => ({ folder: d.name, ...loadEventFolder(path.join(rawDir, d.name)) }))
         .filter((e) => e.firstKey !== Infinity)
@@ -66,7 +83,7 @@ function buildTournament({ rawDir, championship, drivers }) {
 
         if (raceList.length === 0) {
             warnings.push(`Ronda ${round} (${circuit}): no hay archivo *_RACE.json en "${ev.folder}". No suma puntos.`);
-            pendingRounds.push({ round, circuit, date: anySession.meta.date, reason: 'Falta el archivo de carrera (RACE)' });
+            pendingRounds.push({ round, circuit, trackId, folder: ev.folder, date: anySession.meta.date, reason: 'Falta el archivo de carrera (RACE)' });
             return;
         }
         if (raceList.length > 1) {
@@ -80,11 +97,31 @@ function buildTournament({ rawDir, championship, drivers }) {
         const parsed = parseRace(raceSession.data, { dnfMinLapsPct: championship.dnfMinLapsPct });
         const pole = findPole(qualiSession && qualiSession.data);
 
+        // Grilla de largada = orden de la clasificación; los que corrieron sin clasificar largan al fondo
+        const classified = parsed.classification.map((c) => c.guid);
+        const qualiOrder = qualifyingOrder(qualiSession && qualiSession.data).map((q) => q.guid).filter((g) => classified.includes(g));
+        const gridOrder = [...qualiOrder, ...classified.filter((g) => !qualiOrder.includes(g))];
+        const grid = qualiSession ? Object.fromEntries(gridOrder.map((g, i) => [resolveDriver(g), i + 1])) : null;
+        const qualiTimes = qualiSession
+            ? Object.fromEntries(qualifyingOrder(qualiSession.data).filter((q) => q.time && classified.includes(q.guid)).map((q) => [resolveDriver(q.guid), q.time]))
+            : null;
+
+        // Tiempos vuelta a vuelta (para el gráfico de ritmo)
+        const laps = lapsPerDriver(raceSession.data);
+        const lapTimes = {};
+        const lapCuts = {};
+        classified.forEach((g) => {
+            const list = laps[g] || [];
+            lapTimes[resolveDriver(g)] = list.map((l) => l.time);
+            if (list.some((l) => l.cuts > 0)) lapCuts[resolveDriver(g)] = list.map((l) => l.cuts);
+        });
+
         races.push({
             id: `r_${championship.season}_${String(round).padStart(2, '0')}_${trackId}`,
             round,
             circuit,
             trackId,
+            folder: ev.folder,
             date: raceSession.meta.date,
             raceLaps: parsed.raceLaps,
             sourceFile: `${ev.folder}/${raceSession.file}`,
@@ -92,6 +129,11 @@ function buildTournament({ rawDir, championship, drivers }) {
             fastestLapTime: parsed.fastestLap ? parsed.fastestLap.time : null,
             poleDriverId: pole ? resolveDriver(pole.guid) : '',
             poleTime: pole ? pole.time : null,
+            car: mainCarModel(raceSession.data),
+            grid,
+            qualiTimes,
+            lapTimes,
+            lapCuts,
             flBonus: !!championship.fastestLapBonus,
             poleBonus: !!championship.poleBonus,
             results: parsed.classification.map((c) => ({
@@ -105,6 +147,25 @@ function buildTournament({ rawDir, championship, drivers }) {
         });
     });
 
+    // Temporadas terminadas: se recalculan desde sus propios archivos crudos (Salón de la Fama)
+    const pastSeasons = (championship.archivedSeasons || []).slice().reverse().map((arch) => {
+        if (!rawRoot) return null;
+        const dir = path.join(rawRoot, arch.season);
+        if (!fs.existsSync(dir)) {
+            warnings.push(`Temporada archivada "${arch.season}": no existe la carpeta data/raw/${arch.season}.`);
+            return null;
+        }
+        // Pilotos tal como estaban al cerrar esa temporada (sanciones incluidas), si se guardaron
+        const snapshotFile = configDir && path.join(configDir, 'seasons', `${arch.season}.drivers.json`);
+        const seasonDrivers = snapshotFile && fs.existsSync(snapshotFile) ? readJson(snapshotFile) : drivers;
+        const past = buildTournament({
+            rawDir: dir,
+            championship: { ...championship, ...arch, archivedSeasons: [] },
+            drivers: seasonDrivers,
+        });
+        return snapshotSeason(past, { id: `season_${arch.season}`, season: arch.season, archivedAt: arch.archivedAt || null });
+    }).filter(Boolean);
+
     return {
         title: championship.title,
         season: championship.season,
@@ -113,7 +174,8 @@ function buildTournament({ rawDir, championship, drivers }) {
         races,
         pendingRounds,
         warnings,
+        pastSeasons,
     };
 }
 
-module.exports = { buildTournament, loadEventFolder, readJson };
+module.exports = { buildTournament, loadEventFolder, readJson, normalizeDriverConfig };

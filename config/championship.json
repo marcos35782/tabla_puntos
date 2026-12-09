@@ -1,7 +1,18 @@
 {
   "title": "CAMPEONATO DE VILLA ELITE - TEMPORADA 2026",
   "season": "s1",
-  "pointsSystem": [25, 18, 15, 12, 10, 8, 6, 4, 2, 1],
+  "pointsSystem": [
+    25,
+    18,
+    15,
+    12,
+    10,
+    8,
+    6,
+    4,
+    2,
+    1
+  ],
   "fastestLapBonus": true,
   "poleBonus": true,
   "dnfMinLapsPct": 0.5,
@@ -12,5 +23,6 @@
     "vir": "GP de Virginia",
     "rt_oulton_park": "GP de Oulton Park",
     "tsukuba_circuit": "GP de Tsukuba"
-  }
+  },
+  "archivedSeasons": []
 }

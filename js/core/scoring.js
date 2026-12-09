@@ -1,0 +1,240 @@
+/**
+ * Motor de puntos: ÚNICA fuente de verdad del cálculo.
+ * Lo usan la web (window.App.scoring) y los scripts/tests de Node (require).
+ * Si cambia el reglamento, se cambia acá y nada más.
+ *
+ * Funciones puras: reciben el estado y devuelven estadísticas. No tocan el DOM.
+ */
+(function (root, factory) {
+    const api = factory();
+    if (typeof module === 'object' && module.exports) module.exports = api;
+    else {
+        root.App = root.App || {};
+        root.App.scoring = api;
+    }
+})(typeof self !== 'undefined' ? self : this, function () {
+    'use strict';
+
+    // Reglamento (la web puede sobreescribirlo desde App.config)
+    const RULES = {
+        LICENSE_MAX: 5,
+        FASTEST_LAP_TOP_N: 10,
+        BONUS_POINT_VALUE: 1
+    };
+
+    function rules() {
+        const cfg = (typeof self !== 'undefined' && self.App && self.App.config) || {};
+        return { ...RULES, ...cfg };
+    }
+
+    const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+    const safeColor = c => (typeof c === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c.trim()) ? c.trim() : '#e10600');
+
+    /** Total de ajustes manuales (sanciones/bonus). Acepta el formato viejo bonusPoints. */
+    function adjustmentTotal(driver) {
+        if (Array.isArray(driver.adjustments)) {
+            return driver.adjustments.reduce((acc, a) => acc + (Number(a.points) || 0), 0);
+        }
+        return Number(driver.bonusPoints) || 0;
+    }
+
+    function adjustmentsOf(driver) {
+        if (Array.isArray(driver.adjustments)) return driver.adjustments;
+        const legacy = Number(driver.bonusPoints) || 0;
+        return legacy ? [{ id: 'legacy', points: legacy, note: driver.bonusNote || 'Ajuste manual', date: null }] : [];
+    }
+
+    /** Puntos que suma cada piloto en una carrera: { driverId: pts }. */
+    function computeRacePoints(race, pointsSystem) {
+        const R = rules();
+        const pointsMap = {};
+        const results = Array.isArray(race.results) ? race.results : [];
+
+        results.forEach(res => {
+            pointsMap[res.driverId] = res.dnf ? 0 : (pointsSystem[res.position - 1] || 0);
+        });
+
+        // Vuelta rápida: solo si terminó la carrera dentro del Top N
+        if (race.flBonus && race.fastestLapDriverId) {
+            const fl = results.find(r => r.driverId === race.fastestLapDriverId);
+            if (fl && !fl.dnf && fl.position <= R.FASTEST_LAP_TOP_N) pointsMap[fl.driverId] += R.BONUS_POINT_VALUE;
+        }
+
+        // Pole: suma si el piloto participó de la carrera
+        if (race.poleBonus && race.poleDriverId && pointsMap[race.poleDriverId] !== undefined) {
+            pointsMap[race.poleDriverId] += R.BONUS_POINT_VALUE;
+        }
+        return pointsMap;
+    }
+
+    /** Desempate: puntos > victorias > cantidad de 2º, 3º, ... (countback) > VR > nombre. */
+    function compareDrivers(a, b) {
+        if (b.points !== a.points) return b.points - a.points;
+        if (b.wins !== a.wins) return b.wins - a.wins;
+        const len = Math.max(a.finishCounts.length, b.finishCounts.length);
+        for (let i = 1; i < len; i++) {
+            const diff = (b.finishCounts[i] || 0) - (a.finishCounts[i] || 0);
+            if (diff !== 0) return diff;
+        }
+        if (b.fastestLaps !== a.fastestLaps) return b.fastestLaps - a.fastestLaps;
+        return String(a.name).localeCompare(String(b.name));
+    }
+
+    function racesInOrder(state) {
+        return [...(state.races || [])].sort((a, b) => a.round - b.round);
+    }
+
+    /**
+     * Tabla completa. Incluye pilotos activos y también retirados que hayan
+     * corrido o tengan ajustes (así la historia no se pierde).
+     */
+    function calculateStandings(state) {
+        const R = rules();
+        const races = racesInOrder(state);
+        const participants = new Set();
+        races.forEach(r => (r.results || []).forEach(res => participants.add(res.driverId)));
+
+        const stats = {};
+        (state.drivers || []).forEach(driver => {
+            const adj = adjustmentTotal(driver);
+            if (driver.active === false && !participants.has(driver.id) && adj === 0) return;
+            stats[driver.id] = {
+                id: driver.id,
+                name: driver.name,
+                team: driver.team || '',
+                color: safeColor(driver.color),
+                number: driver.number ?? null,
+                active: driver.active !== false,
+                licensePoints: clamp(Number(driver.licensePoints ?? R.LICENSE_MAX), 0, R.LICENSE_MAX),
+                adjustmentPoints: adj,
+                adjustments: adjustmentsOf(driver),
+                points: adj,
+                racePoints: 0,
+                wins: 0, podiums: 0, poles: 0, fastestLaps: 0,
+                racesCount: 0, dnfs: 0,
+                finishCounts: [],
+                bestFinish: null,
+                positionSum: 0,
+                finishes: 0,
+                historyPoints: [],
+                historyPositions: []
+            };
+        });
+
+        races.forEach(race => {
+            const racePoints = computeRacePoints(race, state.pointsSystem);
+            if (race.poleDriverId && stats[race.poleDriverId]) stats[race.poleDriverId].poles += 1;
+            if (race.fastestLapDriverId && stats[race.fastestLapDriverId]) stats[race.fastestLapDriverId].fastestLaps += 1;
+
+            (race.results || []).forEach(res => {
+                const d = stats[res.driverId];
+                if (!d) return;
+                d.racesCount += 1;
+                const pts = racePoints[res.driverId] || 0;
+                d.points += pts;
+                d.racePoints += pts;
+                if (res.dnf) {
+                    d.dnfs += 1;
+                    return;
+                }
+                d.finishCounts[res.position] = (d.finishCounts[res.position] || 0) + 1;
+                if (res.position === 1) d.wins += 1;
+                if (res.position <= 3) d.podiums += 1;
+                d.bestFinish = d.bestFinish === null ? res.position : Math.min(d.bestFinish, res.position);
+                d.positionSum += res.position;
+                d.finishes += 1;
+            });
+
+            // Foto del campeonato después de esta carrera
+            Object.values(stats).sort(compareDrivers).forEach((d, idx) => {
+                d.historyPoints.push(d.points);
+                d.historyPositions.push(idx + 1);
+            });
+        });
+
+        const ranked = Object.values(stats).sort(compareDrivers);
+        const leaderPts = ranked.length ? ranked[0].points : 0;
+        ranked.forEach((d, idx) => {
+            d.position = idx + 1;
+            d.gap = leaderPts - d.points;
+            d.avgFinish = d.finishes ? d.positionSum / d.finishes : null;
+            const hp = d.historyPositions;
+            d.movement = hp.length >= 2 ? hp[hp.length - 2] - hp[hp.length - 1] : 0;
+        });
+        return ranked;
+    }
+
+    /** Campeonato de constructores agrupando por nombre de escudería. */
+    function calculateConstructors(standings) {
+        const teams = {};
+        standings.forEach(d => {
+            const name = (d.team || 'Privado').trim();
+            const key = name.toLowerCase();
+            if (!teams[key]) teams[key] = { name, color: d.color, points: 0, wins: 0, podiums: 0, drivers: [] };
+            const t = teams[key];
+            t.points += d.points;
+            t.wins += d.wins;
+            t.podiums += d.podiums;
+            t.drivers.push(d.name);
+        });
+        const ranked = Object.values(teams).sort((a, b) =>
+            b.points - a.points || b.wins - a.wins || b.podiums - a.podiums || a.name.localeCompare(b.name));
+        const leader = ranked.length ? ranked[0].points : 0;
+        ranked.forEach((t, i) => { t.position = i + 1; t.gap = leader - t.points; });
+        return ranked;
+    }
+
+    /** Detalle carrera por carrera de un piloto (ficha del piloto). */
+    function driverRaceLog(state, driverId) {
+        return racesInOrder(state).map(race => {
+            const res = (race.results || []).find(r => r.driverId === driverId);
+            const pts = res ? (computeRacePoints(race, state.pointsSystem)[driverId] || 0) : 0;
+            return {
+                raceId: race.id,
+                round: race.round,
+                circuit: race.circuit,
+                date: race.date,
+                participated: !!res,
+                position: res ? res.position : null,
+                grid: res && race.grid ? race.grid[driverId] || null : null,
+                dnf: res ? !!res.dnf : false,
+                bestLap: res && res.bestLap ? res.bestLap : null,
+                points: pts,
+                pole: race.poleDriverId === driverId,
+                fastestLap: race.fastestLapDriverId === driverId
+            };
+        });
+    }
+
+    function raceWinnerId(race) {
+        const w = (race.results || []).find(r => r.position === 1 && !r.dnf);
+        return w ? w.driverId : null;
+    }
+
+    /**
+     * Foto compacta de una temporada terminada (para el Salón de la Fama).
+     * La usan la web (Nueva temporada) y el build (temporadas archivadas en config).
+     */
+    function snapshotSeason(state, extra = {}) {
+        const standings = calculateStandings(state).map(d => ({
+            id: d.id, name: d.name, team: d.team, color: d.color, number: d.number,
+            points: d.points, wins: d.wins, podiums: d.podiums, poles: d.poles,
+            fastestLaps: d.fastestLaps, racesCount: d.racesCount, dnfs: d.dnfs
+        }));
+        return {
+            title: state.title,
+            pointsSystem: [...(state.pointsSystem || [])],
+            standings,
+            constructors: calculateConstructors(standings).map(t => ({ name: t.name, color: t.color, points: t.points, wins: t.wins })),
+            // Sin los tiempos vuelta a vuelta para no inflar el archivo (el Salón de la Fama no los usa)
+            races: (state.races || []).map(({ lapTimes, lapCuts, ...r }) => JSON.parse(JSON.stringify(r))),
+            drivers: (state.drivers || []).map(d => ({ id: d.id, name: d.name, team: d.team, color: d.color, number: d.number ?? null })),
+            ...extra
+        };
+    }
+
+    return {
+        RULES, adjustmentTotal, computeRacePoints, compareDrivers, calculateStandings,
+        calculateConstructors, driverRaceLog, raceWinnerId, racesInOrder, snapshotSeason
+    };
+});

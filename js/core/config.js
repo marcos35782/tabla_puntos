@@ -1,0 +1,97 @@
+/**
+ * Configuración global y datos de demostración.
+ * Para cambiar el PIN por defecto: generá el hash con App.sha256('tuPin') en la consola
+ * del navegador y pegalo en DEFAULT_PIN_HASH (o cambialo desde Admin > Torneo).
+ */
+(function (App) {
+    'use strict';
+
+    const config = {
+        APP_VERSION: '2.0.0',
+        SCHEMA_VERSION: 2,
+
+        // Claves de almacenamiento (se mantiene la clave original para no perder datos viejos)
+        STORAGE_KEY: 'villa_elite_championship_2026_v1',
+        DRAFT_KEY: 'villa_elite_official_draft_v1',
+        SETTINGS_KEY: 'villa_elite_settings_v1',
+        SESSION_KEY: 'villa_elite_admin_session',
+        RACE_FORM_KEY: 'villa_elite_race_form_draft',
+
+        // SHA-256 de '1234'. No se muestra en ningún lado de la interfaz.
+        DEFAULT_PIN_HASH: '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4',
+
+        // Repositorio donde vive el sitio (para los botones "Editar en GitHub")
+        GITHUB_REPO: 'marcos35782/tabla_puntos',
+        GITHUB_BRANCH: 'main',
+        // Dirección pública del sitio (para detectar cuándo terminó de publicarse un cambio)
+        SITE_URL: 'https://marcos35782.github.io/tabla_puntos/',
+        GITHUB_TOKEN_KEY: 'villa_elite_github_token',
+        PUBLISH_KEY: 'villa_elite_publish_pending',
+
+        LICENSE_MAX: 5,
+        FASTEST_LAP_TOP_N: 10,
+        BONUS_POINT_VALUE: 1,
+
+        POINTS_PRESETS: [
+            { id: 'f1', label: 'F1 (Top 10)', points: [25, 18, 15, 12, 10, 8, 6, 4, 2, 1] },
+            { id: 'sprint', label: 'Sprint (Top 8)', points: [8, 7, 6, 5, 4, 3, 2, 1] },
+            { id: 'motogp', label: 'MotoGP (Top 15)', points: [25, 20, 16, 13, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1] },
+            { id: 'f1_2003', label: 'F1 2003-09 (Top 8)', points: [10, 8, 6, 5, 4, 3, 2, 1] }
+        ],
+
+        TEAM_COLOR_PRESETS: ['#e10600', '#ff8000', '#facc15', '#22c55e', '#06b6d4', '#2563eb', '#9333ea', '#ec4899', '#6b7280', '#f5f5f5'],
+
+        TABS: [
+            { id: 'standings', hash: 'clasificacion', label: 'Clasificación' },
+            { id: 'history', hash: 'carreras', label: 'Carreras' },
+            { id: 'chart', hash: 'evolucion', label: 'Evolución' },
+            { id: 'stats', hash: 'estadisticas', label: 'Estadísticas' },
+            { id: 'seasons', hash: 'temporadas', label: 'Salón de la Fama' }
+        ]
+    };
+
+    const drv = (id, name, team, color, number) => ({
+        id, name, team, color, number, active: true, licensePoints: 5, adjustments: []
+    });
+
+    config.DEFAULT_STATE = {
+        schemaVersion: config.SCHEMA_VERSION,
+        title: 'CAMPEONATO DE VILLA ELITE - TEMPORADA 2026',
+        pointsSystem: [25, 18, 15, 12, 10, 8, 6, 4, 2, 1],
+        drivers: [
+            drv('d_antsaws', 'Antsaws', 'Nerv', '#9333ea', 1),
+            drv('d_gaspar', 'Gaspar', 'Mercado Libre', '#facc15', 7),
+            drv('d_marke', 'MarKE', 'El Mango', '#d97706', 22),
+            drv('d_kiwi', 'Kiwi', 'McLaren', '#2563eb', 4),
+            drv('d_nauta', 'Nauta', 'GPT', '#dc2626', 33),
+            drv('d_bagna', 'Bagna', 'Mercedes', '#6b7280', 63)
+        ],
+        races: [
+            {
+                id: 'r_road_america', round: 1, circuit: 'GP ROAD AMERICA', date: '2026-12-01',
+                fastestLapDriverId: 'd_antsaws', poleDriverId: 'd_antsaws', flBonus: true, poleBonus: true,
+                results: [
+                    { driverId: 'd_antsaws', position: 1, dnf: false },
+                    { driverId: 'd_gaspar', position: 2, dnf: false },
+                    { driverId: 'd_kiwi', position: 3, dnf: false },
+                    { driverId: 'd_marke', position: 4, dnf: false },
+                    { driverId: 'd_nauta', position: 5, dnf: false }
+                ]
+            },
+            {
+                id: 'r_magione', round: 2, circuit: 'GP DE MAGIONE', date: '2026-12-01',
+                fastestLapDriverId: 'd_marke', poleDriverId: 'd_antsaws', flBonus: true, poleBonus: true,
+                results: [
+                    { driverId: 'd_gaspar', position: 1, dnf: false },
+                    { driverId: 'd_antsaws', position: 2, dnf: false },
+                    { driverId: 'd_marke', position: 3, dnf: false },
+                    { driverId: 'd_kiwi', position: 4, dnf: false },
+                    { driverId: 'd_nauta', position: 5, dnf: false }
+                ]
+            }
+        ],
+        pastSeasons: []
+    };
+
+    App.config = config;
+})(window.App = window.App || {});

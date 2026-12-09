@@ -1,0 +1,239 @@
+/**
+ * Estadísticas avanzadas (funciones puras, sin DOM):
+ *  - trackRecords:  récords de pista (carrera y clasificación), todas las temporadas
+ *  - comebacks:     posiciones ganadas/perdidas (grilla vs. llegada)
+ *  - headToHead:    comparación entre dos pilotos
+ *  - racePace:      ritmo vuelta a vuelta de una carrera
+ * Usa los campos que genera el build a partir de Assetto Corsa:
+ *   race.grid, race.qualiTimes, race.lapTimes, race.fastestLapTime, race.poleTime, race.car
+ */
+(function (root, factory) {
+    const api = factory();
+    if (typeof module === 'object' && module.exports) module.exports = api;
+    else {
+        root.App = root.App || {};
+        root.App.stats = api;
+    }
+})(typeof self !== 'undefined' ? self : this, function () {
+    'use strict';
+
+    const INVALID = 999999999;
+    const validTime = t => typeof t === 'number' && t > 0 && t < INVALID;
+
+    /** 'ks_mazda_mx5_cup' -> 'Mazda MX5 Cup' */
+    function prettyCar(model) {
+        if (!model) return '';
+        return String(model)
+            .replace(/^(ks|rss|vrc|acu|tc|urd|rt|csp)_/i, '')
+            .split('_')
+            .map(w => (/^[a-z]{1,3}\d|^\d|^(gt\d?|mx\d|gtr|amg|bmw|f\d+)$/i.test(w) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1)))
+            .join(' ');
+    }
+
+    function nameResolver(drivers) {
+        const map = Object.fromEntries((drivers || []).map(d => [d.id, d.name]));
+        return id => map[id] || 'Piloto desconocido';
+    }
+
+    /** Carreras de todas las temporadas con su contexto (temporada y nombres). */
+    function allRaces(state) {
+        const current = (state.races || []).map(race => ({ race, season: state.title, current: true, nameOf: nameResolver(state.drivers) }));
+        const past = (state.pastSeasons || []).flatMap(s => (s.races || []).map(race => ({ race, season: s.title, current: false, nameOf: nameResolver(s.drivers) })));
+        return [...current, ...past];
+    }
+
+    // ------------------------------------------------------------------
+    // Récords de pista
+    // ------------------------------------------------------------------
+    function trackRecords(state) {
+        const tracks = {};
+        allRaces(state).forEach(({ race, season, current, nameOf }) => {
+            const key = `${race.trackId || race.circuit}|${race.car || ''}`;
+            const t = tracks[key] = tracks[key] || {
+                key, trackId: race.trackId || null, circuit: race.circuit, car: race.car || null,
+                carName: prettyCar(race.car), races: 0, raceRecord: null, qualiRecord: null, lastDate: ''
+            };
+            t.races += 1;
+            if (current) t.circuit = race.circuit; // el nombre vigente manda
+            if ((race.date || '') > t.lastDate) t.lastDate = race.date || '';
+
+            const entry = (time, driverId) => ({
+                time, driverId, name: nameOf(driverId), date: race.date || '', round: race.round,
+                season, current, raceId: race.id
+            });
+
+            // Récord en carrera: la vuelta rápida válida (sin cortes) de cada carrera
+            let rTime = race.fastestLapTime;
+            let rDriver = race.fastestLapDriverId;
+            if (!validTime(rTime)) {
+                const best = (race.results || []).filter(r => validTime(r.bestLap)).sort((a, b) => a.bestLap - b.bestLap)[0];
+                if (best) { rTime = best.bestLap; rDriver = best.driverId; }
+            }
+            if (validTime(rTime) && (!t.raceRecord || rTime < t.raceRecord.time)) t.raceRecord = entry(rTime, rDriver);
+
+            if (validTime(race.poleTime) && (!t.qualiRecord || race.poleTime < t.qualiRecord.time)) {
+                t.qualiRecord = entry(race.poleTime, race.poleDriverId);
+            }
+        });
+        return Object.values(tracks).sort((a, b) => (b.lastDate || '').localeCompare(a.lastDate || '') || a.circuit.localeCompare(b.circuit));
+    }
+
+    /** IDs de carreras donde se marcó el récord vigente de esa pista. */
+    function recordRaceIds(state) {
+        const ids = new Set();
+        trackRecords(state).forEach(t => { if (t.raceRecord) ids.add(t.raceRecord.raceId); });
+        return ids;
+    }
+
+    // ------------------------------------------------------------------
+    // Remontadas (grilla vs. llegada)
+    // ------------------------------------------------------------------
+    function raceGains(race) {
+        if (!race.grid) return [];
+        return (race.results || [])
+            .filter(r => race.grid[r.driverId])
+            .map(r => ({
+                driverId: r.driverId,
+                grid: race.grid[r.driverId],
+                finish: r.position,
+                dnf: !!r.dnf,
+                gained: r.dnf ? null : race.grid[r.driverId] - r.position
+            }));
+    }
+
+    function comebacks(state) {
+        const perRace = [];
+        const totals = {};
+        (state.races || []).forEach(race => {
+            const gains = raceGains(race);
+            if (!gains.length) return;
+            const best = gains.filter(g => g.gained > 0).sort((a, b) => b.gained - a.gained || a.finish - b.finish)[0] || null;
+            perRace.push({ raceId: race.id, round: race.round, circuit: race.circuit, date: race.date, gains, best });
+            gains.forEach(g => {
+                const t = totals[g.driverId] = totals[g.driverId] || { driverId: g.driverId, gained: 0, races: 0, gridSum: 0, finishSum: 0, finishes: 0, bestGain: null };
+                t.races += 1;
+                t.gridSum += g.grid;
+                if (g.gained === null) return;
+                t.gained += g.gained;
+                t.finishSum += g.finish;
+                t.finishes += 1;
+                if (!t.bestGain || g.gained > t.bestGain.gained) t.bestGain = { gained: g.gained, round: race.round, circuit: race.circuit, grid: g.grid, finish: g.finish };
+            });
+        });
+        const ranking = Object.values(totals)
+            .map(t => ({ ...t, avgGrid: t.races ? t.gridSum / t.races : null, avgFinish: t.finishes ? t.finishSum / t.finishes : null }))
+            .sort((a, b) => b.gained - a.gained || (a.avgFinish || 99) - (b.avgFinish || 99));
+        const biggest = perRace.flatMap(r => r.gains.filter(g => g.gained > 0).map(g => ({ ...g, round: r.round, circuit: r.circuit, date: r.date })))
+            .sort((a, b) => b.gained - a.gained || a.finish - b.finish);
+        return { perRace, ranking, biggest };
+    }
+
+    // ------------------------------------------------------------------
+    // Cara a cara
+    // ------------------------------------------------------------------
+    function headToHead(state, aId, bId) {
+        const side = () => ({ race: 0, quali: 0, bestLap: 0, points: 0, wins: 0, podiums: 0, dnfs: 0, finishes: 0, finishSum: 0 });
+        const res = { a: side(), b: side(), shared: 0, details: [] };
+
+        (state.races || []).forEach(race => {
+            const ra = (race.results || []).find(r => r.driverId === aId);
+            const rb = (race.results || []).find(r => r.driverId === bId);
+            if (!ra || !rb) return;
+            res.shared += 1;
+
+            // Carrera: quien terminó adelante (un DNF pierde contra uno que terminó)
+            let raceWinner = null;
+            if (ra.dnf && !rb.dnf) raceWinner = 'b';
+            else if (!ra.dnf && rb.dnf) raceWinner = 'a';
+            else if (!ra.dnf && !rb.dnf) raceWinner = ra.position < rb.position ? 'a' : 'b';
+            if (raceWinner) res[raceWinner].race += 1;
+
+            // Clasificación
+            let qualiWinner = null;
+            if (race.grid && race.grid[aId] && race.grid[bId]) {
+                qualiWinner = race.grid[aId] < race.grid[bId] ? 'a' : 'b';
+                res[qualiWinner].quali += 1;
+            }
+
+            // Mejor vuelta en carrera
+            let lapWinner = null;
+            if (validTime(ra.bestLap) && validTime(rb.bestLap) && ra.bestLap !== rb.bestLap) {
+                lapWinner = ra.bestLap < rb.bestLap ? 'a' : 'b';
+                res[lapWinner].bestLap += 1;
+            }
+
+            [['a', ra], ['b', rb]].forEach(([k, r]) => {
+                if (r.dnf) { res[k].dnfs += 1; return; }
+                res[k].finishes += 1;
+                res[k].finishSum += r.position;
+                if (r.position === 1) res[k].wins += 1;
+                if (r.position <= 3) res[k].podiums += 1;
+            });
+
+            res.details.push({
+                raceId: race.id, round: race.round, circuit: race.circuit,
+                a: { position: ra.position, dnf: !!ra.dnf, grid: race.grid ? race.grid[aId] || null : null, bestLap: ra.bestLap || null },
+                b: { position: rb.position, dnf: !!rb.dnf, grid: race.grid ? race.grid[bId] || null : null, bestLap: rb.bestLap || null },
+                raceWinner, qualiWinner, lapWinner
+            });
+        });
+
+        ['a', 'b'].forEach(k => { res[k].avgFinish = res[k].finishes ? res[k].finishSum / res[k].finishes : null; });
+        return res;
+    }
+
+    // ------------------------------------------------------------------
+    // Ritmo de carrera
+    // ------------------------------------------------------------------
+    function mean(arr) { return arr.length ? arr.reduce((s, x) => s + x, 0) / arr.length : null; }
+    function stdDev(arr) {
+        if (arr.length < 2) return null;
+        const m = mean(arr);
+        return Math.sqrt(arr.reduce((s, x) => s + (x - m) ** 2, 0) / (arr.length - 1));
+    }
+
+    /**
+     * Ritmo por piloto. Para promedio y constancia se descartan la vuelta 1 (largada)
+     * y las vueltas 7% más lentas que la mejor del piloto (trompos, toques, boxes).
+     */
+    function racePace(race) {
+        const lapTimes = race.lapTimes || {};
+        const ids = Object.keys(lapTimes).filter(id => lapTimes[id].length);
+        const finishOrder = Object.fromEntries((race.results || []).map(r => [r.driverId, r]));
+
+        const drivers = ids.map(id => {
+            const laps = lapTimes[id];
+            const best = Math.min(...laps);
+            const clean = laps.slice(1).filter(t => t <= best * 1.07);
+            return {
+                driverId: id,
+                laps,
+                best,
+                bestLapNumber: laps.indexOf(best) + 1,
+                avg: mean(clean),
+                consistency: stdDev(clean),
+                cleanLaps: clean.length,
+                position: finishOrder[id] ? finishOrder[id].position : null,
+                dnf: finishOrder[id] ? !!finishOrder[id].dnf : false
+            };
+        }).sort((a, b) => (a.position || 99) - (b.position || 99));
+
+        // Posición al final de cada vuelta, por tiempo acumulado
+        const maxLaps = Math.max(0, ...ids.map(id => lapTimes[id].length));
+        const positions = Object.fromEntries(ids.map(id => [id, []]));
+        const cumulative = Object.fromEntries(ids.map(id => [id, 0]));
+        for (let lap = 0; lap < maxLaps; lap++) {
+            const running = ids.filter(id => lapTimes[id][lap] !== undefined);
+            running.forEach(id => { cumulative[id] += lapTimes[id][lap]; });
+            running.sort((a, b) => cumulative[a] - cumulative[b]).forEach((id, i) => { positions[id][lap] = i + 1; });
+            ids.filter(id => lapTimes[id][lap] === undefined).forEach(id => { positions[id][lap] = null; });
+        }
+
+        const ranked = drivers.filter(d => d.consistency !== null && d.cleanLaps >= 3);
+        const mostConsistent = ranked.length ? ranked.reduce((a, b) => (b.consistency < a.consistency ? b : a)) : null;
+        const fastestAvg = drivers.filter(d => d.avg).reduce((a, b) => (!a || b.avg < a.avg ? b : a), null);
+        return { drivers, positions, maxLaps, mostConsistent, fastestAvg };
+    }
+
+    return { prettyCar, allRaces, trackRecords, recordRaceIds, raceGains, comebacks, headToHead, racePace };
+});

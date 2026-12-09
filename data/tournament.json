@@ -16,66 +16,94 @@
   "drivers": [
     {
       "id": "d_antsaws",
+      "guids": [
+        "76561198012125830"
+      ],
       "name": "Antsaws",
       "team": "Nerv",
       "color": "#9333ea",
-      "bonusPoints": 0,
-      "bonusNote": "",
-      "licensePoints": 5
+      "number": null,
+      "active": true,
+      "licensePoints": 5,
+      "adjustments": []
     },
     {
       "id": "d_gaspar",
+      "guids": [
+        "76561198125014864"
+      ],
       "name": "Gaspar",
       "team": "Mercado Libre",
       "color": "#facc15",
-      "bonusPoints": 0,
-      "bonusNote": "",
-      "licensePoints": 5
+      "number": null,
+      "active": true,
+      "licensePoints": 5,
+      "adjustments": []
     },
     {
       "id": "d_marke",
+      "guids": [
+        "76561198127327705"
+      ],
       "name": "MarKE",
       "team": "El Mango",
       "color": "#d97706",
-      "bonusPoints": 0,
-      "bonusNote": "",
-      "licensePoints": 5
+      "number": null,
+      "active": true,
+      "licensePoints": 5,
+      "adjustments": []
     },
     {
       "id": "d_kiwi",
+      "guids": [
+        "76561198080462192"
+      ],
       "name": "Kiwi",
       "team": "McLaren",
       "color": "#2563eb",
-      "bonusPoints": 0,
-      "bonusNote": "",
-      "licensePoints": 5
+      "number": null,
+      "active": true,
+      "licensePoints": 5,
+      "adjustments": []
     },
     {
       "id": "d_nauta",
+      "guids": [
+        "76561198170493259"
+      ],
       "name": "Nauta",
       "team": "GPT",
       "color": "#dc2626",
-      "bonusPoints": 0,
-      "bonusNote": "",
-      "licensePoints": 5
+      "number": null,
+      "active": true,
+      "licensePoints": 5,
+      "adjustments": []
     },
     {
       "id": "d_bagna",
+      "guids": [
+        "76561198837224223"
+      ],
       "name": "Bagna",
       "team": "Mercedes",
       "color": "#6b7280",
-      "bonusPoints": 0,
-      "bonusNote": "",
-      "licensePoints": 5
+      "number": null,
+      "active": true,
+      "licensePoints": 5,
+      "adjustments": []
     },
     {
       "id": "d_peluca",
+      "guids": [
+        "76561198126616939"
+      ],
       "name": "Peluca",
       "team": "Privado",
       "color": "#10b981",
-      "bonusPoints": 0,
-      "bonusNote": "",
-      "licensePoints": 5
+      "number": null,
+      "active": true,
+      "licensePoints": 5,
+      "adjustments": []
     }
   ],
   "races": [
@@ -84,6 +112,7 @@
       "round": 1,
       "circuit": "GP de Road America",
       "trackId": "lilski_road_america",
+      "folder": "road america",
       "date": "2026-12-01",
       "raceLaps": 10,
       "sourceFile": "road america/2026_12_1_3_9_RACE.json",
@@ -91,6 +120,79 @@
       "fastestLapTime": 158018,
       "poleDriverId": "d_antsaws",
       "poleTime": 158501,
+      "car": "ks_mazda_mx5_cup",
+      "grid": {
+        "d_antsaws": 1,
+        "d_marke": 2,
+        "d_gaspar": 3,
+        "d_kiwi": 4,
+        "d_nauta": 5
+      },
+      "qualiTimes": {
+        "d_antsaws": 158501,
+        "d_marke": 163047,
+        "d_gaspar": 163480,
+        "d_kiwi": 164313
+      },
+      "lapTimes": {
+        "d_antsaws": [
+          168027,
+          163727,
+          159649,
+          163716,
+          158188,
+          161600,
+          159051,
+          159628,
+          158018,
+          162615
+        ],
+        "d_gaspar": [
+          171443,
+          162893,
+          160679,
+          162560,
+          161552,
+          161872,
+          163018,
+          160246,
+          161069,
+          161188
+        ],
+        "d_kiwi": [
+          175955,
+          162484,
+          161821,
+          166753,
+          162618,
+          161919,
+          164767,
+          169368,
+          166419
+        ],
+        "d_marke": [
+          170416,
+          307697,
+          165342,
+          161198,
+          160041,
+          164844,
+          161145,
+          160433,
+          168042
+        ],
+        "d_nauta": [
+          188508,
+          197226,
+          193275,
+          196271,
+          200460,
+          199876,
+          204940,
+          202173
+        ]
+      },
+      "lapCuts": {},
       "flBonus": true,
       "poleBonus": true,
       "results": [
@@ -141,6 +243,7 @@
       "round": 2,
       "circuit": "GP de Magione",
       "trackId": "magione",
+      "folder": "magione",
       "date": "2026-12-01",
       "raceLaps": 8,
       "sourceFile": "magione/2026_12_1_3_55_RACE.json",
@@ -148,6 +251,74 @@
       "fastestLapTime": 85714,
       "poleDriverId": "d_antsaws",
       "poleTime": 85648,
+      "car": "ks_mazda_mx5_cup",
+      "grid": {
+        "d_antsaws": 1,
+        "d_gaspar": 2,
+        "d_marke": 3,
+        "d_kiwi": 4,
+        "d_nauta": 5
+      },
+      "qualiTimes": {
+        "d_antsaws": 85648,
+        "d_gaspar": 87044,
+        "d_marke": 87285,
+        "d_kiwi": 88298,
+        "d_nauta": 94935
+      },
+      "lapTimes": {
+        "d_gaspar": [
+          92267,
+          86429,
+          86249,
+          87105,
+          87047,
+          86214,
+          87911,
+          86996
+        ],
+        "d_antsaws": [
+          92870,
+          87617,
+          88567,
+          86738,
+          87780,
+          86130,
+          87790,
+          86334
+        ],
+        "d_marke": [
+          93533,
+          86321,
+          86699,
+          86173,
+          87467,
+          85714,
+          91401,
+          91845
+        ],
+        "d_kiwi": [
+          94882,
+          86275,
+          90631,
+          87994,
+          91396,
+          88818,
+          92128,
+          87557
+        ],
+        "d_nauta": [
+          98361,
+          94540,
+          94065,
+          93500,
+          92482,
+          100567,
+          94676,
+          110703
+        ]
+      },
+      "lapCuts": {},
       "flBonus": true,
       "poleBonus": true,
       "results": [
@@ -198,6 +369,7 @@
       "round": 4,
       "circuit": "GP de Virginia",
       "trackId": "vir",
+      "folder": "virginia international raceway north",
       "date": "2026-12-02",
       "raceLaps": 8,
       "sourceFile": "virginia international raceway north/2026_12_2_1_16_RACE.json",
@@ -205,6 +377,72 @@
       "fastestLapTime": 101163,
       "poleDriverId": "d_gaspar",
       "poleTime": 103426,
+      "car": "ks_mazda_mx5_cup",
+      "grid": {
+        "d_gaspar": 1,
+        "d_antsaws": 2,
+        "d_marke": 3,
+        "d_bagna": 4,
+        "d_kiwi": 5
+      },
+      "qualiTimes": {
+        "d_gaspar": 103426,
+        "d_antsaws": 104570,
+        "d_marke": 107183
+      },
+      "lapTimes": {
+        "d_gaspar": [
+          116014,
+          115358,
+          104268,
+          103333,
+          104055,
+          102627,
+          101992,
+          101926
+        ],
+        "d_antsaws": [
+          124005,
+          104831,
+          107125,
+          104361,
+          103679,
+          103376,
+          101163,
+          101979
+        ],
+        "d_bagna": [
+          123027,
+          107185,
+          105944,
+          103530,
+          107072,
+          106252,
+          104194,
+          104635
+        ],
+        "d_marke": [
+          119181,
+          106083,
+          111388,
+          104721,
+          105039,
+          107693,
+          111558,
+          103927
+        ],
+        "d_kiwi": [
+          126815,
+          116966,
+          114428,
+          109946,
+          113105,
+          114789,
+          116667,
+          116487
+        ]
+      },
+      "lapCuts": {},
       "flBonus": true,
       "poleBonus": true,
       "results": [
@@ -255,6 +493,7 @@
       "round": 5,
       "circuit": "GP de Oulton Park",
       "trackId": "rt_oulton_park",
+      "folder": "oulton park",
       "date": "2026-12-02",
       "raceLaps": 8,
       "sourceFile": "oulton park/2026_12_2_23_59_RACE.json",
@@ -262,6 +501,98 @@
       "fastestLapTime": 69727,
       "poleDriverId": "d_antsaws",
       "poleTime": 71384,
+      "car": "ks_mazda_mx5_cup",
+      "grid": {
+        "d_antsaws": 1,
+        "d_marke": 2,
+        "d_gaspar": 3,
+        "d_bagna": 4,
+        "d_kiwi": 5,
+        "d_peluca": 6,
+        "d_nauta": 7
+      },
+      "qualiTimes": {
+        "d_antsaws": 71384,
+        "d_marke": 72070,
+        "d_gaspar": 72191,
+        "d_bagna": 72320,
+        "d_kiwi": 74231,
+        "d_peluca": 75699,
+        "d_nauta": 78268
+      },
+      "lapTimes": {
+        "d_bagna": [
+          84580,
+          72802,
+          70606,
+          71663,
+          72039,
+          72099,
+          71027,
+          70932
+        ],
+        "d_marke": [
+          86380,
+          72680,
+          71570,
+          70932,
+          71536,
+          70665,
+          71235,
+          71640
+        ],
+        "d_antsaws": [
+          83249,
+          71868,
+          72854,
+          71930,
+          75598,
+          70548,
+          69727,
+          71835
+        ],
+        "d_gaspar": [
+          83868,
+          72234,
+          71000,
+          71589,
+          73440,
+          74484,
+          72193,
+          79710
+        ],
+        "d_kiwi": [
+          86005,
+          75507,
+          75996,
+          78678,
+          78750,
+          73493,
+          73978,
+          74989
+        ],
+        "d_peluca": [
+          89234,
+          76691,
+          76305,
+          75213,
+          78470,
+          76026,
+          76428,
+          80203
+        ],
+        "d_nauta": [
+          91779,
+          77053,
+          75497,
+          75521,
+          76593,
+          85621,
+          79606,
+          74057
+        ]
+      },
+      "lapCuts": {},
       "flBonus": true,
       "poleBonus": true,
       "results": [
@@ -328,6 +659,7 @@
       "round": 6,
       "circuit": "GP de Tsukuba",
       "trackId": "tsukuba_circuit",
+      "folder": "tsukuba",
       "date": "2026-12-03",
       "raceLaps": 10,
       "sourceFile": "tsukuba/2026_12_3_0_59_RACE.json",
@@ -335,6 +667,112 @@
       "fastestLapTime": 63671,
       "poleDriverId": "d_antsaws",
       "poleTime": 64356,
+      "car": "ks_mazda_mx5_cup",
+      "grid": {
+        "d_antsaws": 1,
+        "d_marke": 2,
+        "d_bagna": 3,
+        "d_gaspar": 4,
+        "d_kiwi": 5,
+        "d_peluca": 6,
+        "d_nauta": 7
+      },
+      "qualiTimes": {
+        "d_antsaws": 64356,
+        "d_marke": 64999,
+        "d_bagna": 65239,
+        "d_gaspar": 65593,
+        "d_kiwi": 67816,
+        "d_peluca": 67911,
+        "d_nauta": 76738
+      },
+      "lapTimes": {
+        "d_antsaws": [
+          73630,
+          67330,
+          65066,
+          64132,
+          63671,
+          64195,
+          64302,
+          64408,
+          64230,
+          64368
+        ],
+        "d_marke": [
+          73917,
+          66690,
+          64935,
+          64629,
+          68391,
+          66275,
+          64928,
+          64649,
+          65505,
+          64395
+        ],
+        "d_bagna": [
+          76228,
+          66219,
+          66298,
+          65409,
+          67229,
+          65127,
+          65457,
+          71460,
+          68273,
+          65334
+        ],
+        "d_gaspar": [
+          74303,
+          67727,
+          70328,
+          64875,
+          65016,
+          65421,
+          65510,
+          71697,
+          66572,
+          66639
+        ],
+        "d_kiwi": [
+          80706,
+          70249,
+          68095,
+          66335,
+          66409,
+          66966,
+          66987,
+          66649,
+          66592,
+          67861
+        ],
+        "d_peluca": [
+          82321,
+          69386,
+          66706,
+          70102,
+          67596,
+          68841,
+          71005,
+          71645,
+          67782,
+          69228
+        ],
+        "d_nauta": [
+          78641,
+          79202,
+          68164,
+          74201,
+          69672,
+          67203,
+          67148,
+          70490,
+          67799,
+          70297
+        ]
+      },
+      "lapCuts": {},
       "flBonus": true,
       "poleBonus": true,
       "results": [
@@ -401,6 +839,8 @@
     {
       "round": 3,
       "circuit": "GP de Lime Rock Park",
+      "trackId": "rt_lime_rock_park",
+      "folder": "lime rock park",
       "date": "2026-12-01",
       "reason": "Falta el archivo de carrera (RACE)"
     }
@@ -408,5 +848,6 @@
   "warnings": [
     "Ronda 3 (GP de Lime Rock Park): no hay archivo *_RACE.json en \"lime rock park\". No suma puntos."
   ],
-  "generatedAt": "2026-12-03T17:41:54.059Z"
+  "pastSeasons": [],
+  "generatedAt": "2026-12-09T13:42:04.850Z"
 }

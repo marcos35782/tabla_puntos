@@ -5,6 +5,7 @@
   "description": "Campeonato de Assetto Corsa: procesa los resultados del servidor y genera la tabla de posiciones",
   "scripts": {
     "build": "node scripts/build.js",
+    "bundle": "node scripts/bundle.js",
     "test": "node --test"
   }
 }

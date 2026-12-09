@@ -1,0 +1,26 @@
+#!/usr/bin/env node
+/**
+ * Uso:  node scripts/bundle.js
+ * Genera dist/campeonato.html: UN SOLO ARCHIVO con todo el CSS, el JS y los datos
+ * oficiales (data/tournament.js) adentro. Sirve para abrirlo en el celular sin internet
+ * de por medio para los archivos locales, o mandarlo por WhatsApp/Drive.
+ * (Tailwind, Chart.js y las fuentes siguen viniendo de sus CDN.)
+ */
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const inlineScript = (file) => `<script>\n// ${file}\n${read(file).replace(/<\/script/gi, '<\\/script')}\n</script>`;
+
+let html = read('index.html');
+
+html = html.replace(/<link rel="stylesheet" href="(css\/[^"]+)">/g, (_, file) => `<style>\n/* ${file} */\n${read(file)}\n</style>`);
+html = html.replace(/<script src="(js\/[^"]+)"><\/script>/g, (_, file) => inlineScript(file));
+html = html.replace(/<script src="data\/tournament\.js"[^>]*><\/script>/, () =>
+    fs.existsSync(path.join(ROOT, 'data/tournament.js')) ? inlineScript('data/tournament.js') : '');
+
+const out = path.join(ROOT, 'dist', 'campeonato.html');
+fs.mkdirSync(path.dirname(out), { recursive: true });
+fs.writeFileSync(out, html);
+console.log(`Generado: dist/campeonato.html (${(Buffer.byteLength(html) / 1024).toFixed(1)} KB)`);

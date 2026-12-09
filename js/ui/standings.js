@@ -11,6 +11,17 @@
     // ------------------------------------------------------------------
     // KPIs
     // ------------------------------------------------------------------
+
+    /** Quién lidera una estadística, mostrando los empates (ej: "Antsaws y Gaspar"). */
+    function leadersBy(standings, key) {
+        const value = Math.max(0, ...standings.map(d => d[key] || 0));
+        if (!value) return { label: '-', value: 0, tied: false };
+        const names = standings.filter(d => d[key] === value).map(d => d.name);
+        const label = names.length === 1 ? names[0]
+            : names.length === 2 ? `${names[0]} y ${names[1]}`
+            : `${names.length} pilotos`;
+        return { label, value, tied: names.length > 1, names };
+    }
     function renderKPIs(state, standings) {
         const hasRaces = state.races.length > 0;
         const leader = standings[0];
@@ -21,13 +32,13 @@
             ? `${leader.points} PTS${second ? ` • +${leader.points - second.points} sobre ${second.name}` : ''}`
             : 'Esperando la primera fecha');
 
-        const topFL = [...standings].sort((a, b) => b.fastestLaps - a.fastestLaps || a.position - b.position)[0];
-        App.ui.setText('kpi-fl-name', topFL && topFL.fastestLaps ? topFL.name : '-');
-        App.ui.setText('kpi-fl-sub', topFL && topFL.fastestLaps ? plural(topFL.fastestLaps, 'vuelta rápida', 'vueltas rápidas') : 'Sin vueltas rápidas');
+        const fl = leadersBy(standings, 'fastestLaps');
+        App.ui.setText('kpi-fl-name', fl.label);
+        App.ui.setText('kpi-fl-sub', fl.value ? plural(fl.value, 'vuelta rápida', 'vueltas rápidas') + (fl.tied ? ' c/u' : '') : 'Sin vueltas rápidas');
 
-        const topWins = [...standings].sort((a, b) => b.wins - a.wins || a.position - b.position)[0];
-        App.ui.setText('kpi-wins-name', topWins && topWins.wins ? topWins.name : '-');
-        App.ui.setText('kpi-wins-sub', topWins && topWins.wins ? plural(topWins.wins, 'victoria') : 'Sin victorias');
+        const wins = leadersBy(standings, 'wins');
+        App.ui.setText('kpi-wins-name', wins.label);
+        App.ui.setText('kpi-wins-sub', wins.value ? plural(wins.value, 'victoria') + (wins.tied ? ' c/u' : '') : 'Sin victorias');
 
         if (hasRaces) {
             const last = state.races[state.races.length - 1];

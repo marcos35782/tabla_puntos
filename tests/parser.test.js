@@ -201,3 +201,20 @@ test('temporada archivada: usa los pilotos guardados al cerrarla y queda en el S
     assert.equal(past.races.length, 5);
     assert.equal(past.standings[0].name, 'Gaspar'); // Antsaws pierde 100 por la sanción guardada
 });
+
+// ---------------------------------------------------------------------------
+// Corroboración independiente: el orden publicado tiene que coincidir con las vueltas reales
+// ---------------------------------------------------------------------------
+test('cada carrera: el orden de llegada coincide con las vueltas del JSON (más vueltas y quién cerró antes)', () => {
+    tournament.races.forEach((race) => {
+        const session = readJson(path.join(RAW, race.sourceFile));
+        const laps = {};
+        (session.Laps || []).forEach((l) => { (laps[l.DriverGuid] = laps[l.DriverGuid] || []).push(l); });
+        const expected = Object.keys(laps)
+            .filter((g) => laps[g].length > 0)
+            .sort((a, b) => (laps[b].length - laps[a].length) || (laps[a][laps[a].length - 1].Timestamp - laps[b][laps[b].length - 1].Timestamp));
+        const guidOf = Object.fromEntries(drivers.flatMap((d) => (d.guids || []).map((g) => [d.id, g])));
+        const published = race.results.map((r) => guidOf[r.driverId] || r.driverId.replace(/^guid_/, ''));
+        assert.deepEqual(published, expected, `Ronda ${race.round} (${race.circuit}): el orden no coincide con las vueltas`);
+    });
+});

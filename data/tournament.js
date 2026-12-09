@@ -850,5 +850,5 @@ window.TOURNAMENT_DATA = {
     "Ronda 3 (GP de Lime Rock Park): no hay archivo *_RACE.json en \"lime rock park\". No suma puntos."
   ],
   "pastSeasons": [],
-  "generatedAt": "2026-12-09T13:42:04.850Z"
+  "generatedAt": "2026-12-09T15:05:22.798Z"
 };

@@ -102,3 +102,12 @@ test('pestaña Estadísticas: cara a cara, remontadas y récords con datos', () 
     const recs = strip(els['stats-records'].innerHTML);
     assert.match(recs, /GP de Road America .*Mazda MX5 Cup .*2:38\.018 Antsaws/);
 });
+
+test('KPIs: los empates se muestran (Antsaws y Gaspar con 2 victorias cada uno)', () => {
+    const { els } = loadPage({ tournament: OFFICIAL });
+    const standings = calculateStandings(OFFICIAL);
+    const max = Math.max(...standings.map(d => d.wins));
+    const leaders = standings.filter(d => d.wins === max).map(d => d.name);
+    leaders.forEach(n => assert.match(els['kpi-wins-name'].textContent, new RegExp(n)));
+    if (leaders.length > 1) assert.match(els['kpi-wins-sub'].textContent, /c\/u/);
+});

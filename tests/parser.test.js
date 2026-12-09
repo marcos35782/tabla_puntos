@@ -9,7 +9,7 @@ const path = require('path');
 
 const { parseSessionFilename, trackIdFrom, parseRace, findPole } = require('../scripts/lib/ac-parser');
 const { buildTournament, readJson } = require('../scripts/lib/build-tournament');
-const { computeRacePoints, calculateStandings } = require('../js/scoring');
+const { computeRacePoints, calculateStandings } = require('../js/core/scoring');
 
 const ROOT = path.resolve(__dirname, '..');
 const championship = readJson(path.join(ROOT, 'config/championship.json'));

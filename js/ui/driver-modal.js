@@ -1,0 +1,108 @@
+/**
+ * Ficha del piloto: estadísticas, evolución y resultados carrera por carrera.
+ */
+(function (App) {
+    'use strict';
+
+    const { escapeHTML, safeColor, hexToRgba, formatDate, formatLapTime, signed, plural } = App.utils;
+    const C = App.components;
+
+    function stat(label, value, cls = 'text-white') {
+        return `<div class="stat-box"><div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">${label}</div><div class="font-racing text-xl font-black ${cls}">${value}</div></div>`;
+    }
+
+    function open(driverId) {
+        const state = App.store.state;
+        const standings = App.app.derived().standings;
+        const d = standings.find(x => x.id === driverId);
+        if (!d) return;
+        const color = safeColor(d.color);
+        const log = App.scoring.driverRaceLog(state, driverId);
+
+        const raceRows = log.length ? log.map(r => {
+            const result = !r.participated ? '<span class="text-gray-600">No corrió</span>'
+                : r.dnf ? '<span class="text-red-400 font-bold">DNF</span>'
+                : `<span class="font-racing font-bold ${r.position === 1 ? 'text-f1-gold' : r.position <= 3 ? 'text-white' : 'text-gray-300'}">${r.position}º</span>`;
+            return `
+            <div class="flex items-center justify-between gap-2 py-2 px-3 rounded-lg ${r.position === 1 && !r.dnf ? 'bg-f1-gold/10 border border-f1-gold/20' : 'bg-f1-bg/60'} text-xs">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 text-gray-500 font-mono">R${r.round}</span>
+                    <span class="font-semibold text-gray-200 truncate">${escapeHTML(r.circuit)}</span>
+                    ${r.pole ? '<span class="chip chip-amber" title="Pole position">P</span>' : ''}
+                    ${r.fastestLap ? '<span class="chip chip-purple" title="Vuelta rápida">VR</span>' : ''}
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                    ${r.bestLap ? `<span class="hidden sm:inline font-mono text-[11px] text-gray-500">${formatLapTime(r.bestLap)}</span>` : ''}
+                    ${result}
+                    <span class="font-mono w-12 text-right ${r.points ? 'text-gray-200' : 'text-gray-600'}">+${r.points}</span>
+                </div>
+            </div>`;
+        }).join('') : '<p class="text-xs text-gray-500">Todavía no hay carreras en esta temporada.</p>';
+
+        const adjustments = d.adjustments.length ? `
+            <div>
+                <h4 class="section-label">Ajustes y sanciones</h4>
+                <div class="space-y-1.5">
+                    ${d.adjustments.map(a => `
+                    <div class="flex items-center justify-between text-xs py-2 px-3 rounded-lg bg-f1-bg/60">
+                        <span class="text-gray-300 truncate">${escapeHTML(a.note)}${a.date ? ` <span class="text-gray-500">• ${formatDate(a.date)}</span>` : ''}</span>
+                        <span class="font-mono font-bold ${a.points > 0 ? 'text-cyan-300' : 'text-red-300'}">${signed(a.points)} pts</span>
+                    </div>`).join('')}
+                </div>
+            </div>` : '';
+
+        App.ui.openModal({
+            id: 'driver',
+            title: 'Ficha del piloto',
+            size: 'lg',
+            body: `
+            <div class="space-y-5">
+                <div class="driver-hero" style="--team:${color};--team-glow:${hexToRgba(color, 0.3)}">
+                    <div class="flex items-center gap-3">
+                        ${C.carNumber(d, 'lg') || C.teamStripe(color, 'w-1.5 h-12')}
+                        <div class="min-w-0">
+                            <div class="font-racing text-2xl sm:text-3xl font-black uppercase text-white leading-none truncate">${escapeHTML(d.name)}</div>
+                            <div class="text-sm text-gray-300 mt-1">${escapeHTML(d.team || 'Privado')}${!d.active ? ' • <span class="text-gray-500">Retirado</span>' : ''}</div>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="font-racing text-4xl font-black text-white leading-none">${d.position}º</div>
+                        <div class="text-xs text-gray-300 mt-1">${d.points} pts</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                    ${stat('Victorias', d.wins, d.wins ? 'text-f1-gold' : 'text-white')}
+                    ${stat('Podios', d.podiums)}
+                    ${stat('Poles', d.poles, d.poles ? 'text-amber-400' : 'text-white')}
+                    ${stat('V. rápidas', d.fastestLaps, d.fastestLaps ? 'text-purple-400' : 'text-white')}
+                    ${stat('Carreras', d.racesCount)}
+                    ${stat('Abandonos', d.dnfs, d.dnfs ? 'text-red-400' : 'text-white')}
+                    ${stat('Mejor', d.bestFinish ? d.bestFinish + 'º' : '-')}
+                    ${stat('Prom. llegada', d.avgFinish ? d.avgFinish.toFixed(1) : '-')}
+                    ${stat('Pts por GP', d.racesCount ? (d.racePoints / d.racesCount).toFixed(1) : '-')}
+                    <div class="stat-box flex flex-col justify-center items-start gap-1"><div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Licencia</div>${C.licenseBadge(d.licensePoints)}</div>
+                </div>
+
+                ${d.historyPoints.length >= 2 ? `
+                <div class="card-inset p-3">
+                    <div class="flex items-center justify-between mb-1">
+                        <h4 class="section-label !mb-0">Puntos acumulados</h4>
+                        <span class="text-[11px] text-gray-400">${plural(d.historyPoints.length, 'fecha')}</span>
+                    </div>
+                    ${C.sparkline(d.historyPoints, color)}
+                </div>` : ''}
+
+                <div>
+                    <h4 class="section-label">Carrera por carrera</h4>
+                    <div class="space-y-1.5">${raceRows}</div>
+                </div>
+                ${adjustments}
+            </div>`
+        });
+    }
+
+    App.ui.on('open-driver', el => open(el.dataset.id));
+    App.views = App.views || {};
+    App.views.driverModal = { open };
+})(window.App = window.App || {});

@@ -37,10 +37,13 @@ jobs:
 
       - name: Armar el sitio
         run: |
+          node scripts/bundle.js
           mkdir -p _site/data
-          cp campeonato_de_pilotos_live_standings.html _site/index.html
-          cp -r js _site/js
+          cp index.html _site/index.html
+          cp -r css js _site/
           cp data/tournament.js data/tournament.json _site/data/
+          # Versión de un solo archivo para descargar y abrir en el celular
+          cp dist/campeonato.html _site/campeonato.html
 
       - uses: actions/configure-pages@v5
 

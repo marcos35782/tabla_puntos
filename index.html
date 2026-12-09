@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0d0f14">
+    <meta name="description" content="Clasificación en vivo del campeonato de SimRacing: tabla, resultados, evolución y Salón de la Fama.">
+    <title>Campeonato de Pilotos • Clasificación en vivo</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e10600'/%3E%3Cpath d='M9 25V7h11l-2 4 2 4H11' fill='none' stroke='white' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+    <!-- Fuentes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Titillium+Web:ital,wght@0,600;0,700;0,900;1,700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind (CDN) + paleta propia -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        racing: ['"Titillium Web"', 'sans-serif']
+                    },
+                    colors: {
+                        f1: {
+                            bg: '#0d0f14', card: '#161a23', cardHover: '#1d222e', border: '#262c3a',
+                            red: '#e10600', redHover: '#ff1e18',
+                            gold: '#f5b041', silver: '#aeb6bf', bronze: '#cd7f32'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Chart.js para el gráfico de evolución -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-f1-red selection:text-white">
+
+    <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto z-[60] flex flex-col items-end gap-2 pointer-events-none" aria-live="polite"></div>
+    <div id="modal-root"></div>
+
+    <!-- ============ HEADER ============ -->
+    <header class="site-header sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between py-3 sm:py-4 gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="logo-mark" aria-hidden="true">
+                        <svg class="w-6 h-6 sm:w-7 sm:h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/></svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="live-badge"><span class="live-dot"></span>EN VIVO</span>
+                            <span id="season-subtitle" class="text-[11px] font-medium text-gray-400 uppercase tracking-widest truncate">Temporada</span>
+                        </div>
+                        <h1 id="championship-title" class="font-racing text-lg sm:text-2xl md:text-3xl font-black uppercase tracking-tight text-white leading-tight line-clamp-2 sm:truncate">Campeonato</h1>
+                    </div>
+                </div>
+                <button id="admin-toggle-btn" type="button" data-action="admin-toggle" aria-pressed="false" class="admin-btn shrink-0">
+                    <span id="admin-lock-icon" class="text-f1-red"></span>
+                    <span id="admin-btn-text">Admin</span>
+                </button>
+            </div>
+        </div>
+        <div class="checker-strip" aria-hidden="true"></div>
+    </header>
+
+    <!-- ============ CONTENIDO ============ -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 sm:space-y-6">
+
+        <!-- KPIs -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="Resumen del campeonato">
+            <div class="kpi kpi-gold">
+                <div class="kpi-head"><span>Líder</span><span class="kpi-icon">🏆</span></div>
+                <div id="kpi-leader-name" class="kpi-value">-</div>
+                <div id="kpi-leader-sub" class="kpi-sub text-f1-gold">-</div>
+            </div>
+            <div class="kpi kpi-purple">
+                <div class="kpi-head"><span>Rey de la VR</span><span class="kpi-icon">⏱</span></div>
+                <div id="kpi-fl-name" class="kpi-value">-</div>
+                <div id="kpi-fl-sub" class="kpi-sub text-purple-400">-</div>
+            </div>
+            <div class="kpi kpi-red">
+                <div class="kpi-head"><span>Más victorias</span><span class="kpi-icon">🥇</span></div>
+                <div id="kpi-wins-name" class="kpi-value">-</div>
+                <div id="kpi-wins-sub" class="kpi-sub text-f1-red">-</div>
+            </div>
+            <div class="kpi kpi-green">
+                <div class="kpi-head"><span>Última fecha</span><span class="kpi-icon">📍</span></div>
+                <div id="kpi-last-circuit" class="kpi-value">-</div>
+                <div id="kpi-last-winner" class="kpi-sub text-emerald-400">-</div>
+            </div>
+        </section>
+
+        <!-- Panel de administración (lo completa js/ui/admin.js) -->
+        <section id="admin-panel" class="admin-panel hidden" aria-label="Panel de administración"></section>
+
+        <!-- Pestañas -->
+        <nav class="tabs" role="tablist" aria-label="Secciones">
+            <button type="button" id="tab-btn-standings" data-action="tab" data-tab="standings" role="tab" class="tab-btn">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                Clasificación
+            </button>
+            <button type="button" id="tab-btn-history" data-action="tab" data-tab="history" role="tab" class="tab-btn">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/></svg>
+                Carreras <span id="races-count-badge" class="tab-count">0</span>
+            </button>
+            <button type="button" id="tab-btn-chart" data-action="tab" data-tab="chart" role="tab" class="tab-btn">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+                Evolución
+            </button>
+            <button type="button" id="tab-btn-seasons" data-action="tab" data-tab="seasons" role="tab" class="tab-btn">
+                <svg class="w-4 h-4 text-f1-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                Salón de la Fama <span id="seasons-count-badge" class="tab-count tab-count-gold">0</span>
+            </button>
+        </nav>
+
+        <!-- Vista 1: Clasificación -->
+        <section id="view-standings" class="space-y-4" role="tabpanel">
+            <div id="podium" class="hidden"></div>
+            <div class="flex items-center justify-between gap-2">
+                <div class="seg" role="group" aria-label="Tipo de tabla">
+                    <button type="button" data-action="standings-mode" data-mode="drivers" class="seg-btn">Pilotos</button>
+                    <button type="button" data-action="standings-mode" data-mode="constructors" class="seg-btn">Constructores</button>
+                </div>
+            </div>
+            <div id="standings-content"></div>
+        </section>
+
+        <!-- Vista 2: Carreras -->
+        <section id="view-history" class="hidden" role="tabpanel">
+            <div id="races-history-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- Vista 3: Evolución -->
+        <section id="view-chart" class="hidden" role="tabpanel">
+            <div class="card p-4 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="font-racing text-xl font-bold uppercase text-white">Evolución del campeonato</h3>
+                        <p class="text-xs text-gray-400">Tocá un nombre de la leyenda para ocultarlo o mostrarlo</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="seg" role="group" aria-label="Tipo de gráfico">
+                            <button type="button" data-action="chart-mode" data-mode="points" class="seg-btn">Puntos</button>
+                            <button type="button" data-action="chart-mode" data-mode="position" class="seg-btn">Posición</button>
+                        </div>
+                        <div class="seg"><button type="button" id="chart-top-toggle" data-action="chart-top" class="seg-btn">Top 5</button></div>
+                    </div>
+                </div>
+                <div id="chart-wrap" class="relative w-full h-[340px] sm:h-[440px]">
+                    <canvas id="points-chart" aria-label="Gráfico de evolución de puntos" role="img"></canvas>
+                </div>
+                <div id="chart-empty" class="hidden py-16 text-center text-sm text-gray-400"></div>
+            </div>
+        </section>
+
+        <!-- Vista 4: Salón de la Fama -->
+        <section id="view-seasons" class="hidden" role="tabpanel">
+            <div id="past-seasons-container" class="space-y-4"></div>
+        </section>
+    </main>
+
+    <!-- ============ FOOTER ============ -->
+    <footer class="border-t border-f1-border bg-f1-card/40 py-5 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
+            <div class="flex items-center gap-2">
+                <span id="data-source-dot" class="w-2 h-2 rounded-full bg-sky-400"></span>
+                <span id="data-source-label">Cargando…</span>
+            </div>
+            <div>Telemetry &amp; Live Standings • <span id="app-version"></span></div>
+        </div>
+    </footer>
+
+    <!-- Datos oficiales opcionales: si existe data/tournament.js, se usa como fuente principal -->
+    <script src="data/tournament.js" onerror="this.remove()"></script>
+
+    <!-- Núcleo (sin DOM) -->
+    <script src="js/core/utils.js"></script>
+    <script src="js/core/sha256.js"></script>
+    <script src="js/core/config.js"></script>
+    <script src="js/core/scoring.js"></script>
+    <script src="js/core/store.js"></script>
+
+    <!-- Interfaz -->
+    <script src="js/ui/dom.js"></script>
+    <script src="js/ui/components.js"></script>
+    <script src="js/ui/standings.js"></script>
+    <script src="js/ui/driver-modal.js"></script>
+    <script src="js/ui/history.js"></script>
+    <script src="js/ui/chart.js"></script>
+    <script src="js/ui/seasons.js"></script>
+    <script src="js/ui/race-form.js"></script>
+    <script src="js/ui/admin.js"></script>
+
+    <!-- Arranque -->
+    <script src="js/app.js"></script>
+</body>
+</html>

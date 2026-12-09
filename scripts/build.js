@@ -9,14 +9,14 @@
 const fs = require('fs');
 const path = require('path');
 const { buildTournament, readJson } = require('./lib/build-tournament');
-const { calculateStandings } = require('../js/scoring');
+const { calculateStandings } = require('../js/core/scoring');
 
 const ROOT = path.resolve(__dirname, '..');
 const championship = readJson(path.join(ROOT, 'config', 'championship.json'));
 const drivers = readJson(path.join(ROOT, 'config', 'drivers.json'));
 const rawDir = path.join(ROOT, 'data', 'raw', championship.season);
 
-const tournament = buildTournament({ rawDir, championship, drivers });
+const tournament = buildTournament({ rawDir, championship, drivers, rawRoot: path.join(ROOT, 'data', 'raw') });
 tournament.generatedAt = new Date().toISOString();
 
 const json = JSON.stringify(tournament, null, 2);
@@ -30,6 +30,7 @@ fs.writeFileSync(
 console.log(`\n${tournament.title}`);
 tournament.races.forEach((r) => console.log(`  Ronda ${r.round} - ${r.circuit} (${r.date}) - ${r.results.length} pilotos`));
 tournament.pendingRounds.forEach((r) => console.log(`  Ronda ${r.round} - ${r.circuit} - PENDIENTE: ${r.reason}`));
+if (tournament.pastSeasons.length) console.log(`  Temporadas archivadas: ${tournament.pastSeasons.map((s) => s.title).join(', ')}`);
 console.log('\nClasificación:');
 calculateStandings(tournament).forEach((d, i) => console.log(`  ${String(i + 1).padStart(2)}. ${d.name.padEnd(10)} ${d.points} pts`));
 if (tournament.warnings.length) {

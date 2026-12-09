@@ -113,3 +113,55 @@ test('campeonato: con 3 fechas, Gaspar depende de sí mismo (16 de diferencia < 
     // nadie "sin chances" puede alcanzar al líder ni ganando todo
     r.drivers.filter(d => d.status === 'out').forEach(d => assert.ok(d.maxPossible < r.drivers[0].points));
 });
+
+test('resultados para sumar x puntos en una fecha', () => {
+    const P = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+    const nine = stats.resultsForPoints(9, P);
+    assert.equal(nine.noBonus, 5);   // 5º = 10
+    assert.equal(nine.oneBonus, 6);  // 6º = 8 + 1
+    assert.equal(nine.twoBonus, 6);  // 7º = 6 + 2 no alcanza
+    assert.equal(nine.possible, true);
+    const one = stats.resultsForPoints(1, P);
+    assert.equal(one.noBonus, 10);
+    assert.equal(one.poleAlone, true);
+    assert.equal(stats.resultsForPoints(28, P).possible, false);
+    assert.equal(stats.resultsForPoints(26, P).noBonus, null);
+    assert.equal(stats.resultsForPoints(26, P).oneBonus, 1);
+});
+
+test('objetivos por puesto: MarKE 3º con 1 fecha por correr', () => {
+    const g = stats.positionGoals(T, 1).find(x => x.name === 'MarKE');
+    assert.equal(g.position, 3);
+    assert.equal(g.bestPos, 2);          // a Antsaws (109) no lo alcanza: 76 + 27 = 103
+    assert.equal(g.worstPos, 5);         // Kiwi (57) y Bagna (55) lo pueden pasar
+    assert.deepEqual(g.threats.map(t => t.name), ['Kiwi', 'Bagna']);
+    assert.equal(g.keep.points, 9);      // Kiwi puede llegar a 84: necesita 85 - 76
+    assert.equal(g.keep.noBonus, 5);
+    assert.equal(g.keep.oneBonus, 6);
+    assert.equal(g.climb.name, 'Gaspar');
+    assert.equal(g.climb.gain, 18);      // 93 - 76 + 1
+    assert.equal(g.climb.rivalMax, 9);   // si gana con todo (27), Gaspar tiene que sumar 9 o menos
+});
+
+test('objetivos por puesto: con el título definido, el 2º puede quedar asegurado', () => {
+    // Estado armado: el líder ya es campeón y el 2º no puede ser alcanzado
+    const state = {
+        pointsSystem: [25, 18, 15],
+        drivers: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }],
+        races: [1, 2, 3, 4].map(n => ({
+            id: `r${n}`, round: n, flBonus: true, poleBonus: true, fastestLapDriverId: 'a', poleDriverId: 'a',
+            results: [{ driverId: 'a', position: 1, dnf: false }, { driverId: 'b', position: 2, dnf: false }, { driverId: 'c', position: 3, dnf: false }]
+        }))
+    };
+    // A 108, B 72, C 60 con 1 fecha: B llega como mucho a 99 < 108 (A campeón); B 72 vs C 60+27=87 -> B no asegurado
+    const goals = stats.positionGoals(state, 1);
+    const b = goals.find(g => g.id === 'b');
+    assert.equal(b.secured, false);
+    assert.equal(b.bestPos, 2);
+    assert.equal(b.keep.points, 60 + 27 - 72 + 1); // 16 -> llegar 2º (18), o 3º (15) con un bonus
+    assert.equal(b.keep.noBonus, 2);
+    assert.equal(b.keep.oneBonus, 3);
+    assert.equal(b.climb.possible, false);
+    const sc = stats.championScenarios(state, 1);
+    assert.equal(sc.drivers[0].status, 'champion');
+});

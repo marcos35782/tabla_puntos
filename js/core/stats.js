@@ -292,5 +292,93 @@
         return out;
     }
 
-    return { prettyCar, allRaces, trackRecords, recordRaceIds, raceGains, comebacks, headToHead, racePace, championScenarios };
+    // ------------------------------------------------------------------
+    // Objetivos por puesto (no solo el título)
+    // ------------------------------------------------------------------
+
+    /**
+     * Qué resultados dan al menos x puntos en UNA fecha.
+     * Devuelve el peor puesto que alcanza: sin bonus, con un bonus (pole o VR) y con los dos.
+     * La pole suma aunque el piloto abandone; la VR solo si termina dentro del Top 10.
+     */
+    function resultsForPoints(x, pointsSystem, { pole = true, fl = true, flTopN = 10 } = {}) {
+        const P = pointsSystem || [];
+        const worstWith = extra => {
+            let best = null;
+            for (let k = 1; k <= Math.max(P.length, 1); k++) {
+                if ((P[k - 1] || 0) + extra >= x) best = k;
+            }
+            return best;
+        };
+        const oneBonus = pole || fl ? 1 : 0;
+        return {
+            points: x,
+            noBonus: x <= 0 ? null : worstWith(0),
+            oneBonus: oneBonus ? (() => {
+                const k = worstWith(1);
+                // si el único bonus disponible es la VR, tiene que terminar en el Top N
+                return k && !pole && k > flTopN ? Math.min(k, flTopN) : k;
+            })() : null,
+            twoBonus: pole && fl ? Math.min(worstWith(2) || 0, flTopN) || null : null,
+            poleAlone: pole && x <= 1,
+            possible: x <= (P[0] || 0) + (pole ? 1 : 0) + (fl ? 1 : 0)
+        };
+    }
+
+    /**
+     * Para cada piloto: mejor y peor puesto final posible, si su puesto ya está asegurado,
+     * quiénes lo pueden pasar, cuántos puntos necesita en la PRÓXIMA fecha para asegurarlo
+     * y qué necesita para pasar al de adelante.
+     * Criterio conservador: los empates en puntos se toman como "no asegurado".
+     */
+    function positionGoals(state, remaining, { scoring } = {}) {
+        const S = scoring || (typeof self !== 'undefined' && self.App && self.App.scoring) || require('./scoring');
+        const standings = S.calculateStandings(state);
+        const R = Math.max(0, Math.floor(Number(remaining) || 0));
+        const P = state.pointsSystem || [];
+        const last = (state.races || [])[state.races.length - 1] || { flBonus: true, poleBonus: true };
+        const flags = { pole: !!last.poleBonus, fl: !!last.flBonus, flTopN: 10 };
+        const M = (P[0] || 0) + (flags.pole ? 1 : 0) + (flags.fl ? 1 : 0); // máximo por fecha
+
+        return standings.map((d, idx) => {
+            const others = standings.filter(o => o.id !== d.id);
+            // Seguro adelante: aunque él sume todo y el otro nada, no lo alcanza
+            const surelyAhead = others.filter(o => o.points > d.points + R * M);
+            // Pueden terminar adelante: los que ya están adelante o lo pueden alcanzar
+            const canBeAhead = others.filter(o => o.points + R * M >= d.points);
+            const bestPos = surelyAhead.length + 1;
+            const worstPos = canBeAhead.length + 1;
+            const threats = others
+                .filter(o => standings.indexOf(o) > idx && o.points + R * M >= d.points)
+                .map(o => ({ id: o.id, name: o.name, gap: d.points - o.points }));
+
+            // Asegurar el puesto actual ya en la próxima fecha (aunque los de atrás sumen todo lo que queda)
+            let keep = null;
+            if (R > 0 && threats.length) {
+                const x = Math.max(...threats.map(t => d.points - t.gap + R * M - d.points + 1));
+                keep = { position: idx + 1, ...resultsForPoints(x, P, flags), mainThreat: threats.reduce((a, b) => (b.gap < a.gap ? b : a)) };
+            }
+
+            // Pasar al de adelante
+            let climb = null;
+            const above = standings[idx - 1];
+            if (R > 0 && above) {
+                const gain = above.points - d.points + 1; // estrictamente adelante
+                const possible = gain <= R * M;
+                // Con 1 fecha: si él gana con pole y VR, cuánto puede sumar como máximo el de adelante
+                const rivalMax = R === 1 ? M - gain : null;
+                climb = { id: above.id, name: above.name, position: idx, gain, possible, rivalMax };
+            }
+
+            return {
+                id: d.id, name: d.name, points: d.points, position: idx + 1,
+                bestPos, worstPos, secured: bestPos === worstPos, threats, keep, climb
+            };
+        });
+    }
+
+    return {
+        prettyCar, allRaces, trackRecords, recordRaceIds, raceGains, comebacks, headToHead, racePace,
+        championScenarios, resultsForPoints, positionGoals
+    };
 });

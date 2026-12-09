@@ -56,6 +56,48 @@
         }
     }
 
+    /** "llegar 5º o mejor, o 6º con pole o vuelta rápida" */
+    function optionsText(o) {
+        const parts = [];
+        if (o.noBonus) parts.push(o.noBonus === 1 ? 'ganar' : `llegar ${o.noBonus}º o mejor`);
+        if (o.oneBonus && (!o.noBonus || o.oneBonus > o.noBonus)) parts.push(`${o.oneBonus === 1 ? 'ganar' : `llegar ${o.oneBonus}º`} con pole o vuelta rápida`);
+        if (o.twoBonus && o.twoBonus > (o.oneBonus || 0) && o.twoBonus > (o.noBonus || 0)) parts.push(`${o.twoBonus === 1 ? 'ganar' : `llegar ${o.twoBonus}º`} con pole y vuelta rápida`);
+        if (o.poleAlone) parts.push('hacer la pole (suma aunque abandone)');
+        return parts.join(', o ');
+    }
+
+    /** Primer puesto (desde el 2º) que da como mucho y puntos sin bonus. */
+    function positionForMax(y, pointsSystem) {
+        for (let k = 2; k <= pointsSystem.length + 1; k++) if ((pointsSystem[k - 1] || 0) <= y) return k;
+        return null;
+    }
+
+    function goalLines(g, R, state, isLeader) {
+        if (!g || R === 0) return '';
+        const lines = [];
+        const fecha = R === 1 ? 'en la última fecha' : 'ya en la próxima fecha';
+        if (g.secured && !isLeader) {
+            lines.push(`🔒 Tiene asegurado el <strong>${g.position}º puesto</strong>.`);
+        } else if (!isLeader) {
+            lines.push(`Puede terminar entre el <strong>${g.bestPos}º</strong> y el <strong>${g.worstPos}º</strong>.`);
+            if (g.keep && g.keep.possible) {
+                lines.push(`🎯 Para asegurar el ${g.position}º ${fecha} necesita <strong>${g.keep.points} ${g.keep.points === 1 ? 'punto' : 'puntos'}</strong>: ${optionsText(g.keep)}.`);
+            } else if (g.keep) {
+                lines.push(`🎯 Todavía no puede asegurar el ${g.position}º ${fecha}: le saca ${g.keep.mainThreat.gap} a ${escapeHTML(g.keep.mainThreat.name)}.`);
+            }
+        }
+        if (g.climb && g.climb.possible && !isLeader) {
+            const c = g.climb;
+            let txt = `⬆ Para pasar a ${escapeHTML(c.name)} (${c.position}º) necesita sacarle <strong>${c.gain}</strong> ${c.gain === 1 ? 'punto' : 'puntos'}${R > 1 ? ` en ${R} fechas` : ''}`;
+            if (R === 1 && c.rivalMax !== null && c.rivalMax < (state.pointsSystem[1] || 0)) {
+                const k = positionForMax(c.rivalMax, state.pointsSystem);
+                txt += `: por ejemplo, ganar con pole y vuelta rápida y que ${escapeHTML(c.name)} sume ${c.rivalMax} o menos${k ? ` (llegar ${k}º o más atrás)` : ''}`;
+            }
+            lines.push(txt + '.');
+        }
+        return lines.length ? `<div class="mt-1.5 space-y-0.5 text-xs text-gray-400">${lines.map(l => `<p>${l}</p>`).join('')}</div>` : '';
+    }
+
     function championHTML(state) {
         if (!state.races.length) return noData('Los escenarios aparecen después de la primera fecha.');
         const R = remainingRounds(state);
@@ -64,6 +106,8 @@
         const leaderName = sc.drivers[0] ? sc.drivers[0].name : '';
         const configured = Number(state.totalRounds) > 0;
         const visible = sc.drivers.filter(d => d.status !== 'out' || sc.drivers.length <= 8);
+        const goals = Object.fromEntries(App.stats.positionGoals(state, R).map(g => [g.id, g]));
+        const titleDecided = sc.drivers[0] && sc.drivers[0].status === 'champion';
 
         return `
         <div class="space-y-3">
@@ -82,9 +126,18 @@
                         <div class="flex flex-wrap items-center gap-2">
                             ${driverChip(byId[d.id])}
                             <span class="font-mono text-xs text-gray-400">${d.points} pts${d.gap ? ` (-${d.gap})` : ''}</span>
-                            <span class="chip ${STATUS[d.status].chip}" style="font-family:Inter,sans-serif">${STATUS[d.status].label}</span>
+                            ${(() => {
+                                // Con el título definido, el chip muestra la pelea por su puesto
+                                const g = goals[d.id];
+                                if (titleDecided && d.status === 'out' && g) {
+                                    const label = g.secured ? `${g.position}º asegurado` : `Pelea ${g.bestPos}º-${g.worstPos}º`;
+                                    return `<span class="chip ${g.secured ? 'chip-green' : 'chip-sky'}" style="font-family:Inter,sans-serif">${label}</span>`;
+                                }
+                                return `<span class="chip ${STATUS[d.status].chip}" style="font-family:Inter,sans-serif">${STATUS[d.status].label}</span>`;
+                            })()}
                         </div>
-                        <p class="text-xs text-gray-300 mt-1">${championPhrase(d, sc, leaderName)}</p>
+                        ${titleDecided && d.status === 'out' ? '' : `<p class="text-xs text-gray-300 mt-1">${championPhrase(d, sc, leaderName)}</p>`}
+                        ${goalLines(goals[d.id], R, state, d.position === 1)}
                     </div>
                 </div>`).join('')}
             </div>

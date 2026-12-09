@@ -111,3 +111,10 @@ test('KPIs: los empates se muestran (Antsaws y Gaspar con 2 victorias cada uno)'
     leaders.forEach(n => assert.match(els['kpi-wins-name'].textContent, new RegExp(n)));
     if (leaders.length > 1) assert.match(els['kpi-wins-sub'].textContent, /c\/u/);
 });
+
+test('¿quién puede ser campeón?: consejos por puesto (MarKE con 1 fecha pendiente)', () => {
+    const { els } = loadPage({ tournament: OFFICIAL });
+    const text = strip(els['stats-champion'].innerHTML);
+    assert.match(text, /Para asegurar el 3º en la última fecha necesita 9 puntos : llegar 5º o mejor, o llegar 6º con pole o vuelta rápida/);
+    assert.match(text, /Para pasar a Gaspar \(2º\) necesita sacarle 18 puntos/);
+});

@@ -13,7 +13,7 @@
 
     function driverChip(d) {
         if (!d) return '<span class="text-gray-500">—</span>';
-        return `<span class="inline-flex items-center gap-1.5 min-w-0">${C.teamStripe(d.color, 'w-1 h-4')}<span class="font-semibold text-white truncate">${escapeHTML(d.name)}</span></span>`;
+        return `<span class="inline-flex items-center gap-1.5 min-w-0">${C.teamStripe(d.color, 'w-1 h-4')}<span class="font-semibold text-white truncate">${escapeHTML(d.name)}</span>${App.me.is(d.id) ? App.me.tag() : ''}</span>`;
     }
 
     // ------------------------------------------------------------------
@@ -120,7 +120,7 @@
             </div>
             <div id="champ-list" class="space-y-1.5">
                 ${visible.map(d => `
-                <div class="flex items-start gap-3 py-2.5 px-3 rounded-xl ${d.status === 'champion' || d.status === 'leader' ? 'race-row-win' : 'bg-f1-bg/60'}">
+                <div class="flex items-start gap-3 py-2.5 px-3 rounded-xl ${d.status === 'champion' || d.status === 'leader' ? 'race-row-win' : 'bg-f1-bg/60'} ${App.me.is(d.id) ? 'row-me' : ''}">
                     ${C.positionBadge(d.position, 'sm')}
                     <div class="flex-1 min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
@@ -235,6 +235,13 @@
     // ------------------------------------------------------------------
     function pickDefaults(standings) {
         const ids = standings.map(d => d.id);
+        // Con "Soy yo" elegido, el cara a cara arranca con vos contra el rival más cercano
+        const me = App.me.id;
+        if (!h2h.a && !h2h.b && me && ids.includes(me) && ids.length > 1) {
+            const i = ids.indexOf(me);
+            h2h.a = me;
+            h2h.b = ids[i === 0 ? 1 : i - 1];
+        }
         if (!ids.includes(h2h.a)) h2h.a = ids[0] || null;
         if (!ids.includes(h2h.b) || h2h.b === h2h.a) h2h.b = ids.find(id => id !== h2h.a) || null;
     }
@@ -345,5 +352,6 @@
     });
 
     App.views = App.views || {};
-    App.views.stats = { render, gainBadge };
+    App.views.stats = {
+        resetH2H() { h2h = { a: null, b: null }; }, render, gainBadge };
 })(window.App = window.App || {});

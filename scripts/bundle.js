@@ -15,6 +15,11 @@ const inlineScript = (file) => `<script>\n// ${file}\n${read(file).replace(/<\/s
 
 let html = read('index.html');
 
+// Si ya se generó css/tailwind.css (en el deploy), se usa ese en vez del CDN: anda sin internet
+if (fs.existsSync(path.join(ROOT, 'css', 'tailwind.css'))) {
+    html = html.replace(/<!-- tw:cdn[\s\S]*?<!-- \/tw:cdn -->/, '')
+        .replace('<link rel="stylesheet" href="css/styles.css">', '<link rel="stylesheet" href="css/tailwind.css">');
+}
 html = html.replace(/<link rel="stylesheet" href="(css\/[^"]+)">/g, (_, file) => `<style>\n/* ${file} */\n${read(file)}\n</style>`);
 html = html.replace(/<script src="(js\/[^"]+)"><\/script>/g, (_, file) => inlineScript(file));
 // Datos oficiales con las fotos de los autos incrustadas (el archivo único no puede leer assets/)

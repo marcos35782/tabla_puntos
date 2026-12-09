@@ -84,7 +84,7 @@
     // ------------------------------------------------------------------
     // Tarjeta HTML (ficha del piloto / Parrilla)
     // ------------------------------------------------------------------
-    function garageCardHTML(driver, { stat = '', size = 'md' } = {}) {
+    function garageCardHTML(driver, { stat = '', size = 'md', me = false } = {}) {
         const c = safeColor(driver.color);
         const car = carImageOf(driver);
         const tall = size === 'lg' ? 'aspect-[16/8]' : 'aspect-[16/9]';
@@ -95,6 +95,7 @@
                 ? `<img src="${escapeHTML(car)}" alt="Auto de ${escapeHTML(driver.name)}" class="garage-car" loading="lazy">`
                 : `<div class="garage-nocar">${App.ui.icon('upload', 'w-6 h-6')}<span>Sin foto del auto</span></div>`}
             ${driverFigureSVG(driver, { className: 'garage-figure' })}
+            ${me ? App.me.tag('me-tag-corner') : ''}
             <div class="garage-info">
                 <div class="flex items-center gap-2 min-w-0">
                     ${App.components.carNumber(driver, size === 'lg' ? 'lg' : 'md')}
@@ -123,7 +124,8 @@
         el.innerHTML = list.map(s => {
             const d = { ...byId[s.id], number: byId[s.id].number };
             const stat = `<div class="font-racing text-2xl font-black text-white leading-none">${s.position}º</div><div class="text-[11px] text-gray-300">${s.points} pts</div>`;
-            return `<button type="button" data-action="open-driver" data-id="${s.id}" class="text-left w-full">${garageCardHTML(d, { stat })}</button>`;
+            const me = App.me.is(s.id);
+            return `<button type="button" data-action="open-driver" data-id="${s.id}" class="text-left w-full ${me ? 'garage-me' : ''}">${garageCardHTML(d, { stat, me })}</button>`;
         }).join('');
     }
 

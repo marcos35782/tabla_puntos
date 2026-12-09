@@ -23,6 +23,13 @@ Cada push a `main` recalcula todo, corre los tests y publica en GitHub Pages.
 Para que "¿quién puede ser campeón?" se calcule solo, cargá `totalRounds` (fechas totales) en
 `config/championship.json` o desde Admin → Torneo.
 - **Salón de la Fama** con las temporadas cerradas.
+- **"Soy yo"**: desde la ficha de un piloto, cada uno marca cuál es (se guarda solo en su navegador).
+  Queda resaltado en la tabla, la parrilla y "¿quién puede ser campeón?", y el cara a cara arranca
+  con él contra su rival más cercano.
+- **Aviso de resultados nuevos**: con la página abierta, cada 3 minutos (y al volver a la pestaña) se
+  fija si se publicó algo nuevo y muestra un botón **Actualizar**.
+- **Vista previa al compartir el link** (WhatsApp, Discord…): imagen con el top 3 y el auto del
+  líder, más un texto con los puntos. Se regenera en cada publicación.
 
 Todo sale de los JSON de Assetto Corsa: la grilla de largada se toma del QUALIFY y los tiempos por
 vuelta del RACE.
@@ -95,7 +102,7 @@ al cerrar), se usan esos pilotos para la temporada archivada, así sus sanciones
 
 ```
 index.html                 Maquetado
-css/styles.css             Estilos de componentes (Tailwind por CDN para el layout)
+css/styles.css             Estilos de componentes (en local, Tailwind por CDN para el layout)
 js/core/                   Lógica sin DOM
   scoring.js               Motor de puntos ÚNICO: lo usan la web, el build y los tests
   store.js                 Estado: carga, migración, borradores, acciones
@@ -111,6 +118,8 @@ data/raw/<temporada>/      JSON crudos de Assetto Corsa (no editar)
 data/tournament.js(.json)  Generados por el build (no editar)
 scripts/build.js           JSON crudos + config  ->  data/tournament.*
 scripts/bundle.js          Versión de un solo archivo (dist/campeonato.html)
+scripts/tailwind.js        Genera css/tailwind.css (solo lo que se usa; reemplaza al CDN al publicar)
+scripts/site.js            Arma el index.html publicado + la vista previa para compartir (og.png)
 tests/                     node --test (parser, store y web)
 ```
 
@@ -123,6 +132,11 @@ node scripts/bundle.js   # genera dist/campeonato.html para abrir en el celular
 ```
 
 El sitio publicado también ofrece la versión de un solo archivo en `/campeonato.html`.
+
+Al publicar, el deploy instala Tailwind, genera `css/tailwind.css` con solo las clases que usa la
+página (la carga es mucho más rápida que el CDN, que compila los estilos en el celular) y saca el
+CDN del `index.html`. En local se sigue usando el CDN, así que no hace falta instalar nada. Para
+probar los estilos generados: `npm i --no-save tailwindcss@4.3.3 && npm run styles`.
 
 ## PIN del Modo Admin
 

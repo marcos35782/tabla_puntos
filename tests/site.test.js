@@ -1,0 +1,57 @@
+/**
+ * Armado del sitio publicado: estilos generados y vista previa para compartir el link.
+ */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { execFileSync } = require('child_process');
+const { previewInfo, metaTags } = require('../scripts/site.js');
+const { readOfficial, ROOT } = require('./helpers/browser');
+
+const OFFICIAL = readOfficial();
+
+test('vista previa: título y descripción con el líder y los puntos', () => {
+    const info = previewInfo(OFFICIAL);
+    assert.equal(info.title, OFFICIAL.title);
+    assert.equal(info.top.length, 3);
+    assert.match(info.description, /^Líder: Antsaws con 109 pts \(\+16\) · 2º Gaspar 93 · 3º MarKE 76 — 5 carreras\.$/);
+    assert.equal(info.top[0].carImage, 'assets/cars/d_antsaws.webp');
+});
+
+test('vista previa: sin carreras no se rompe', () => {
+    const info = previewInfo({ ...OFFICIAL, races: [] });
+    assert.equal(info.top.length, 0);
+    assert.match(info.description, /SimRacing/);
+});
+
+test('meta tags: imagen absoluta con versión y texto escapado', () => {
+    const tags = metaTags({ title: 'A & "B"', name: 'A', description: '<x>' }, '123');
+    assert.match(tags, /property="og:image" content="https:\/\/[^"]+\/og\.png\?v=123"/);
+    assert.match(tags, /name="twitter:card" content="summary_large_image"/);
+    assert.match(tags, /content="A &amp; &quot;B&quot;"/);
+    assert.match(tags, /content="&lt;x&gt;"/);
+});
+
+test('index.html publicado: sin el Tailwind del CDN si existen los estilos generados', () => {
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), 'site-'));
+    const css = path.join(ROOT, 'css', 'tailwind.css');
+    const hadCss = fs.existsSync(css);
+    if (!hadCss) fs.writeFileSync(css, '/* test */');
+    try {
+        execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'site.js'), out], { stdio: 'pipe' });
+        const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
+        assert.doesNotMatch(html, /cdn\.tailwindcss\.com|tailwind\.config|tw:cdn/);
+        assert.match(html, /<link rel="stylesheet" href="css\/tailwind\.css">/);
+        assert.doesNotMatch(html, /href="css\/styles\.css"/);
+        assert.match(html, /<meta property="og:title"/);
+        assert.doesNotMatch(html, /og:meta -->/);
+        // los scripts de la app siguen ahí
+        assert.match(html, /js\/ui\/updates\.js/);
+        assert.match(html, /js\/ui\/me\.js/);
+    } finally {
+        if (!hadCss) fs.unlinkSync(css);
+        fs.rmSync(out, { recursive: true, force: true });
+    }
+});

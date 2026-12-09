@@ -112,6 +112,7 @@
         render();
         goToTab(tabFromHash(), { updateHash: false });
         document.documentElement.classList.add('app-ready');
+        if (App.updates) App.updates.start();
     }
 
     App.app = { render, derived, goToTab, get currentTab() { return currentTab; } };

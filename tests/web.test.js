@@ -118,3 +118,67 @@ test('¿quién puede ser campeón?: consejos por puesto (MarKE con 1 fecha pendi
     assert.match(text, /Para asegurar el 3º en la última fecha necesita 9 puntos : llegar 5º o mejor, o llegar 6º con pole o vuelta rápida/);
     assert.match(text, /Para pasar a Gaspar \(2º\) necesita sacarle 18 puntos/);
 });
+
+test('"Soy yo": resalta al piloto elegido y arma el cara a cara contra su rival más cercano', () => {
+    const storage = memoryStorage();
+    const first = loadPage({ tournament: OFFICIAL, localStorage: storage });
+    assert.equal(first.App.me.id, null);
+    assert.match(strip(first.els['standings-content'].innerHTML), /Soy yo/);   // pista en la leyenda
+
+    first.App.me.set('d_marke');
+    const { els, App } = loadPage({ tournament: OFFICIAL, localStorage: storage });  // "recarga"
+    assert.equal(App.me.id, 'd_marke');
+    const rows = els['standings-content'].innerHTML.split('<tr').filter(r => r.includes('standings-row'));
+    const mine = rows.filter(r => r.includes('row-me'));
+    assert.equal(mine.length, 1);
+    assert.match(strip(mine[0]), /MarKE .*VOS/);
+    assert.match(els['grid-container'].innerHTML, /garage-me/);
+
+    const standings = calculateStandings(OFFICIAL);
+    const i = standings.findIndex(d => d.id === 'd_marke');
+    const rival = standings[i === 0 ? 1 : i - 1].id;
+    const selected = html => [...html.matchAll(/<select[^>]*name="([ab])"[^>]*>([\s\S]*?)<\/select>/g)]
+        .map(([, side, opts]) => [side, (opts.match(/value="([^"]+)" selected/) || [])[1]]);
+    assert.deepEqual(selected(els['stats-h2h'].innerHTML), [['a', 'd_marke'], ['b', rival]]);
+
+    // Elegir "Soy yo" sin recargar también reacomoda el cara a cara
+    const live = loadPage({ tournament: OFFICIAL });
+    assert.deepEqual(selected(live.els['stats-h2h'].innerHTML).map(x => x[1]), [standings[0].id, standings[1].id]);
+    live.App.me.set('d_marke');
+    live.App.views.stats.resetH2H();
+    live.App.app.render();
+    assert.deepEqual(selected(live.els['stats-h2h'].innerHTML), [['a', 'd_marke'], ['b', rival]]);
+});
+
+test('"Soy yo": si el piloto guardado ya no existe, se ignora', () => {
+    const storage = memoryStorage();
+    storage.setItem('villa_elite_me', 'd_no_existe');
+    const { App, els } = loadPage({ tournament: OFFICIAL, localStorage: storage });
+    assert.equal(App.me.id, null);
+    assert.doesNotMatch(els['standings-content'].innerHTML, /row-me/);
+});
+
+test('aviso de resultados nuevos: aparece solo si hay una versión más nueva publicada', async () => {
+    let served = OFFICIAL;
+    const fetch = async () => ({ ok: true, json: async () => served });
+    const { App, ctx } = loadPage({ tournament: OFFICIAL, globals: { fetch, location: { hash: '', protocol: 'https:' }, setInterval: () => 1 } });
+    ctx.document.hidden = false;
+
+    await App.updates.check(true);
+    assert.equal(ctx.document.body.children.length, 0, 'con la misma versión no hay aviso');
+
+    const extra = { ...OFFICIAL.races[0], id: 'nueva', round: 99, circuit: 'Monza' };
+    served = { ...OFFICIAL, generatedAt: '2999-01-01T00:00:00.000Z', races: [...OFFICIAL.races, extra] };
+    await App.updates.check(true);
+    const notice = ctx.document.body.children.find(c => c.id === 'update-notice');
+    assert.ok(notice, 'debería mostrarse el aviso');
+    assert.match(strip(notice.innerHTML), /Hay resultados nuevos Nueva carrera: Monza Actualizar/);
+});
+
+test('aviso de resultados nuevos: apagado al abrir el archivo suelto (sin servidor)', async () => {
+    let called = false;
+    const fetch = async () => { called = true; return { ok: false }; };
+    const { App } = loadPage({ tournament: OFFICIAL, globals: { fetch, location: { hash: '', protocol: 'file:' } } });
+    await App.updates.check(true);
+    assert.equal(called, false);
+});

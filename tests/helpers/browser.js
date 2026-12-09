@@ -59,8 +59,9 @@ function memoryStorage(initial = {}) {
  * Carga la página. Opciones:
  *   tournament: objeto para window.TOURNAMENT_DATA (null = sin datos oficiales)
  *   localStorage: storage a reutilizar (para simular recargas)
+ *   globals: variables extra del navegador (fetch, location, etc.)
  */
-function loadPage({ tournament = null, localStorage = memoryStorage(), hash = '' } = {}) {
+function loadPage({ tournament = null, localStorage = memoryStorage(), hash = '', globals = {} } = {}) {
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     const els = {};
     const getEl = id => (els[id] = els[id] || new FakeEl(id));
@@ -92,7 +93,8 @@ function loadPage({ tournament = null, localStorage = memoryStorage(), hash = ''
         matchMedia: () => ({ matches: false }),
         addEventListener: () => {},
         Chart: function () { this.destroy = () => {}; },
-        TOURNAMENT_DATA: tournament ? JSON.parse(JSON.stringify(tournament)) : undefined
+        TOURNAMENT_DATA: tournament ? JSON.parse(JSON.stringify(tournament)) : undefined,
+        ...globals
     };
     ctx.window = ctx;
     ctx.self = ctx;

@@ -13,6 +13,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Titillium+Web:ital,wght@0,600;0,700;0,900;1,700&display=swap" rel="stylesheet">
 
+    <!-- tw:cdn (al publicar se reemplaza por css/tailwind.css, generado en el deploy) -->
     <!-- Tailwind (CDN) + paleta propia -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -35,11 +36,13 @@
             }
         };
     </script>
+    <!-- /tw:cdn -->
 
     <!-- Chart.js para el gráfico de evolución -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
 
     <link rel="stylesheet" href="css/styles.css">
+    <!-- og:meta -->
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-f1-red selection:text-white">
 
@@ -240,6 +243,7 @@
     <!-- Interfaz -->
     <script src="js/ui/dom.js"></script>
     <script src="js/ui/components.js"></script>
+    <script src="js/ui/me.js"></script>
     <script src="js/ui/standings.js"></script>
     <script src="js/ui/driver-modal.js"></script>
     <script src="js/ui/history.js"></script>
@@ -254,6 +258,7 @@
     <script src="js/ui/race-form.js"></script>
     <script src="js/ui/admin.js"></script>
     <script src="js/ui/github-panel.js"></script>
+    <script src="js/ui/updates.js"></script>
 
     <!-- Arranque -->
     <script src="js/app.js"></script>

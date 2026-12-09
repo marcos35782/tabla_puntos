@@ -101,7 +101,7 @@
     function driverRow(d, hasRaces) {
         const muted = v => v > 0 ? 'text-white font-semibold' : 'text-gray-600';
         return `
-        <tr data-action="open-driver" data-id="${d.id}" class="standings-row ${d.position === 1 && hasRaces ? 'row-leader' : ''}" tabindex="0">
+        <tr data-action="open-driver" data-id="${d.id}" class="standings-row ${d.position === 1 && hasRaces ? 'row-leader' : ''} ${App.me.is(d.id) ? 'row-me' : ''}" tabindex="0">
             <td class="py-3 pl-3 pr-1 sm:px-4">
                 <div class="flex items-center gap-1.5">
                     ${C.positionBadge(d.position, 'md', !hasRaces)}
@@ -115,6 +115,7 @@
                         <div class="flex items-center gap-1.5">
                             <span class="font-bold text-white text-sm sm:text-base leading-tight truncate">${escapeHTML(d.name)}</span>
                             ${C.carNumber(d, 'sm')}
+                            ${App.me.is(d.id) ? App.me.tag() : ''}
                             ${!d.active ? '<span class="chip chip-gray">Retirado</span>' : ''}
                         </div>
                         <div class="text-xs text-gray-400 truncate">${escapeHTML(d.team || 'Privado')}</div>
@@ -178,7 +179,7 @@
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
                 <span class="flex items-center gap-1.5"><span class="move move-up">▲</span> Cambio vs. fecha anterior</span>
                 <span class="flex items-center gap-1.5"><span class="chip chip-cyan">+/-</span> Ajuste o sanción</span>
-                <span class="flex items-center gap-1.5">Tocá un piloto para ver su ficha</span>
+                <span class="flex items-center gap-1.5">Tocá un piloto para ver su ficha${App.me.id ? '' : ' (y marcá "Soy yo" para resaltarte)'}</span>
             </div>
             <div class="font-mono text-gray-500">Puntos: ${state.pointsSystem.join('-')} • ${bonusTxt}</div>
         </div>`;

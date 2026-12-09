@@ -11,6 +11,20 @@
         return `<div class="stat-box"><div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">${label}</div><div class="font-racing text-xl font-black ${cls}">${value}</div></div>`;
     }
 
+    function meBar(d) {
+        if (App.me.is(d.id)) {
+            return `<div class="me-bar is-me">
+                <span class="flex items-center gap-2 min-w-0">${App.me.tag()}<span>Este sos vos: te resaltamos en toda la página.</span></span>
+                <button type="button" data-action="me-clear" data-id="${d.id}" class="btn btn-ghost btn-sm shrink-0">No soy yo</button>
+            </div>`;
+        }
+        const other = App.me.id ? App.store.state.drivers.find(x => x.id === App.me.id) : null;
+        return `<div class="me-bar">
+            <span class="text-gray-300 min-w-0">${other ? `Ahora estás marcado como <strong class="text-white">${escapeHTML(other.name)}</strong>.` : '¿Sos este piloto? Te resaltamos en la tabla, la parrilla y las estadísticas.'}</span>
+            <button type="button" data-action="me-set" data-id="${d.id}" class="btn btn-primary btn-sm shrink-0">Soy yo</button>
+        </div>`;
+    }
+
     function open(driverId) {
         const state = App.store.state;
         const standings = App.app.derived().standings;
@@ -62,6 +76,7 @@
                     size: 'lg',
                     stat: `<div class="font-racing text-4xl font-black text-white leading-none">${d.position}º</div><div class="text-xs text-gray-300 mt-1">${d.points} pts</div>`
                 })}
+                ${meBar(d)}
                 <div class="driver-hero hidden" style="--team:${color};--team-glow:${hexToRgba(color, 0.3)}">
                     <div class="flex items-center gap-3">
                         ${C.carNumber(d, 'lg') || C.teamStripe(color, 'w-1.5 h-12')}

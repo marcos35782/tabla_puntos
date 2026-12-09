@@ -35,15 +35,25 @@ jobs:
       - name: Tests (si fallan, NO se publica nada)
         run: node --test
 
+      - name: Generar estilos (carga más rápida que el Tailwind del CDN)
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund tailwindcss@4.3.3
+          node scripts/tailwind.js
+
       - name: Armar el sitio
         run: |
           node scripts/bundle.js
           mkdir -p _site/data
-          cp index.html _site/index.html
+          # index.html con los estilos generados y la vista previa para compartir el link
+          node scripts/site.js _site
           cp -r css js assets _site/
           cp data/tournament.js data/tournament.json _site/data/
           # Versión de un solo archivo para descargar y abrir en el celular
           cp dist/campeonato.html _site/campeonato.html
+          # Imagen de la vista previa (WhatsApp, Discord…). Si falla, se publica igual.
+          google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size=1200,630 \
+            --virtual-time-budget=5000 --screenshot="$PWD/_site/og.png" "file://$PWD/dist/og.html" \
+            || echo "::warning::No se pudo generar og.png"
 
       - uses: actions/configure-pages@v5
 

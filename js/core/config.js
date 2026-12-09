@@ -27,6 +27,7 @@
         SITE_URL: 'https://marcos35782.github.io/tabla_puntos/',
         GITHUB_TOKEN_KEY: 'villa_elite_github_token',
         PUBLISH_KEY: 'villa_elite_publish_pending',
+        ME_KEY: 'villa_elite_me',
 
         LICENSE_MAX: 5,
         FASTEST_LAP_TOP_N: 10,

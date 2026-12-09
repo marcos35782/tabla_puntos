@@ -46,7 +46,7 @@ function normalizeDriverConfig(d) {
     };
 }
 
-function buildTournament({ rawDir, championship, drivers, rawRoot }) {
+function buildTournament({ rawDir, championship, drivers, rawRoot, configDir }) {
     const warnings = [];
     const guidToId = {};
     const driverList = drivers.map((raw) => {
@@ -64,8 +64,8 @@ function buildTournament({ rawDir, championship, drivers, rawRoot }) {
         return id;
     };
 
-    const events = fs
-        .readdirSync(rawDir, { withFileTypes: true })
+    // Temporada recién creada: la carpeta puede no existir todavía
+    const events = (fs.existsSync(rawDir) ? fs.readdirSync(rawDir, { withFileTypes: true }) : [])
         .filter((d) => d.isDirectory())
         .map((d) => ({ folder: d.name, ...loadEventFolder(path.join(rawDir, d.name)) }))
         .filter((e) => e.firstKey !== Infinity)
@@ -83,7 +83,7 @@ function buildTournament({ rawDir, championship, drivers, rawRoot }) {
 
         if (raceList.length === 0) {
             warnings.push(`Ronda ${round} (${circuit}): no hay archivo *_RACE.json en "${ev.folder}". No suma puntos.`);
-            pendingRounds.push({ round, circuit, date: anySession.meta.date, reason: 'Falta el archivo de carrera (RACE)' });
+            pendingRounds.push({ round, circuit, trackId, folder: ev.folder, date: anySession.meta.date, reason: 'Falta el archivo de carrera (RACE)' });
             return;
         }
         if (raceList.length > 1) {
@@ -102,6 +102,7 @@ function buildTournament({ rawDir, championship, drivers, rawRoot }) {
             round,
             circuit,
             trackId,
+            folder: ev.folder,
             date: raceSession.meta.date,
             raceLaps: parsed.raceLaps,
             sourceFile: `${ev.folder}/${raceSession.file}`,
@@ -130,10 +131,13 @@ function buildTournament({ rawDir, championship, drivers, rawRoot }) {
             warnings.push(`Temporada archivada "${arch.season}": no existe la carpeta data/raw/${arch.season}.`);
             return null;
         }
+        // Pilotos tal como estaban al cerrar esa temporada (sanciones incluidas), si se guardaron
+        const snapshotFile = configDir && path.join(configDir, 'seasons', `${arch.season}.drivers.json`);
+        const seasonDrivers = snapshotFile && fs.existsSync(snapshotFile) ? readJson(snapshotFile) : drivers;
         const past = buildTournament({
             rawDir: dir,
             championship: { ...championship, ...arch, archivedSeasons: [] },
-            drivers,
+            drivers: seasonDrivers,
         });
         return snapshotSeason(past, { id: `season_${arch.season}`, season: arch.season, archivedAt: arch.archivedAt || null });
     }).filter(Boolean);

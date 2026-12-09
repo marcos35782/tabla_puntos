@@ -25,7 +25,7 @@
         const label = {
             local: 'Datos guardados en este navegador',
             official: `${store.isPipeline ? 'Resultados oficiales de Assetto Corsa' : 'Resultados oficiales'} • Actualizado ${App.utils.formatDateTime(store.officialMeta && store.officialMeta.generatedAt)}`,
-            'official-draft': 'Borrador local sin publicar'
+            'official-draft': store.hasUnsavedDrivers === false && store.isPipeline ? 'Cambios guardados en GitHub, publicando…' : 'Borrador local sin publicar'
         }[store.mode];
         App.ui.setText('data-source-label', label);
         const dot = document.getElementById('data-source-dot');

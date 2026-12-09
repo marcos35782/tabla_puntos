@@ -36,6 +36,7 @@ class FakeEl {
     getAttribute(k) { return this.attrs[k]; }
     appendChild(c) { this.children.push(c); return c; }
     remove() {}
+    get firstElementChild() { return this.children[0] || null; }
     addEventListener() {}
     querySelector() { return null; }
     querySelectorAll() { return []; }

@@ -4,7 +4,25 @@ Sitio estático que publica la clasificación del campeonato. Los resultados sal
 archivos JSON del servidor de Assetto Corsa: posiciones, DNF, pole, vuelta rápida y tiempos.
 Cada push a `main` recalcula todo, corre los tests y publica en GitHub Pages.
 
-## Cargar una fecha nueva
+## Panel conectado a GitHub (recomendado)
+
+Desde el **Modo Admin** de la página (mejor en la PC) podés hacer todo sin entrar a GitHub:
+
+| Qué | Dónde |
+|---|---|
+| Subir una fecha: arrastrás los JSON que te pasan del servidor | Admin → Carreras |
+| Sanciones, licencias, números, escuderías, pilotos nuevos | Admin → Pilotos, y después **Guardar en GitHub** |
+| Nombre del campeonato, sistema de puntos, bonus de pole/VR | Admin → Torneo |
+| Cerrar la temporada y arrancar la siguiente | Admin → Datos → **Cerrar temporada** |
+
+Cada botón hace un commit y en 1-2 minutos la página se publica sola.
+
+**Conectarlo (una vez por navegador):** Admin → Datos → *Conectar con GitHub*. Ahí está el paso a paso
+para crear un *fine-grained token* con acceso **solo** a `tabla_puntos` y permiso **Contents: Read and write**.
+El token queda guardado únicamente en ese navegador; si perdés el equipo, borralo desde
+GitHub → Settings → Developer settings → Personal access tokens.
+
+## Cargar una fecha nueva a mano (sin el panel)
 
 1. Después de correr, copiá del servidor los archivos de la fecha (`…_QUALIFY.json` y `…_RACE.json`;
    el de práctica es opcional).
@@ -34,7 +52,7 @@ navegador) y en **Datos → Guardar en GitHub** copiá el archivo nuevo y pegalo
 
 ## Cerrar una temporada
 
-En `config/championship.json`:
+Con el panel es un botón. A mano, en `config/championship.json`:
 
 ```json
 "season": "s2",
@@ -43,7 +61,8 @@ En `config/championship.json`:
 ```
 
 Las carreras nuevas van en `data/raw/s2/`. La temporada `s1` se recalcula desde sus archivos y
-aparece en el **Salón de la Fama**.
+aparece en el **Salón de la Fama**. Si existe `config/seasons/s1.drivers.json` (el panel lo guarda
+al cerrar), se usan esos pilotos para la temporada archivada, así sus sanciones no se pierden.
 
 ## Estructura
 
@@ -53,6 +72,7 @@ css/styles.css             Estilos de componentes (Tailwind por CDN para el layo
 js/core/                   Lógica sin DOM
   scoring.js               Motor de puntos ÚNICO: lo usan la web, el build y los tests
   store.js                 Estado: carga, migración, borradores, acciones
+  github.js                Cliente de la API de GitHub (commits desde el panel)
   config.js, utils.js, sha256.js
 js/ui/                     Vistas (tabla, historial, gráfico, Salón de la Fama, ficha, admin)
 js/app.js                  Arranque y pestañas

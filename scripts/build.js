@@ -16,7 +16,13 @@ const championship = readJson(path.join(ROOT, 'config', 'championship.json'));
 const drivers = readJson(path.join(ROOT, 'config', 'drivers.json'));
 const rawDir = path.join(ROOT, 'data', 'raw', championship.season);
 
-const tournament = buildTournament({ rawDir, championship, drivers, rawRoot: path.join(ROOT, 'data', 'raw') });
+const tournament = buildTournament({
+    rawDir,
+    championship,
+    drivers,
+    rawRoot: path.join(ROOT, 'data', 'raw'),
+    configDir: path.join(ROOT, 'config'),
+});
 tournament.generatedAt = new Date().toISOString();
 
 const json = JSON.stringify(tournament, null, 2);

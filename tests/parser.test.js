@@ -16,7 +16,7 @@ const championship = readJson(path.join(ROOT, 'config/championship.json'));
 const drivers = readJson(path.join(ROOT, 'config/drivers.json'));
 const RAW = path.join(ROOT, 'data/raw', championship.season);
 
-const tournament = buildTournament({ rawDir: RAW, championship, drivers });
+const tournament = buildTournament({ rawDir: RAW, championship, drivers, rawRoot: path.join(ROOT, 'data/raw'), configDir: path.join(ROOT, 'config') });
 const nameOf = (id) => tournament.drivers.find((d) => d.id === id).name;
 const raceByRound = (n) => tournament.races.find((r) => r.round === n);
 
@@ -170,4 +170,34 @@ test('data/tournament.js está actualizado (correr "node scripts/build.js" si fa
     const published = JSON.parse(src.slice(src.indexOf('{'), src.lastIndexOf('}') + 1));
     delete published.generatedAt;
     assert.deepEqual(published, JSON.parse(JSON.stringify(tournament)));
+});
+
+// ---------------------------------------------------------------------------
+// Temporadas
+// ---------------------------------------------------------------------------
+test('temporada nueva sin carpeta de resultados: arranca vacía sin romper el build', () => {
+    const t = buildTournament({ rawDir: path.join(ROOT, 'data/raw/no-existe'), championship: { ...championship, season: 'no-existe' }, drivers });
+    assert.equal(t.races.length, 0);
+    assert.equal(t.pendingRounds.length, 0);
+});
+
+test('temporada archivada: usa los pilotos guardados al cerrarla y queda en el Salón de la Fama', () => {
+    const os = require('os');
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cfg-'));
+    fs.mkdirSync(path.join(tmp, 'seasons'));
+    const sanctioned = drivers.map((d) => (d.id === 'd_antsaws' ? { ...d, adjustments: [{ id: 'x', points: -100, note: 'test', date: null }] } : d));
+    fs.writeFileSync(path.join(tmp, 'seasons', 's1.drivers.json'), JSON.stringify(sanctioned));
+    const t = buildTournament({
+        rawDir: path.join(ROOT, 'data/raw/s2'),
+        championship: { ...championship, season: 's2', archivedSeasons: [{ season: 's1', title: 'Temporada 1', archivedAt: '2026-12-20' }] },
+        drivers,
+        rawRoot: path.join(ROOT, 'data/raw'),
+        configDir: tmp,
+    });
+    assert.equal(t.races.length, 0);
+    assert.equal(t.pastSeasons.length, 1);
+    const past = t.pastSeasons[0];
+    assert.equal(past.title, 'Temporada 1');
+    assert.equal(past.races.length, 5);
+    assert.equal(past.standings[0].name, 'Gaspar'); // Antsaws pierde 100 por la sanción guardada
 });

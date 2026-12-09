@@ -261,6 +261,14 @@ main { transition: opacity .25s ease; }
 
 .banner { padding: .75rem 1rem; border-radius: .75rem; border: 1px solid; font-size: .8rem; line-height: 1.5; }
 .banner-amber { color: #fde68a; background: rgba(245,158,11,.1); border-color: rgba(245,158,11,.35); }
+.banner-green { color: #a7f3d0; background: rgba(16,185,129,.1); border-color: rgba(16,185,129,.35); }
+.banner-red { color: #fecaca; background: rgba(239,68,68,.1); border-color: rgba(239,68,68,.4); }
+.dropzone {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem; text-align: center;
+    padding: 1.5rem 1rem; border-radius: .875rem; cursor: pointer; color: var(--muted);
+    border: 2px dashed #3a4255; background: rgba(13,15,20,.5); transition: all .15s ease;
+}
+.dropzone:hover, .dropzone-over { border-color: var(--red); background: rgba(225,6,0,.08); color: #fff; }
 .banner-gold { color: #fde68a; background: rgba(245,176,65,.1); border-color: rgba(245,176,65,.35); }
 
 /* ---------- Formularios ---------- */

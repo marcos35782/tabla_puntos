@@ -62,6 +62,8 @@
         el.setAttribute('role', type === 'error' ? 'alert' : 'status');
         el.className = `toast pointer-events-auto bg-f1-card/95 backdrop-blur border ${style.border} text-white pl-3 pr-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm font-medium`;
         el.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0 ${style.dot}"></span><span>${escapeHTML(message)}</span>`;
+        // Máximo 3 avisos a la vez: se va el más viejo
+        while (container.children.length >= 3) container.firstElementChild.remove();
         container.appendChild(el);
         requestAnimationFrame(() => el.classList.add('toast-in'));
         setTimeout(() => {

@@ -214,10 +214,15 @@
 
     function modeBanner() {
         const store = App.store;
+        const publishing = App.ghPanel.publishingBanner();
+        if (publishing) return publishing;
+        if (store.isPipeline && store.mode === 'official-draft' && !store.hasUnsavedDrivers) {
+            return `<div class="banner banner-green text-xs">Los cambios de pilotos ya están guardados en GitHub. Se ven en la página pública cuando termine de publicarse (1-2 min) y recargues.</div>`;
+        }
         if (store.isPipeline && store.mode === 'official-draft') {
             return `<div class="banner banner-amber flex flex-wrap items-center justify-between gap-2">
                 <span><strong>Cambios sin guardar en el repo.</strong> Las sanciones, licencias o pilotos que editaste solo se ven en este navegador.</span>
-                <button type="button" data-action="drivers-config-open" class="btn btn-gold btn-sm">Guardar en GitHub</button>
+                <button type="button" data-action="gh-save-drivers" class="btn btn-gold btn-sm" ${App.ghPanel.busy ? 'disabled' : ''}>Guardar en GitHub</button>
             </div>`;
         }
         if (store.mode === 'official-draft') {
@@ -295,8 +300,10 @@
         const warnings = state.warnings || [];
         return `
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="card-inset p-4 space-y-3">
-                <h3 class="section-title flex items-center gap-2"><span class="w-1.5 h-5 bg-f1-red rounded-full"></span>Cargar una fecha nueva</h3>
+            <div class="space-y-4">
+            ${App.ghPanel.uploadCard(state)}
+            <details class="card-inset p-4 space-y-3" ${App.ghPanel.isConnected() ? '' : 'open'}>
+                <summary class="section-title cursor-pointer select-none">${App.ghPanel.isConnected() ? 'Otra forma: subirlos en GitHub' : 'Cargar una fecha desde GitHub'}</summary>
                 <p class="text-xs text-gray-400">Los resultados salen solos de los archivos del servidor de Assetto Corsa: posiciones, DNF, pole y vuelta rápida.</p>
                 <ol class="space-y-2 text-sm text-gray-300 list-decimal pl-5">
                     <li>Después de correr, buscá en el servidor los JSON de la fecha (<span class="font-mono text-xs">…_QUALIFY.json</span> y <span class="font-mono text-xs">…_RACE.json</span>).</li>
@@ -308,6 +315,7 @@
                     ${extLink(gh.actions(), 'Ver publicaciones')}
                 </div>
                 <p class="text-[11px] text-gray-500">Circuito nuevo: agregá su nombre lindo en <span class="font-mono">trackNames</span> de <a class="underline" target="_blank" rel="noopener" href="${gh.edit('config/championship.json')}">config/championship.json</a>. Si no, se usa el nombre de la carpeta.</p>
+            </details>
             </div>
 
             <div class="space-y-4">
@@ -556,7 +564,8 @@
 
     function tournamentSection(state) {
         if (App.store.isPipeline) {
-            return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${pipelineTournamentInfo(state)}${pinForm()}</div>`;
+            const rules = App.ghPanel.isConnected() ? App.ghPanel.championshipForm(state) : pipelineTournamentInfo(state);
+            return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${rules}${pinForm()}</div>`;
         }
         const s = settings();
         const presets = cfg.POINTS_PRESETS.map(p => `<button type="button" data-action="points-preset" data-id="${p.id}" class="chip-lg chip-gray hover:text-white">${p.label}</button>`).join('');
@@ -616,9 +625,11 @@
     // ------------------------------------------------------------------
     function pipelineDataSection(state) {
         const store = App.store;
-        const dirty = store.mode === 'official-draft';
+        const dirty = store.isPipeline ? store.hasUnsavedDrivers : store.mode === 'official-draft';
+        const connected = App.ghPanel.isConnected();
         return `
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            ${App.ghPanel.connectionCard()}
             <div class="card-inset p-4 space-y-3 lg:col-span-2 ${dirty ? 'border-amber-500/50' : ''}">
                 <h3 class="section-title">Guardar cambios de pilotos</h3>
                 <p class="text-xs text-gray-300 leading-relaxed">
@@ -627,7 +638,7 @@
                     ${dirty ? '<strong class="text-amber-300">Tenés cambios sin guardar.</strong>' : 'No hay cambios pendientes.'}
                 </p>
                 <div class="flex flex-wrap gap-2">
-                    <button type="button" data-action="drivers-config-open" class="btn ${dirty ? 'btn-gold' : 'btn-ghost'} btn-sm">Guardar en GitHub</button>
+                    <button type="button" data-action="gh-save-drivers" class="btn ${dirty ? 'btn-gold' : 'btn-ghost'} btn-sm" ${App.ghPanel.busy ? 'disabled' : ''}>Guardar en GitHub</button>
                     ${dirty ? '<button type="button" data-action="data-discard-draft" class="btn btn-ghost btn-sm">Descartar cambios</button>' : ''}
                 </div>
             </div>
@@ -640,12 +651,17 @@
 
             <div class="card-inset p-4 space-y-3 border-f1-gold/40">
                 <h3 class="section-title text-f1-gold">Cerrar temporada</h3>
+                ${connected ? `
+                <p class="text-xs text-gray-400">Pasa "${escapeHTML(state.title)}" al Salón de la Fama y arranca la siguiente, todo con un botón.</p>
+                <button type="button" data-action="gh-season-new" class="btn btn-gold btn-sm">${App.ui.icon('star')} Cerrar temporada</button>
+                ` : `
                 <ol class="text-xs text-gray-300 space-y-1.5 list-decimal pl-4">
                     <li>En <span class="font-mono">config/championship.json</span> agregá la temporada actual a <span class="font-mono">archivedSeasons</span> (ej: <span class="font-mono">{ "season": "${escapeHTML(state.season || 's1')}", "title": "…" }</span>).</li>
                     <li>Cambiá <span class="font-mono">season</span> a la siguiente (ej: <span class="font-mono">s2</span>) y el <span class="font-mono">title</span>.</li>
                     <li>Las carreras nuevas van en <span class="font-mono">data/raw/s2/</span>. La anterior queda en el Salón de la Fama.</li>
                 </ol>
-                ${extLink(gh.edit('config/championship.json'), 'Editar en GitHub')}
+                <p class="text-[11px] text-sky-300">Más fácil: conectá GitHub arriba y se hace con un botón.</p>
+                ${extLink(gh.edit('config/championship.json'), 'Editar en GitHub')}`}
             </div>
         </div>`;
     }
@@ -773,6 +789,6 @@
 
     App.admin = {
         get isAdmin() { return isAdmin; },
-        settings, restoreSession, render, showSection
+        settings, restoreSession, render, showSection, openDriversConfigModal
     };
 })(window.App = window.App || {});

@@ -113,6 +113,7 @@ window.TOURNAMENT_DATA = {
       "round": 1,
       "circuit": "GP de Road America",
       "trackId": "lilski_road_america",
+      "folder": "road america",
       "date": "2026-12-01",
       "raceLaps": 10,
       "sourceFile": "road america/2026_12_1_3_9_RACE.json",
@@ -170,6 +171,7 @@ window.TOURNAMENT_DATA = {
       "round": 2,
       "circuit": "GP de Magione",
       "trackId": "magione",
+      "folder": "magione",
       "date": "2026-12-01",
       "raceLaps": 8,
       "sourceFile": "magione/2026_12_1_3_55_RACE.json",
@@ -227,6 +229,7 @@ window.TOURNAMENT_DATA = {
       "round": 4,
       "circuit": "GP de Virginia",
       "trackId": "vir",
+      "folder": "virginia international raceway north",
       "date": "2026-12-02",
       "raceLaps": 8,
       "sourceFile": "virginia international raceway north/2026_12_2_1_16_RACE.json",
@@ -284,6 +287,7 @@ window.TOURNAMENT_DATA = {
       "round": 5,
       "circuit": "GP de Oulton Park",
       "trackId": "rt_oulton_park",
+      "folder": "oulton park",
       "date": "2026-12-02",
       "raceLaps": 8,
       "sourceFile": "oulton park/2026_12_2_23_59_RACE.json",
@@ -357,6 +361,7 @@ window.TOURNAMENT_DATA = {
       "round": 6,
       "circuit": "GP de Tsukuba",
       "trackId": "tsukuba_circuit",
+      "folder": "tsukuba",
       "date": "2026-12-03",
       "raceLaps": 10,
       "sourceFile": "tsukuba/2026_12_3_0_59_RACE.json",
@@ -430,6 +435,8 @@ window.TOURNAMENT_DATA = {
     {
       "round": 3,
       "circuit": "GP de Lime Rock Park",
+      "trackId": "rt_lime_rock_park",
+      "folder": "lime rock park",
       "date": "2026-12-01",
       "reason": "Falta el archivo de carrera (RACE)"
     }
@@ -438,5 +445,5 @@ window.TOURNAMENT_DATA = {
     "Ronda 3 (GP de Lime Rock Park): no hay archivo *_RACE.json en \"lime rock park\". No suma puntos."
   ],
   "pastSeasons": [],
-  "generatedAt": "2026-12-09T13:10:28.759Z"
+  "generatedAt": "2026-12-09T13:32:38.388Z"
 };

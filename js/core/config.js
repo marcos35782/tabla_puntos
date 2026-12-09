@@ -23,6 +23,10 @@
         // Repositorio donde vive el sitio (para los botones "Editar en GitHub")
         GITHUB_REPO: 'marcos35782/tabla_puntos',
         GITHUB_BRANCH: 'main',
+        // Dirección pública del sitio (para detectar cuándo terminó de publicarse un cambio)
+        SITE_URL: 'https://marcos35782.github.io/tabla_puntos/',
+        GITHUB_TOKEN_KEY: 'villa_elite_github_token',
+        PUBLISH_KEY: 'villa_elite_publish_pending',
 
         LICENSE_MAX: 5,
         FASTEST_LAP_TOP_N: 10,

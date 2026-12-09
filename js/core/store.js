@@ -169,7 +169,7 @@
                         removeKey(cfg.DRAFT_KEY);
                     } else {
                         state = { ...base, drivers };
-                        draftMeta = { savedAt: draft.savedAt, pipeline: true };
+                        draftMeta = { savedAt: draft.savedAt, pipeline: true, committed: !!draft.committed };
                         mode = 'official-draft';
                         return;
                     }
@@ -218,9 +218,9 @@
                 mode = 'official';
                 return true;
             }
-            draftMeta = { savedAt, pipeline: true };
+            draftMeta = { savedAt, pipeline: true, committed: false };
             mode = 'official-draft';
-            return writeJSON(cfg.DRAFT_KEY, { pipeline: true, savedAt, knownIds, drivers });
+            return writeJSON(cfg.DRAFT_KEY, { pipeline: true, savedAt, knownIds, drivers, committed: false });
         }
 
         draftMeta = {
@@ -518,6 +518,16 @@
         return '[\n' + drivers.map(d => '  ' + JSON.stringify(d).replace(/":/g, '": ').replace(/,"/g, ', "')).join(',\n') + '\n]\n';
     }
 
+    /** Los cambios de pilotos ya se guardaron en el repo: solo falta que se publiquen. */
+    function markDraftCommitted() {
+        const draft = readJSON(cfg.DRAFT_KEY);
+        if (!draft || !draft.pipeline) return;
+        draft.committed = true;
+        writeJSON(cfg.DRAFT_KEY, draft);
+        if (draftMeta) draftMeta.committed = true;
+        notify();
+    }
+
     function discardDraft() {
         removeKey(cfg.DRAFT_KEY);
         staleDraft = null;
@@ -548,6 +558,8 @@
         get hasStaleDraft() { return !!staleDraft; },
         /** true si los datos vienen del pipeline de Assetto Corsa (carreras automáticas). */
         get isPipeline() { return !!(officialMeta && officialMeta.pipeline); },
+        /** Hay cambios locales de pilotos que todavía NO se guardaron en el repo. */
+        get hasUnsavedDrivers() { return mode === 'official-draft' && !!draftMeta && draftMeta.pipeline && !draftMeta.committed; },
         subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
         driverHasRaces: id => driverHasRaces(state, id),
         // acciones
@@ -555,7 +567,7 @@
         addDriver, updateDriver, setDriverActive, deleteDriver, moveDriver,
         addAdjustment, removeAdjustment, changeLicense,
         setTitle, setPointsSystem, startNewSeason, deletePastSeason,
-        importState, resetDemo, exportJSON, exportTournamentJS, exportDriversConfig, discardDraft, restoreStaleDraft,
+        importState, resetDemo, exportJSON, exportTournamentJS, exportDriversConfig, markDraftCommitted, discardDraft, restoreStaleDraft,
         // expuesto para tests
         _migrate: migrate, _buildResults: buildResults
     };

@@ -85,3 +85,14 @@ test('constructores suman los puntos de sus pilotos', () => {
     assert.equal(cons[0].name, 'Nerv');
     assert.equal(cons[0].points, 46);
 });
+
+test('número de auto: conserva el cero adelante ("09") y rechaza valores inválidos', () => {
+    const { App } = freshApp();
+    assert.ok(App.store.updateDriver('d_gaspar', { number: '09' }).ok);
+    assert.equal(App.store.state.drivers.find(d => d.id === 'd_gaspar').number, '09');
+    assert.ok(!App.store.updateDriver('d_gaspar', { number: '1234' }).ok);
+    assert.ok(App.store.updateDriver('d_gaspar', { number: '' }).ok);
+    assert.equal(App.store.state.drivers.find(d => d.id === 'd_gaspar').number, null);
+    assert.ok(App.store.addDriver({ name: 'Nuevo', number: '007' }).ok);
+    assert.equal(App.store.state.drivers.find(d => d.name === 'Nuevo').number, '007');
+});

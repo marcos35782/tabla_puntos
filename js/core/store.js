@@ -56,6 +56,13 @@
         return raw && typeof raw === 'object' && Array.isArray(raw.drivers) && Array.isArray(raw.races);
     }
 
+    /** Número de auto como texto ("09" conserva el cero). Hasta 3 dígitos; si no, null. */
+    function carNumber(v) {
+        if (v === null || v === undefined) return null;
+        const s = String(v).trim();
+        return /^\d{1,3}$/.test(s) ? s : null;
+    }
+
     function normalizeDriver(d) {
         const { bonusPoints, bonusNote, ...rest } = d;
         const out = {
@@ -64,7 +71,8 @@
             name: String(d.name || 'Sin nombre').trim(),
             team: String(d.team || '').trim(),
             color: utils.safeColor(d.color),
-            number: d.number === '' || d.number === undefined || d.number === null ? null : Number(d.number),
+            number: carNumber(d.number),
+            carImage: typeof d.carImage === 'string' && d.carImage.trim() ? d.carImage.trim() : null,
             active: d.active !== false,
             licensePoints: utils.clamp(Number(d.licensePoints ?? cfg.LICENSE_MAX), 0, cfg.LICENSE_MAX),
             adjustments: Array.isArray(d.adjustments) ? d.adjustments.map((a, i) => ({
@@ -79,7 +87,6 @@
         if (legacyBonus !== 0 && !Array.isArray(d.adjustments)) {
             out.adjustments.push({ id: `adj_${out.id}_legacy`, points: legacyBonus, note: d.bonusNote || 'Ajuste manual', date: null });
         }
-        if (Number.isNaN(out.number)) out.number = null;
         return out;
     }
 
@@ -134,7 +141,7 @@
     /** Representación estable de los pilotos (independiente del orden de las claves). */
     const canonicalDrivers = drivers => JSON.stringify(drivers.map(raw => {
         const d = normalizeDriver(raw);
-        return [d.id, (d.guids || []).join(','), d.name, d.team, d.color, d.number, d.active, d.licensePoints,
+        return [d.id, (d.guids || []).join(','), d.name, d.team, d.color, d.number, d.carImage, d.active, d.licensePoints,
             d.adjustments.map(x => [x.id, x.points, x.note, x.date])];
     }));
 
@@ -362,8 +369,8 @@
             if (patch.team !== undefined) d.team = String(patch.team).trim();
             if (patch.color !== undefined) d.color = utils.safeColor(patch.color, d.color);
             if (patch.number !== undefined) {
-                const n = patch.number === '' || patch.number === null ? null : Number(patch.number);
-                d.number = Number.isNaN(n) ? null : n;
+                if (String(patch.number).trim() && carNumber(patch.number) === null) fail('El número del auto tiene que ser de 1 a 3 cifras (ej: 09).');
+                d.number = carNumber(patch.number);
             }
         });
     }
@@ -378,6 +385,14 @@
         return commit(s => {
             if (driverHasRaces(s, driverId)) fail('Este piloto ya corrió: usá "Retirar" para conservar su historial.');
             s.drivers = s.drivers.filter(d => d.id !== driverId);
+        });
+    }
+
+    /** Foto del auto: ruta del repo (assets/cars/...), data URL (modo local) o null para quitarla. */
+    function setCarImage(driverId, value) {
+        return commit(s => {
+            const d = findDriver(s, driverId);
+            d.carImage = typeof value === 'string' && value.trim() ? value.trim() : null;
         });
     }
 
@@ -511,7 +526,8 @@
                 number: d.number,
                 active: d.active,
                 licensePoints: d.licensePoints,
-                adjustments: d.adjustments
+                adjustments: d.adjustments,
+                ...(d.carImage && !d.carImage.startsWith('data:') && !d.carImage.startsWith('blob:') ? { carImage: d.carImage } : {})
             };
             return out;
         });
@@ -565,7 +581,7 @@
         driverHasRaces: id => driverHasRaces(state, id),
         // acciones
         saveRace, deleteRace, moveRace,
-        addDriver, updateDriver, setDriverActive, deleteDriver, moveDriver,
+        addDriver, updateDriver, setDriverActive, deleteDriver, moveDriver, setCarImage,
         addAdjustment, removeAdjustment, changeLicense,
         setTitle, setPointsSystem, startNewSeason, deletePastSeason,
         importState, resetDemo, exportJSON, exportTournamentJS, exportDriversConfig, markDraftCommitted, discardDraft, restoreStaleDraft,

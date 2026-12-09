@@ -40,7 +40,7 @@ jobs:
           node scripts/bundle.js
           mkdir -p _site/data
           cp index.html _site/index.html
-          cp -r css js _site/
+          cp -r css js assets _site/
           cp data/tournament.js data/tournament.json _site/data/
           # Versión de un solo archivo para descargar y abrir en el celular
           cp dist/campeonato.html _site/campeonato.html

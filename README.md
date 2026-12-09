@@ -7,6 +7,8 @@ Cada push a `main` recalcula todo, corre los tests y publica en GitHub Pages.
 ## Qué muestra la página
 
 - **Clasificación** de pilotos y constructores, con podio y flechas de posición.
+- **Parrilla**: cada piloto con su auto y una ilustración del piloto (buzo y casco con los colores
+  de su escudería y su número). También aparece en la ficha del piloto y en el póster del campeón.
 - **Carreras**: resultados, pole y vuelta rápida con tiempos, posiciones ganadas/perdidas y
   botón **Ritmo de carrera** (gráfico vuelta a vuelta, mejor ritmo y piloto más constante).
 - **Evolución** de puntos y posiciones en el campeonato.
@@ -33,6 +35,7 @@ Desde el **Modo Admin** de la página (mejor en la PC) podés hacer todo sin ent
 |---|---|
 | Subir una fecha: arrastrás los JSON que te pasan del servidor | Admin → Carreras |
 | Sanciones, licencias, números, escuderías, pilotos nuevos | Admin → Pilotos, y después **Guardar en GitHub** |
+| Foto del auto (captura del showroom de AC, se recorta sola) | Admin → Pilotos → Foto del auto → **Subir** |
 | Nombre del campeonato, sistema de puntos, bonus de pole/VR | Admin → Torneo |
 | Cerrar la temporada y arrancar la siguiente | Admin → Datos → **Cerrar temporada** |
 
@@ -67,6 +70,9 @@ Todo vive en `config/drivers.json` (un piloto por línea):
 - `guids`: Steam GUID del piloto; es lo que lo une con los resultados del servidor.
 - `adjustments`: sanciones (negativas) o bonificaciones (positivas), cada una con su motivo.
 - `active: false`: piloto retirado (sale de la parrilla pero conserva su historial).
+- `number`: número del auto como texto (`"09"` conserva el cero).
+- `carImage`: foto del auto (`assets/cars/...`). Conviene subirla desde el panel: recorta el fondo
+  negro del showroom, la achica (~40 KB) y la guarda con un nombre nuevo para que no quede en caché.
 
 La forma fácil: entrá al **Modo Admin** de la página, hacé los cambios (quedan como borrador en tu
 navegador) y en **Datos → Guardar en GitHub** copiá el archivo nuevo y pegalo en GitHub.
@@ -94,11 +100,13 @@ js/core/                   Lógica sin DOM
   scoring.js               Motor de puntos ÚNICO: lo usan la web, el build y los tests
   store.js                 Estado: carga, migración, borradores, acciones
   github.js                Cliente de la API de GitHub (commits desde el panel)
+  cutout.js                Recorte automático del fondo en las fotos de los autos
   stats.js                 Récords, remontadas, cara a cara y ritmo de carrera
   config.js, utils.js, sha256.js
 js/ui/                     Vistas (tabla, historial, gráfico, Salón de la Fama, ficha, admin)
 js/app.js                  Arranque y pestañas
 config/                    Campeonato y pilotos (lo que se edita a mano)
+assets/cars/               Fotos de los autos (ya recortadas)
 data/raw/<temporada>/      JSON crudos de Assetto Corsa (no editar)
 data/tournament.js(.json)  Generados por el build (no editar)
 scripts/build.js           JSON crudos + config  ->  data/tournament.*

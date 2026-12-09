@@ -43,6 +43,7 @@
 
         TABS: [
             { id: 'standings', hash: 'clasificacion', label: 'Clasificación' },
+            { id: 'grid', hash: 'parrilla', label: 'Parrilla' },
             { id: 'history', hash: 'carreras', label: 'Carreras' },
             { id: 'chart', hash: 'evolucion', label: 'Evolución' },
             { id: 'stats', hash: 'estadisticas', label: 'Estadísticas' },

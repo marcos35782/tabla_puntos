@@ -108,7 +108,7 @@
 
         /**
          * Commit atómico de varios archivos.
-         * files: [{ path, text }] o [{ path, base64 }]
+         * files: [{ path, text }], [{ path, base64 }] o [{ path, delete: true }]
          */
         async function commitFiles(files, message, { retries = 1 } = {}) {
             if (!files.length) throw new GitHubError('No hay archivos para guardar.', 0);
@@ -119,6 +119,10 @@
 
                 const tree = [];
                 for (const f of files) {
+                    if (f.delete) {
+                        tree.push({ path: f.path, mode: '100644', type: 'blob', sha: null });
+                        continue;
+                    }
                     const blob = await request('POST', `/repos/${repo}/git/blobs`, {
                         content: f.base64 !== undefined ? f.base64 : utf8ToBase64(f.text),
                         encoding: 'base64'

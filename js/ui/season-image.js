@@ -209,15 +209,24 @@
     // ------------------------------------------------------------------
     // Diseño 1: Póster del campeón
     // ------------------------------------------------------------------
-    function drawPoster(ctx, season) {
+    async function drawPoster(ctx, season) {
         const [c, s2, s3] = season.standings;
         const accent = safeColor(c.color);
+        const full = (season.drivers || []).find(d => d.id === c.id) || c;
+        const hasCar = App.views.garage && App.views.garage.carImageOf(full);
         background(ctx, accent);
-        confetti(ctx, accent);
+        confetti(ctx, accent, hasCar ? { y0: 40, y1: 170 } : undefined);
 
         text(ctx, 'CAMPEÓN', W / 2, 92, W - 128, { size: 46, color: GOLD, align: 'center' });
         text(ctx, season.title.toUpperCase(), W / 2, 136, W - 160, { size: 26, weight: 700, family: BODY, color: '#9ca3af', align: 'center' });
-        trophy(ctx, W / 2, 190, 1.05);
+        if (hasCar) {
+            // Piloto parado al lado de su auto, con dos trofeos chicos arriba
+            trophy(ctx, 150, 34, 0.26);
+            trophy(ctx, W - 150, 34, 0.26);
+            await App.views.garage.drawGarage(ctx, { ...full, number: full.number ?? c.number }, 60, 175, W - 120, 395);
+        } else {
+            trophy(ctx, W / 2, 190, 1.05);
+        }
 
         text(ctx, c.name.toUpperCase(), W / 2, 680, W - 120, { size: 150, color: '#ffffff', align: 'center' });
         // Equipo + número
@@ -402,7 +411,7 @@
         const canvas = document.createElement('canvas');
         canvas.width = W;
         canvas.height = H;
-        (DESIGNS[design] || drawPoster)(canvas.getContext('2d'), season);
+        await (DESIGNS[design] || drawPoster)(canvas.getContext('2d'), season);
         return canvas;
     }
 

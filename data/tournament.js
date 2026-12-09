@@ -27,7 +27,8 @@ window.TOURNAMENT_DATA = {
       "number": null,
       "active": true,
       "licensePoints": 5,
-      "adjustments": []
+      "adjustments": [],
+      "carImage": "assets/cars/d_antsaws.webp"
     },
     {
       "id": "d_gaspar",
@@ -37,10 +38,11 @@ window.TOURNAMENT_DATA = {
       "name": "Gaspar",
       "team": "Mercado Libre",
       "color": "#facc15",
-      "number": null,
+      "number": "09",
       "active": true,
       "licensePoints": 5,
-      "adjustments": []
+      "adjustments": [],
+      "carImage": "assets/cars/d_gaspar.webp"
     },
     {
       "id": "d_marke",
@@ -50,10 +52,11 @@ window.TOURNAMENT_DATA = {
       "name": "MarKE",
       "team": "El Mango",
       "color": "#d97706",
-      "number": null,
+      "number": "35",
       "active": true,
       "licensePoints": 5,
-      "adjustments": []
+      "adjustments": [],
+      "carImage": "assets/cars/d_marke.webp"
     },
     {
       "id": "d_kiwi",
@@ -66,7 +69,8 @@ window.TOURNAMENT_DATA = {
       "number": null,
       "active": true,
       "licensePoints": 5,
-      "adjustments": []
+      "adjustments": [],
+      "carImage": null
     },
     {
       "id": "d_nauta",
@@ -79,7 +83,8 @@ window.TOURNAMENT_DATA = {
       "number": null,
       "active": true,
       "licensePoints": 5,
-      "adjustments": []
+      "adjustments": [],
+      "carImage": null
     },
     {
       "id": "d_bagna",
@@ -92,7 +97,8 @@ window.TOURNAMENT_DATA = {
       "number": null,
       "active": true,
       "licensePoints": 5,
-      "adjustments": []
+      "adjustments": [],
+      "carImage": null
     },
     {
       "id": "d_peluca",
@@ -105,7 +111,8 @@ window.TOURNAMENT_DATA = {
       "number": null,
       "active": true,
       "licensePoints": 5,
-      "adjustments": []
+      "adjustments": [],
+      "carImage": null
     }
   ],
   "races": [
@@ -840,5 +847,5 @@ window.TOURNAMENT_DATA = {
   "pendingRounds": [],
   "warnings": [],
   "pastSeasons": [],
-  "generatedAt": "2026-12-09T19:05:27.660Z"
+  "generatedAt": "2026-12-09T19:52:45.313Z"
 };

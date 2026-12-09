@@ -17,8 +17,18 @@ let html = read('index.html');
 
 html = html.replace(/<link rel="stylesheet" href="(css\/[^"]+)">/g, (_, file) => `<style>\n/* ${file} */\n${read(file)}\n</style>`);
 html = html.replace(/<script src="(js\/[^"]+)"><\/script>/g, (_, file) => inlineScript(file));
-html = html.replace(/<script src="data\/tournament\.js"[^>]*><\/script>/, () =>
-    fs.existsSync(path.join(ROOT, 'data/tournament.js')) ? inlineScript('data/tournament.js') : '');
+// Datos oficiales con las fotos de los autos incrustadas (el archivo único no puede leer assets/)
+const MIME = { '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg' };
+html = html.replace(/<script src="data\/tournament\.js"[^>]*><\/script>/, () => {
+    if (!fs.existsSync(path.join(ROOT, 'data/tournament.js'))) return '';
+    const data = read('data/tournament.js').replace(/"carImage": "(assets\/[^"]+)"/g, (m, rel) => {
+        const file = path.join(ROOT, rel);
+        if (!fs.existsSync(file)) return m;
+        const mime = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
+        return `"carImage": "data:${mime};base64,${fs.readFileSync(file).toString('base64')}"`;
+    });
+    return `<script>\n// data/tournament.js (con imágenes incrustadas)\n${data.replace(/<\/script/gi, '<\\/script')}\n</script>`;
+});
 
 const out = path.join(ROOT, 'dist', 'campeonato.html');
 fs.mkdirSync(path.dirname(out), { recursive: true });

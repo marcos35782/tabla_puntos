@@ -364,7 +364,7 @@
         <form data-submit="driver-edit" data-id="${d.id}" class="space-y-2.5">
             <div class="grid grid-cols-12 gap-2">
                 <input name="name" value="${escapeHTML(d.name)}" required placeholder="Nombre" class="input col-span-7">
-                <input name="number" type="number" min="0" max="999" value="${d.number ?? ''}" placeholder="Nº" class="input col-span-5">
+                <input name="number" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" value="${d.number ?? ''}" placeholder="Nº" class="input col-span-5">
                 <input name="team" list="teams-list" value="${escapeHTML(d.team)}" placeholder="Escudería" class="input col-span-12">
             </div>
             ${colorPicker('color', d.color)}
@@ -427,6 +427,15 @@
                 </div>
             </div>
 
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-f1-border/60">
+                <span class="text-[11px] font-semibold text-sky-300">Foto del auto</span>
+                <div class="flex items-center gap-1.5">
+                    ${App.views.garage.carImageOf(d) ? `<img src="${escapeHTML(App.views.garage.carImageOf(d))}" alt="" class="h-8 w-14 object-contain rounded bg-black/50">` : '<span class="text-[11px] text-gray-500">Sin foto</span>'}
+                    <label class="mini-btn mini-green cursor-pointer">${d.carImage ? 'Cambiar' : 'Subir'}<input type="file" accept="image/*" data-change="car-file" data-id="${d.id}" class="hidden"></label>
+                    ${d.carImage ? `<button type="button" data-action="car-remove" data-id="${d.id}" class="mini-btn mini-red">Quitar</button>` : ''}
+                </div>
+            </div>
+
             <form data-submit="adj-add" data-id="${d.id}" class="pt-2 border-t border-f1-border/60 space-y-2">
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-[11px] font-semibold text-cyan-300">Puntos extra / sanción ${adjTotal ? `<span class="font-mono text-gray-400">(${signed(adjTotal)})</span>` : ''}</span>
@@ -453,7 +462,7 @@
                 <h3 class="font-racing text-base font-bold uppercase text-white flex items-center gap-2"><span class="w-1.5 h-5 bg-emerald-500 rounded-full"></span>Nuevo piloto</h3>
                 <div class="grid grid-cols-12 gap-2">
                     <input name="name" required placeholder="Nombre / Nick *" class="input col-span-8">
-                    <input name="number" type="number" min="0" max="999" placeholder="Nº" class="input col-span-4">
+                    <input name="number" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" placeholder="Nº" class="input col-span-4">
                     <input name="team" list="teams-list" placeholder="Escudería" class="input col-span-12">
                     ${App.store.isPipeline ? '<input name="guid" inputmode="numeric" placeholder="Steam GUID (7656119…)" class="input input-sm col-span-12 font-mono">' : ''}
                 </div>

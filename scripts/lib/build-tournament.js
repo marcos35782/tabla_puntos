@@ -39,10 +39,11 @@ function normalizeDriverConfig(d) {
     return {
         ...rest,
         guids: d.guids || [],
-        number: d.number ?? null,
+        number: d.number === null || d.number === undefined || String(d.number).trim() === '' ? null : String(d.number).trim(),
         active: d.active !== false,
         licensePoints: d.licensePoints ?? 5,
         adjustments,
+        carImage: typeof d.carImage === 'string' && d.carImage.trim() ? d.carImage.trim() : null,
     };
 }
 

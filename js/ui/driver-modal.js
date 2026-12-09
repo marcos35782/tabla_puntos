@@ -58,7 +58,11 @@
             size: 'lg',
             body: `
             <div class="space-y-5">
-                <div class="driver-hero" style="--team:${color};--team-glow:${hexToRgba(color, 0.3)}">
+                ${App.views.garage.garageCardHTML({ ...(state.drivers.find(x => x.id === d.id) || d) }, {
+                    size: 'lg',
+                    stat: `<div class="font-racing text-4xl font-black text-white leading-none">${d.position}º</div><div class="text-xs text-gray-300 mt-1">${d.points} pts</div>`
+                })}
+                <div class="driver-hero hidden" style="--team:${color};--team-glow:${hexToRgba(color, 0.3)}">
                     <div class="flex items-center gap-3">
                         ${C.carNumber(d, 'lg') || C.teamStripe(color, 'w-1.5 h-12')}
                         <div class="min-w-0">

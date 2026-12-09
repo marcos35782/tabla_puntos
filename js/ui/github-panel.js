@@ -503,9 +503,22 @@
         }
     });
 
+    /**
+     * Commit genérico para otros módulos (ej: fotos de autos).
+     * buildFiles(gh) devuelve los archivos; kind se muestra en el aviso de publicación.
+     */
+    async function commitWith(label, buildFiles, message, kind) {
+        const commit = await run(label, async () => {
+            const gh = client();
+            return gh.commitFiles(await buildFiles(gh), message);
+        });
+        if (commit) markPublishing(kind, commit);
+        return commit;
+    }
+
     App.ghPanel = {
         get busy() { return busy; },
-        isConnected, connectionCard, uploadCard, championshipForm, publishingBanner, startWatcher, saveDrivers
+        isConnected, connectionCard, uploadCard, championshipForm, publishingBanner, startWatcher, saveDrivers, commitWith
     };
 
     // Si había una publicación en curso al recargar, se sigue esperando

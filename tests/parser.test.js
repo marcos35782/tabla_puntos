@@ -97,13 +97,12 @@ test('Ronda 2 Magione: Gaspar gana, Pole Antsaws, VR MarKE', () => {
         ['1.Gaspar:25', '2.Antsaws:19', '3.MarKE:16', '4.Kiwi:12', '5.Nauta:10']);
 });
 
-test('Ronda 3 Lime Rock Park: queda pendiente porque falta el RACE.json', () => {
-    assert.equal(raceByRound(3), undefined);
-    assert.deepEqual(tournament.pendingRounds.map((p) => [p.round, p.circuit]), [[3, 'GP de Lime Rock Park']]);
+test('sin fechas pendientes (Lime Rock se quitó del campeonato)', () => {
+    assert.deepEqual(tournament.pendingRounds, []);
 });
 
-test('Ronda 4 Virginia: ignora el slot vacío (Nauta sin conectarse) e incluye a Bagna', () => {
-    const r4 = raceByRound(4);
+test('Ronda 3 Virginia: ignora el slot vacío (Nauta sin conectarse) e incluye a Bagna', () => {
+    const r4 = raceByRound(3);
     assert.equal(r4.date, '2026-12-02');
     assert.equal(nameOf(r4.poleDriverId), 'Gaspar');
     assert.equal(nameOf(r4.fastestLapDriverId), 'Antsaws');
@@ -113,14 +112,14 @@ test('Ronda 4 Virginia: ignora el slot vacío (Nauta sin conectarse) e incluye a
 
 test('el orden de rondas sigue la cronología de los archivos', () => {
     const rounds = tournament.races.map((r) => r.round);
-    assert.deepEqual(rounds.slice(0, 3), [1, 2, 4]);
+    assert.deepEqual(rounds, rounds.map((_, i) => i + 1)); // 1, 2, 3, ... sin huecos
     rounds.forEach((r, i) => i && assert.ok(r > rounds[i - 1], `rondas desordenadas: ${rounds}`));
     const dates = tournament.races.map((r) => r.date);
     assert.deepEqual([...dates].sort(), dates);
 });
 
-test('clasificación acumulada tras las primeras 4 rondas (fija, no cambia con carreras nuevas)', () => {
-    const firstRounds = { ...tournament, races: tournament.races.filter((r) => r.round <= 4) };
+test('clasificación acumulada tras las primeras 3 rondas (fija, no cambia con carreras nuevas)', () => {
+    const firstRounds = { ...tournament, races: tournament.races.filter((r) => r.round <= 3) };
     const table = calculateStandings(firstRounds).filter((d) => d.racesCount > 0).map((d) => `${d.name}:${d.points}`);
     assert.deepEqual(table, ['Gaspar:69', 'Antsaws:65', 'MarKE:40', 'Kiwi:37', 'Nauta:20', 'Bagna:15']);
 });

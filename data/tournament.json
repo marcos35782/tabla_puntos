@@ -366,8 +366,8 @@
       ]
     },
     {
-      "id": "r_s1_04_vir",
-      "round": 4,
+      "id": "r_s1_03_vir",
+      "round": 3,
       "circuit": "GP de Virginia",
       "trackId": "vir",
       "folder": "virginia international raceway north",
@@ -490,8 +490,8 @@
       ]
     },
     {
-      "id": "r_s1_05_rt_oulton_park",
-      "round": 5,
+      "id": "r_s1_04_rt_oulton_park",
+      "round": 4,
       "circuit": "GP de Oulton Park",
       "trackId": "rt_oulton_park",
       "folder": "oulton park",
@@ -656,8 +656,8 @@
       ]
     },
     {
-      "id": "r_s1_06_tsukuba_circuit",
-      "round": 6,
+      "id": "r_s1_05_tsukuba_circuit",
+      "round": 5,
       "circuit": "GP de Tsukuba",
       "trackId": "tsukuba_circuit",
       "folder": "tsukuba",
@@ -836,19 +836,8 @@
       ]
     }
   ],
-  "pendingRounds": [
-    {
-      "round": 3,
-      "circuit": "GP de Lime Rock Park",
-      "trackId": "rt_lime_rock_park",
-      "folder": "lime rock park",
-      "date": "2026-12-01",
-      "reason": "Falta el archivo de carrera (RACE)"
-    }
-  ],
-  "warnings": [
-    "Ronda 3 (GP de Lime Rock Park): no hay archivo *_RACE.json en \"lime rock park\". No suma puntos."
-  ],
+  "pendingRounds": [],
+  "warnings": [],
   "pastSeasons": [],
-  "generatedAt": "2026-12-09T15:24:48.697Z"
+  "generatedAt": "2026-12-09T18:45:02.902Z"
 }

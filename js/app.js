@@ -92,7 +92,15 @@
     });
     App.ui.on('race-move', el => App.ui.report(App.store.moveRace(el.dataset.id, Number(el.dataset.delta))));
 
+    /** Si algo falla, se muestra en pantalla (en el celular no hay consola). */
+    function showErrorsOnScreen() {
+        const report = msg => { try { App.ui.toast(`Error: ${msg}`, 'error'); } catch (e) { /* nada */ } };
+        window.addEventListener('error', e => report(e.message || 'desconocido'));
+        window.addEventListener('unhandledrejection', e => report((e.reason && e.reason.message) || String(e.reason)));
+    }
+
     function boot() {
+        showErrorsOnScreen();
         App.store.init();
         App.admin.restoreSession();
         App.ui.bindDelegation();

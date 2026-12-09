@@ -55,11 +55,13 @@
             id: 'pin',
             title: 'Dirección de Carrera',
             size: 'sm',
+            center: true,
             body: `
             <form data-submit="pin-verify" class="space-y-4">
                 <p class="text-sm text-gray-400">Ingresá el PIN para cargar resultados y gestionar el campeonato.</p>
-                <input type="password" name="pin" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="••••" required autofocus
+                <input type="password" name="pin" data-input="pin-live" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="••••" required autofocus
                     class="input text-center font-mono text-2xl tracking-[0.5em] py-3">
+                <p id="pin-error" class="hidden text-sm font-semibold text-red-400 text-center" role="alert"></p>
                 <div class="flex gap-3">
                     <button type="button" data-action="modal-close" data-id="pin" class="btn btn-ghost flex-1">Cancelar</button>
                     <button type="submit" class="btn btn-primary flex-1">${App.ui.icon('unlock')} Entrar</button>
@@ -79,30 +81,54 @@
         }
     });
 
-    App.ui.onSubmit('pin-verify', form => {
-        const now = Date.now();
-        if (now < lockedUntil) {
-            App.ui.toast(`Demasiados intentos. Esperá ${Math.ceil((lockedUntil - now) / 1000)} s.`, 'error');
-            return;
+    /** Mensaje de error dentro del propio modal (un toast puede quedar tapado por el teclado). */
+    function pinError(msg) {
+        const el = document.getElementById('pin-error');
+        if (!el) return App.ui.toast(msg, 'error');
+        el.textContent = msg;
+        el.classList.toggle('hidden', !msg);
+    }
+
+    function pinMatches(pin) {
+        return App.sha256(String(pin).trim()) === settings().pinHash;
+    }
+
+    function enterAdmin() {
+        failedAttempts = 0;
+        App.ui.closeModal('pin');
+        setAdmin(true);
+        App.ui.toast('Modo Admin activado.', 'success');
+        const panel = document.getElementById('admin-panel');
+        if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Entra solo apenas el PIN es correcto (sin depender del botón ni del teclado)
+    App.ui.onInput('pin-live', el => {
+        pinError('');
+        try {
+            if (el.value.trim().length >= 4 && Date.now() >= lockedUntil && pinMatches(el.value)) enterAdmin();
+        } catch (e) {
+            pinError(`Error: ${e.message}`);
         }
-        const pin = form.pin.value;
-        if (App.sha256(pin) === settings().pinHash) {
-            failedAttempts = 0;
-            App.ui.closeModal('pin');
-            setAdmin(true);
-            App.ui.toast('Modo Admin activado.', 'success');
-            document.getElementById('admin-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        } else {
+    });
+
+    App.ui.onSubmit('pin-verify', form => {
+        try {
+            const now = Date.now();
+            if (now < lockedUntil) return pinError(`Demasiados intentos. Esperá ${Math.ceil((lockedUntil - now) / 1000)} s.`);
+            if (pinMatches(form.pin.value)) return enterAdmin();
             failedAttempts += 1;
             if (failedAttempts >= 5) {
                 lockedUntil = now + 30000;
                 failedAttempts = 0;
-                App.ui.toast('PIN incorrecto 5 veces. Bloqueado por 30 segundos.', 'error');
+                pinError('PIN incorrecto 5 veces. Esperá 30 segundos.');
             } else {
-                App.ui.toast('PIN incorrecto.', 'error');
+                pinError('PIN incorrecto.');
             }
             form.pin.value = '';
             form.pin.focus();
+        } catch (e) {
+            pinError(`Error: ${e.message}`);
         }
     });
 

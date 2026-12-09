@@ -4,7 +4,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { parseSessionFilename, trackIdFrom, parseRace, findPole } = require('./ac-parser');
+const { parseSessionFilename, trackIdFrom, parseRace, findPole, qualifyingOrder, lapsPerDriver, mainCarModel } = require('./ac-parser');
 const { snapshotSeason } = require('../../js/core/scoring');
 
 function readJson(file) {
@@ -97,6 +97,25 @@ function buildTournament({ rawDir, championship, drivers, rawRoot, configDir }) 
         const parsed = parseRace(raceSession.data, { dnfMinLapsPct: championship.dnfMinLapsPct });
         const pole = findPole(qualiSession && qualiSession.data);
 
+        // Grilla de largada = orden de la clasificación; los que corrieron sin clasificar largan al fondo
+        const classified = parsed.classification.map((c) => c.guid);
+        const qualiOrder = qualifyingOrder(qualiSession && qualiSession.data).map((q) => q.guid).filter((g) => classified.includes(g));
+        const gridOrder = [...qualiOrder, ...classified.filter((g) => !qualiOrder.includes(g))];
+        const grid = qualiSession ? Object.fromEntries(gridOrder.map((g, i) => [resolveDriver(g), i + 1])) : null;
+        const qualiTimes = qualiSession
+            ? Object.fromEntries(qualifyingOrder(qualiSession.data).filter((q) => q.time && classified.includes(q.guid)).map((q) => [resolveDriver(q.guid), q.time]))
+            : null;
+
+        // Tiempos vuelta a vuelta (para el gráfico de ritmo)
+        const laps = lapsPerDriver(raceSession.data);
+        const lapTimes = {};
+        const lapCuts = {};
+        classified.forEach((g) => {
+            const list = laps[g] || [];
+            lapTimes[resolveDriver(g)] = list.map((l) => l.time);
+            if (list.some((l) => l.cuts > 0)) lapCuts[resolveDriver(g)] = list.map((l) => l.cuts);
+        });
+
         races.push({
             id: `r_${championship.season}_${String(round).padStart(2, '0')}_${trackId}`,
             round,
@@ -110,6 +129,11 @@ function buildTournament({ rawDir, championship, drivers, rawRoot, configDir }) 
             fastestLapTime: parsed.fastestLap ? parsed.fastestLap.time : null,
             poleDriverId: pole ? resolveDriver(pole.guid) : '',
             poleTime: pole ? pole.time : null,
+            car: mainCarModel(raceSession.data),
+            grid,
+            qualiTimes,
+            lapTimes,
+            lapCuts,
             flBonus: !!championship.fastestLapBonus,
             poleBonus: !!championship.poleBonus,
             results: parsed.classification.map((c) => ({

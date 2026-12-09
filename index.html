@@ -115,6 +115,10 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
                 Evolución
             </button>
+            <button type="button" id="tab-btn-stats" data-action="tab" data-tab="stats" role="tab" class="tab-btn">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                Estadísticas
+            </button>
             <button type="button" id="tab-btn-seasons" data-action="tab" data-tab="seasons" role="tab" class="tab-btn">
                 <svg class="w-4 h-4 text-f1-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
                 Salón de la Fama <span id="seasons-count-badge" class="tab-count tab-count-gold">0</span>
@@ -161,7 +165,32 @@
             </div>
         </section>
 
-        <!-- Vista 4: Salón de la Fama -->
+        <!-- Vista 4: Estadísticas -->
+        <section id="view-stats" class="hidden space-y-6" role="tabpanel">
+            <div class="card p-4 sm:p-6 space-y-4">
+                <div>
+                    <h3 class="font-racing text-xl font-bold uppercase text-white">Cara a cara</h3>
+                    <p class="text-xs text-gray-400">Elegí dos pilotos: quién terminó adelante, quién clasificó mejor y quién hizo la vuelta más rápida en cada carrera.</p>
+                </div>
+                <div id="stats-h2h"></div>
+            </div>
+            <div class="card p-4 sm:p-6 space-y-4">
+                <div>
+                    <h3 class="font-racing text-xl font-bold uppercase text-white">Remontadas</h3>
+                    <p class="text-xs text-gray-400">Posiciones ganadas entre la largada (orden de la clasificación) y la llegada. Los abandonos no cuentan.</p>
+                </div>
+                <div id="stats-comebacks"></div>
+            </div>
+            <div class="card p-4 sm:p-6 space-y-4">
+                <div>
+                    <h3 class="font-racing text-xl font-bold uppercase text-white">Récords de pista</h3>
+                    <p class="text-xs text-gray-400">La vuelta más rápida de cada circuito, en carrera (sin cortes de pista) y en clasificación. Incluye temporadas anteriores.</p>
+                </div>
+                <div id="stats-records"></div>
+            </div>
+        </section>
+
+        <!-- Vista 5: Salón de la Fama -->
         <section id="view-seasons" class="hidden" role="tabpanel">
             <div id="past-seasons-container" class="space-y-4"></div>
         </section>
@@ -188,6 +217,7 @@
     <script src="js/core/scoring.js"></script>
     <script src="js/core/store.js"></script>
     <script src="js/core/github.js"></script>
+    <script src="js/core/stats.js"></script>
 
     <!-- Interfaz -->
     <script src="js/ui/dom.js"></script>
@@ -195,6 +225,8 @@
     <script src="js/ui/standings.js"></script>
     <script src="js/ui/driver-modal.js"></script>
     <script src="js/ui/history.js"></script>
+    <script src="js/ui/pace.js"></script>
+    <script src="js/ui/stats-view.js"></script>
     <script src="js/ui/chart.js"></script>
     <script src="js/ui/seasons.js"></script>
     <script src="js/ui/race-form.js"></script>

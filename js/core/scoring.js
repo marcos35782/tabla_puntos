@@ -196,6 +196,7 @@
                 date: race.date,
                 participated: !!res,
                 position: res ? res.position : null,
+                grid: res && race.grid ? race.grid[driverId] || null : null,
                 dnf: res ? !!res.dnf : false,
                 bestLap: res && res.bestLap ? res.bestLap : null,
                 points: pts,
@@ -225,7 +226,8 @@
             pointsSystem: [...(state.pointsSystem || [])],
             standings,
             constructors: calculateConstructors(standings).map(t => ({ name: t.name, color: t.color, points: t.points, wins: t.wins })),
-            races: JSON.parse(JSON.stringify(state.races || [])),
+            // Sin los tiempos vuelta a vuelta para no inflar el archivo (el Salón de la Fama no los usa)
+            races: (state.races || []).map(({ lapTimes, lapCuts, ...r }) => JSON.parse(JSON.stringify(r))),
             drivers: (state.drivers || []).map(d => ({ id: d.id, name: d.name, team: d.team, color: d.color, number: d.number ?? null })),
             ...extra
         };

@@ -42,8 +42,10 @@ test('historial: Ronda 1 Road America con puntos, VR y tiempos', () => {
     assert.ok(r1, 'no se encontró la tarjeta de la Ronda 1');
     assert.match(r1, /VR: Antsaws 2:38\.018/);
     assert.match(r1, /Pole: Antsaws 2:38\.501/);
-    assert.match(r1, /1º Antsaws VR P 2:38\.018 \+27/);
-    assert.match(r1, /2º Gaspar .*\+18/);
+    assert.match(r1, /1º Antsaws VR P = 2:38\.018 \+27/);   // largó 1º y llegó 1º
+    assert.match(r1, /2º Gaspar ▲1 .*\+18/);                 // largó 3º
+    assert.match(r1, /4º MarKE ▼2 /);                         // largó 2º
+    assert.match(r1, /Ritmo de carrera/);
 });
 
 test('historial: de la ronda más reciente a la primera, con las pendientes en su lugar', () => {
@@ -91,4 +93,12 @@ test('sin data/tournament.js la página arranca en modo local con datos demo', (
     assert.equal(App.store.mode, 'local');
     assert.match(els['data-source-label'].textContent, /este navegador/);
     assert.ok(nameOf(OFFICIAL.drivers[0].id));
+});
+
+test('pestaña Estadísticas: cara a cara, remontadas y récords con datos', () => {
+    const { els } = loadPage({ tournament: OFFICIAL });
+    assert.match(strip(els['stats-h2h'].innerHTML), /Carrera .*Clasificación .*Mejor vuelta/);
+    assert.match(strip(els['stats-comebacks'].innerHTML), /Mejores remontadas/);
+    const recs = strip(els['stats-records'].innerHTML);
+    assert.match(recs, /GP de Road America .*Mazda MX5 Cup .*2:38\.018 Antsaws/);
 });

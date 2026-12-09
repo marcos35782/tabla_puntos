@@ -104,4 +104,39 @@ function findPole(qualifySession) {
     return valid.length ? { guid: valid[0].DriverGuid, time: valid[0].BestLap } : null;
 }
 
-module.exports = { INVALID_LAP, parseSessionFilename, trackIdFrom, parseRace, findFastestLap, findPole };
+/**
+ * Orden de la clasificación (grilla de largada): mejor vuelta válida primero.
+ * Los que no marcaron tiempo van al final, en el orden en que figuran.
+ * @returns {Array<{ guid, time }>}
+ */
+function qualifyingOrder(qualifySession) {
+    if (!qualifySession) return [];
+    const entries = (qualifySession.Result || []).filter((r) => r.DriverGuid && r.DriverName && r.DriverName.trim());
+    const timed = entries.filter((r) => r.BestLap > 0 && r.BestLap < INVALID_LAP).sort((a, b) => a.BestLap - b.BestLap);
+    const untimed = entries.filter((r) => !(r.BestLap > 0 && r.BestLap < INVALID_LAP));
+    return [...timed, ...untimed].map((r) => ({ guid: r.DriverGuid, time: r.BestLap < INVALID_LAP ? r.BestLap : null }));
+}
+
+/** Vueltas de cada piloto en orden: { guid: [{ time, cuts }] } */
+function lapsPerDriver(session) {
+    const map = {};
+    for (const lap of session.Laps || []) {
+        if (!(lap.LapTime > 0)) continue;
+        (map[lap.DriverGuid] = map[lap.DriverGuid] || []).push({ time: lap.LapTime, cuts: lap.Cuts || 0 });
+    }
+    return map;
+}
+
+/** Auto más usado en la sesión (ej: "ks_mazda_mx5_cup"). */
+function mainCarModel(session) {
+    const count = {};
+    for (const lap of session.Laps || []) if (lap.CarModel) count[lap.CarModel] = (count[lap.CarModel] || 0) + 1;
+    if (!Object.keys(count).length) for (const c of session.Cars || []) if (c.Model) count[c.Model] = (count[c.Model] || 0) + 1;
+    const best = Object.entries(count).sort((a, b) => b[1] - a[1])[0];
+    return best ? best[0] : null;
+}
+
+module.exports = {
+    INVALID_LAP, parseSessionFilename, trackIdFrom, parseRace, findFastestLap, findPole,
+    qualifyingOrder, lapsPerDriver, mainCarModel,
+};

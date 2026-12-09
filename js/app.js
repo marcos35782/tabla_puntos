@@ -43,6 +43,7 @@
         App.views.standings.render(state, d);
         App.views.history.render(state, d, isAdmin);
         App.views.seasons.render(state, d, isAdmin);
+        App.views.stats.render(state, d);
         App.admin.render(state);
         if (currentTab === 'chart') App.views.chart.render(state, d);
     }

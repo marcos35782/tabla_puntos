@@ -4,6 +4,19 @@ Sitio estático que publica la clasificación del campeonato. Los resultados sal
 archivos JSON del servidor de Assetto Corsa: posiciones, DNF, pole, vuelta rápida y tiempos.
 Cada push a `main` recalcula todo, corre los tests y publica en GitHub Pages.
 
+## Qué muestra la página
+
+- **Clasificación** de pilotos y constructores, con podio y flechas de posición.
+- **Carreras**: resultados, pole y vuelta rápida con tiempos, posiciones ganadas/perdidas y
+  botón **Ritmo de carrera** (gráfico vuelta a vuelta, mejor ritmo y piloto más constante).
+- **Evolución** de puntos y posiciones en el campeonato.
+- **Estadísticas**: cara a cara entre dos pilotos, remontadas (largada vs. llegada) y récords de pista
+  de todas las temporadas.
+- **Salón de la Fama** con las temporadas cerradas.
+
+Todo sale de los JSON de Assetto Corsa: la grilla de largada se toma del QUALIFY y los tiempos por
+vuelta del RACE.
+
 ## Panel conectado a GitHub (recomendado)
 
 Desde el **Modo Admin** de la página (mejor en la PC) podés hacer todo sin entrar a GitHub:
@@ -73,6 +86,7 @@ js/core/                   Lógica sin DOM
   scoring.js               Motor de puntos ÚNICO: lo usan la web, el build y los tests
   store.js                 Estado: carga, migración, borradores, acciones
   github.js                Cliente de la API de GitHub (commits desde el panel)
+  stats.js                 Récords, remontadas, cara a cara y ritmo de carrera
   config.js, utils.js, sha256.js
 js/ui/                     Vistas (tabla, historial, gráfico, Salón de la Fama, ficha, admin)
 js/app.js                  Arranque y pestañas

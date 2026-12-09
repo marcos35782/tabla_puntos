@@ -45,6 +45,7 @@
             { id: 'standings', hash: 'clasificacion', label: 'Clasificación' },
             { id: 'history', hash: 'carreras', label: 'Carreras' },
             { id: 'chart', hash: 'evolucion', label: 'Evolución' },
+            { id: 'stats', hash: 'estadisticas', label: 'Estadísticas' },
             { id: 'seasons', hash: 'temporadas', label: 'Salón de la Fama' }
         ]
     };

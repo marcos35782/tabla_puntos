@@ -32,6 +32,7 @@
                     ${r.fastestLap ? '<span class="chip chip-purple" title="Vuelta rápida">VR</span>' : ''}
                 </div>
                 <div class="flex items-center gap-3 shrink-0">
+                    ${r.grid ? `<span class="text-[11px] text-gray-500" title="Posición de largada">L${r.grid}º</span>${!r.dnf ? App.views.stats.gainBadge(r.grid - r.position) : ''}` : ''}
                     ${r.bestLap ? `<span class="hidden sm:inline font-mono text-[11px] text-gray-500">${formatLapTime(r.bestLap)}</span>` : ''}
                     ${result}
                     <span class="font-mono w-12 text-right ${r.points ? 'text-gray-200' : 'text-gray-600'}">+${r.points}</span>

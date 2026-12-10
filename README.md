@@ -28,6 +28,14 @@ Para que "¿quién puede ser campeón?" se calcule solo, cargá `totalRounds` (f
   con él contra su rival más cercano.
 - **Aviso de resultados nuevos**: con la página abierta, cada 3 minutos (y al volver a la pestaña) se
   fija si se publicó algo nuevo y muestra un botón **Actualizar**.
+- **Reglamento** (pestaña propia): los puntos, extras y desempates se arman solos con la configuración;
+  el texto escrito está en `config/rules.md` y se edita desde Admin → Torneo.
+- **Comisario**: con su propio PIN ve los incidentes de cada carrera (con la vuelta estimada) y propone
+  sanciones por link; el admin las confirma.
+- **Control al subir resultados**: avisa si hay pilotos no inscriptos, si la fecha parece repetida,
+  vueltas sospechosas, muchos cortes o pilotos sin vueltas.
+- **Deshacer publicaciones**: Admin → Datos → Últimas publicaciones. Vuelve los archivos de esa publicación
+  a como estaban (no lo hace si después se cambiaron los mismos archivos).
 - **Vista previa al compartir el link** (WhatsApp, Discord…): imagen con el top 3 y el auto del
   líder, más un texto con los puntos. Se regenera en cada publicación.
 

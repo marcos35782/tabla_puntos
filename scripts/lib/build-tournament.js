@@ -175,6 +175,15 @@ function buildTournament({ rawDir, championship, drivers, rawRoot, configDir }) 
         return snapshotSeason(past, { id: `season_${arch.season}`, season: arch.season, archivedAt: arch.archivedAt || null });
     }).filter(Boolean);
 
+    // Reglamento: lo escrito (config/rules.md, opcional) y lo que sale de la configuración
+    const rulesFile = configDir && path.join(configDir, 'rules.md');
+    const rules = {
+        text: rulesFile && fs.existsSync(rulesFile) ? fs.readFileSync(rulesFile, 'utf8') : '',
+        fastestLapBonus: !!championship.fastestLapBonus,
+        poleBonus: !!championship.poleBonus,
+        dnfMinLapsPct: championship.dnfMinLapsPct ?? 0.5
+    };
+
     return {
         title: championship.title,
         season: championship.season,
@@ -185,6 +194,7 @@ function buildTournament({ rawDir, championship, drivers, rawRoot, configDir }) 
         pendingRounds,
         warnings,
         pastSeasons,
+        rules,
     };
 }
 

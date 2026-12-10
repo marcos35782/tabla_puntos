@@ -608,7 +608,7 @@
     function tournamentSection(state) {
         if (App.store.isPipeline) {
             const rules = App.ghPanel.isConnected() ? App.ghPanel.championshipForm(state) : pipelineTournamentInfo(state);
-            return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${rules}${pinForm()}</div>`;
+            return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${rules}${pinForm()}${rulesTextForm(state)}</div>`;
         }
         const s = settings();
         const presets = cfg.POINTS_PRESETS.map(p => `<button type="button" data-action="points-preset" data-id="${p.id}" class="chip-lg chip-gray hover:text-white">${p.label}</button>`).join('');
@@ -636,8 +636,31 @@
             </div>
 
             ${pinForm()}
+            ${rulesTextForm(state)}
         </div>`;
     }
+
+    /** Reglamento escrito (pestaña Reglamento). En modo automático se guarda en config/rules.md. */
+    function rulesTextForm(state) {
+        const pipeline = App.store.isPipeline;
+        const can = !pipeline || App.ghPanel.isConnected();
+        return `
+        <form data-submit="rules-text-save" class="card-inset p-4 space-y-3 lg:col-span-2">
+            <h3 class="section-title">Reglamento escrito</h3>
+            <p class="text-xs text-gray-400">Lo que se ve en la pestaña Reglamento (los puntos y desempates se arman solos).
+            Formato: <code>## Título</code> para secciones, <code>- </code> para listas y <code>**texto**</code> para negrita.</p>
+            <textarea name="text" rows="14" class="input font-mono text-xs leading-relaxed" ${can ? '' : 'readonly'}>${escapeHTML((state.rules && state.rules.text) || '')}</textarea>
+            ${can ? `<button type="submit" class="btn btn-primary btn-sm">${pipeline ? 'Guardar en GitHub' : 'Guardar reglamento'}</button>`
+                  : '<p class="text-xs text-amber-300">Conectá GitHub en Admin → Datos para poder editarlo.</p>'}
+        </form>`;
+    }
+
+    App.ui.onSubmit('rules-text-save', async form => {
+        const text = form.text.value.replace(/\r\n/g, '\n').trimEnd() + '\n';
+        if (!App.store.isPipeline) return App.ui.report(App.store.setRulesText(text), 'Reglamento guardado.');
+        await App.ghPanel.commitWith('Guardando el reglamento', async () => [{ path: 'config/rules.md', text }],
+            'Panel: actualizar reglamento escrito', 'el reglamento');
+    });
 
     App.ui.onSubmit('title-save', form => App.ui.report(App.store.setTitle(form.title.value), 'Nombre actualizado.'));
     App.ui.onSubmit('points-save', form => App.ui.report(App.store.setPointsSystem(form.points.value.split(',')), 'Sistema de puntos actualizado y tabla recalculada.'));
@@ -673,6 +696,7 @@
         return `
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             ${App.ghPanel.connectionCard()}
+            ${connected ? App.ghPanel.historyCard() : ''}
             <div class="card-inset p-4 space-y-3 lg:col-span-2 ${dirty ? 'border-amber-500/50' : ''}">
                 <h3 class="section-title">Guardar cambios de pilotos</h3>
                 <p class="text-xs text-gray-300 leading-relaxed">

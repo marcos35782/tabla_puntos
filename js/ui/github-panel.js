@@ -202,7 +202,7 @@
 
     async function readUpload(file) {
         const buf = new Uint8Array(await file.arrayBuffer());
-        const item = { name: file.name, base64: App.github.bytesToBase64(buf), meta: null, trackId: '', drivers: 0, error: '' };
+        const item = { name: file.name, base64: App.github.bytesToBase64(buf), meta: null, trackId: '', drivers: 0, error: '', check: null };
         const m = SESSION_RE.exec(file.name);
         if (!m) {
             item.error = 'El nombre no tiene el formato de Assetto Corsa (AAAA_M_D_H_m_TIPO.json).';
@@ -213,12 +213,42 @@
         try {
             const json = JSON.parse(new TextDecoder().decode(buf).replace(/^﻿/, ''));
             item.trackId = trackIdFrom(json.TrackName);
-            item.drivers = (json.Result || []).filter(r => r.DriverName && r.DriverName.trim()).length;
+            const entrants = (json.Result || []).filter(r => r.DriverName && r.DriverName.trim());
+            item.drivers = entrants.length;
+            if (json.Type && String(json.Type).toUpperCase() !== item.meta.type) {
+                item.error = `El archivo dice ${item.meta.type} en el nombre pero adentro es una sesión ${String(json.Type).toUpperCase()}.`;
+            }
+            item.check = sessionCheck(json, entrants);
         } catch (e) {
             item.error = 'No es un JSON válido.';
         }
         return item;
     }
+
+    /**
+     * Revisión de un archivo antes de publicarlo: pilotos, vueltas y cortes.
+     * Devuelve { entrants: [{ guid, name }], noLaps: [nombres], fast: [{ name, time, pct }], cuts: [{ name, cuts }] }.
+     */
+    function sessionCheck(json, entrants) {
+        const laps = {};
+        for (const l of json.Laps || []) (laps[l.DriverGuid] = laps[l.DriverGuid] || []).push(l);
+        const nameOf = g => { const r = entrants.find(e => e.DriverGuid === g); return r ? r.DriverName.trim() : g; };
+        const noLaps = entrants.filter(r => !(laps[r.DriverGuid] || []).length).map(r => r.DriverName.trim());
+        // Mejor vuelta limpia (sin cortes) de cada uno
+        const best = Object.entries(laps)
+            .map(([g, list]) => ({ g, t: Math.min(...list.filter(l => !l.Cuts && l.LapTime > 0).map(l => l.LapTime)) }))
+            .filter(x => Number.isFinite(x.t))
+            .sort((a, b) => a.t - b.t);
+        // Vuelta sospechosa: la mejor de alguien es 3% (o más) más rápida que la de cualquier otro
+        const fast = best.length >= 3 && best[0].t < best[1].t * 0.97
+            ? [{ name: nameOf(best[0].g), time: best[0].t, pct: Math.round((1 - best[0].t / best[1].t) * 1000) / 10 }] : [];
+        const cuts = Object.entries(laps)
+            .map(([g, list]) => ({ name: nameOf(g), cuts: list.reduce((n, l) => n + (l.Cuts || 0), 0) }))
+            .filter(x => x.cuts >= 5);
+        return { entrants: entrants.map(r => ({ guid: r.DriverGuid, name: r.DriverName.trim() })), noLaps, fast, cuts };
+    }
+
+    const lapClock = ms => `${Math.floor(ms / 60000)}:${((ms % 60000) / 1000).toFixed(3).padStart(6, '0')}`;
 
     /** Si la pista ya existe en el campeonato (ej: una fecha pendiente), reutiliza su carpeta y nombre. */
     function suggestFor(trackId) {
@@ -249,7 +279,28 @@
         const warnings = [];
         if (uploadFiles.length && !types.has('RACE')) warnings.push('No hay archivo RACE: la fecha va a quedar pendiente hasta que lo subas.');
         if (uploadFiles.length && !types.has('QUALIFY') && !uploadSuggest.existing) warnings.push('No hay archivo QUALIFY: no se va a poder calcular la pole.');
-        return { errors, warnings };
+
+        // Revisión del contenido
+        const state = App.store.state;
+        const known = new Set(state.drivers.flatMap(d => d.guids || []));
+        const unknown = new Map();
+        for (const f of uploadFiles) for (const e of (f.check ? f.check.entrants : [])) if (e.guid && !known.has(e.guid)) unknown.set(e.guid, e.name);
+        if (unknown.size) {
+            warnings.push(`Pilotos que no están inscriptos: ${[...unknown.values()].join(', ')}. Se van a sumar como pilotos nuevos (después los podés editar en Pilotos).`);
+        }
+        const trackId = (uploadFiles.find(f => f.trackId) || {}).trackId;
+        const raceFile = uploadFiles.find(f => f.meta && f.meta.type === 'RACE' && !f.error);
+        if (raceFile && trackId) {
+            const dup = state.races.find(r => r.trackId === trackId && r.date === raceFile.meta.date);
+            if (dup) warnings.push(`Parece repetida: ya hay una carrera en ${dup.circuit} el ${formatDate(dup.date)}. Si es la misma, no la subas de nuevo.`);
+        }
+        if (raceFile && raceFile.check) {
+            const c = raceFile.check;
+            if (c.noLaps.length) warnings.push(`Sin ninguna vuelta en la carrera (no largó o se desconectó): ${c.noLaps.join(', ')}.`);
+            for (const x of c.fast) warnings.push(`Vuelta sospechosa de ${x.name}: ${lapClock(x.time)}, ${x.pct}% más rápida que la mejor de cualquier otro. Revisala por si hubo un atajo.`);
+            for (const x of c.cuts) warnings.push(`${x.name} tuvo ${x.cuts} cortes de pista en la carrera.`);
+        }
+        return { errors, warnings, reviewed: uploadFiles.some(f => f.check) };
     }
 
     function uploadCard(state) {
@@ -261,7 +312,7 @@
                 <button type="button" data-action="admin-section" data-id="data" class="btn btn-ghost btn-sm">Ir a conectar</button>
             </div>`;
         }
-        const { errors, warnings } = uploadValidation();
+        const { errors, warnings, reviewed } = uploadValidation();
         const rows = uploadFiles.map(f => `
             <div class="flex items-center justify-between gap-2 text-xs bg-f1-bg/70 rounded-lg px-3 py-2">
                 <div class="min-w-0">
@@ -285,6 +336,7 @@
                 <div class="space-y-1.5">${rows}</div>
                 ${errors.map(e => `<div class="banner banner-red text-xs">${escapeHTML(e)}</div>`).join('')}
                 ${warnings.map(w => `<div class="banner banner-amber text-xs">${escapeHTML(w)}</div>`).join('')}
+                ${reviewed && !errors.length && !warnings.length ? '<div class="banner banner-green text-xs">✓ Revisado: los pilotos están inscriptos, no está repetida y las vueltas son normales.</div>' : ''}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
                         <label class="field-label">Carpeta</label>
@@ -516,9 +568,65 @@
         return commit;
     }
 
+    // ------------------------------------------------------------------
+    // Deshacer una publicación hecha desde el panel
+    // ------------------------------------------------------------------
+    const UNDOABLE = /^(Resultados:|Panel:|Foto del auto|Quitar foto del auto|Cerrar temporada)/;
+    let history = null;          // null = sin cargar; [] = cargado
+    let historyError = '';
+
+    function historyCard() {
+        const rows = (history || []).map(c => {
+            const title = c.message.split('\n')[0];
+            const canUndo = UNDOABLE.test(title);
+            const when = c.date ? new Date(c.date).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+            return `
+            <div class="flex items-center gap-2 text-xs bg-f1-bg/70 rounded-lg px-3 py-2">
+                <div class="min-w-0 flex-1">
+                    <div class="text-gray-200 truncate" title="${escapeHTML(title)}">${escapeHTML(title)}</div>
+                    <div class="text-gray-500">${escapeHTML(when)}${canUndo ? '' : ' · cambio de la página (no se deshace desde acá)'}</div>
+                </div>
+                ${canUndo ? `<button type="button" data-action="gh-undo" data-sha="${c.sha}" data-title="${escapeHTML(title)}" class="btn btn-ghost btn-sm shrink-0" ${busy ? 'disabled' : ''}>Deshacer</button>` : ''}
+            </div>`;
+        }).join('');
+        return `
+        <div class="card-inset p-4 space-y-3 lg:col-span-2">
+            <div class="flex items-center justify-between gap-2">
+                <h3 class="section-title">Últimas publicaciones</h3>
+                <button type="button" data-action="gh-history" class="btn btn-ghost btn-sm">${history ? 'Actualizar' : 'Ver'}</button>
+            </div>
+            <p class="text-xs text-gray-400">Si se subió algo mal, deshacelo acá: la página vuelve a como estaba antes de esa publicación.</p>
+            ${historyError ? `<div class="banner banner-red text-xs">${escapeHTML(historyError)}</div>` : ''}
+            ${history ? (rows || '<p class="text-xs text-gray-500">No hay publicaciones.</p>') : ''}
+        </div>`;
+    }
+
+    ui.on('gh-history', async () => {
+        historyError = '';
+        const list = await run('Leyendo las publicaciones', () => client().listCommits(8));
+        if (list) history = list;
+        rerender();
+    });
+
+    ui.on('gh-undo', async el => {
+        const title = el.dataset.title;
+        const ok = await ui.confirm({
+            title: 'Deshacer publicación',
+            message: `¿Deshacer "${title}"? Los archivos de esa publicación vuelven a como estaban antes y la tabla se recalcula sola.`,
+            confirmText: 'Deshacer'
+        });
+        if (!ok) return;
+        const commit = await run('Deshaciendo', () => client().revertCommit(el.dataset.sha, `Deshacer: ${title}`));
+        if (commit) {
+            history = null;
+            ui.toast('Listo: en 1-2 minutos la página vuelve a como estaba.', 'success');
+            markPublishing('deshacer', commit);
+        }
+    });
+
     App.ghPanel = {
         get busy() { return busy; },
-        isConnected, connectionCard, uploadCard, championshipForm, publishingBanner, startWatcher, saveDrivers, commitWith
+        isConnected, connectionCard, uploadCard, championshipForm, publishingBanner, startWatcher, saveDrivers, commitWith, historyCard
     };
 
     // Si había una publicación en curso al recargar, se sigue esperando

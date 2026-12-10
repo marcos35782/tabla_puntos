@@ -253,3 +253,17 @@ test('comisario: su PIN solo abre el panel de incidentes, y la propuesta viaja p
     assert.deepEqual(JSON.parse(JSON.stringify(App.steward._codec.fromCode(App.steward._codec.toCode(p)))), p);
     void els;
 });
+
+test('reglamento: puntos armados con la configuración real y texto escrito', () => {
+    const { els, App } = loadPage({ tournament: OFFICIAL });
+    const text = strip(els['rules-container'].innerHTML);
+    assert.match(text, /1º 25 2º 18 3º 15/);
+    assert.match(text, /\+1 por la pole position/);
+    assert.match(text, /entre los 10 primeros/);
+    assert.match(text, /al menos el 50%/);
+    assert.match(text, /5 puntos de licencia/);
+    assert.match(text, /Conducta en pista/);
+    // Markdown mínimo y sin HTML inyectado
+    const html = App.views.rules.markdown('## Título\n- uno **fuerte**\n- dos\n\nTexto <script>x</script>');
+    assert.match(html, /<h3 class="rules-h">Título<\/h3><ul><li>uno <strong class="text-white">fuerte<\/strong><\/li><li>dos<\/li><\/ul><p>Texto &lt;script&gt;/);
+});

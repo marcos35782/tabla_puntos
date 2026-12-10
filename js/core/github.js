@@ -140,7 +140,80 @@
             }
         }
 
-        return { verify, readText, commitFiles };
+        /** Últimos commits de la rama: [{ sha, message, date, author }]. */
+        async function listCommits(perPage = 10) {
+            const list = await request('GET', `/repos/${repo}/commits?sha=${encodeURIComponent(branch)}&per_page=${perPage}`);
+            return (list || []).map(c => ({
+                sha: c.sha,
+                message: (c.commit && c.commit.message) || '',
+                date: c.commit && c.commit.author && c.commit.author.date,
+                author: (c.author && c.author.login) || (c.commit && c.commit.author && c.commit.author.name) || ''
+            }));
+        }
+
+        /** Un commit con sus archivos: { sha, message, parent, files: [{ filename, status, previous_filename }] }. */
+        async function getCommit(sha) {
+            const c = await request('GET', `/repos/${repo}/commits/${sha}`);
+            return {
+                sha: c.sha,
+                message: (c.commit && c.commit.message) || '',
+                parent: c.parents && c.parents[0] ? c.parents[0].sha : null,
+                files: (c.files || []).map(f => ({ filename: f.filename, status: f.status, previous_filename: f.previous_filename }))
+            };
+        }
+
+        /** Archivos que cambiaron entre dos commits. */
+        async function changedBetween(base, head) {
+            const cmp = await request('GET', `/repos/${repo}/compare/${base}...${head}`);
+            return (cmp.files || []).map(f => f.filename);
+        }
+
+        /** Contenido (base64) de un archivo en un commit dado. Devuelve null si no existía. */
+        async function readBase64At(path, ref) {
+            try {
+                const file = await request('GET', `/repos/${repo}/contents/${encPath(path)}?ref=${encodeURIComponent(ref)}`);
+                if (file.content && file.encoding === 'base64') return file.content.replace(/\s/g, '');
+                const blob = await request('GET', `/repos/${repo}/git/blobs/${file.sha}`);   // archivos grandes
+                return String(blob.content || '').replace(/\s/g, '');
+            } catch (e) {
+                if (e.status === 404) return null;
+                throw e;
+            }
+        }
+
+        /**
+         * Deshace un commit con un commit nuevo que devuelve sus archivos a como estaban antes.
+         * Si después alguien cambió esos mismos archivos, no lo hace (para no pisar cambios más nuevos).
+         */
+        async function revertCommit(sha, message) {
+            const target = await getCommit(sha);
+            if (!target.parent) throw new GitHubError('Ese cambio no se puede deshacer.', 0);
+            const ref = await request('GET', `/repos/${repo}/git/ref/heads/${encodeURIComponent(branch)}`);
+            const head = ref.object.sha;
+            const touched = target.files.flatMap(f => [f.filename, f.previous_filename].filter(Boolean));
+            if (head !== target.sha) {
+                const later = new Set(await changedBetween(target.sha, head));
+                const clash = touched.filter(p => later.has(p));
+                if (clash.length) {
+                    throw new GitHubError(`Después de esta publicación se volvieron a cambiar los mismos archivos (${clash.slice(0, 3).join(', ')}). Deshacé primero las más nuevas.`, 0);
+                }
+            }
+            const files = [];
+            for (const f of target.files) {
+                if (f.status === 'added') { files.push({ path: f.filename, delete: true }); continue; }
+                if (f.status === 'renamed') {
+                    files.push({ path: f.filename, delete: true });
+                    const old = await readBase64At(f.previous_filename, target.parent);
+                    if (old !== null) files.push({ path: f.previous_filename, base64: old });
+                    continue;
+                }
+                const before = await readBase64At(f.filename, target.parent);
+                files.push(before === null ? { path: f.filename, delete: true } : { path: f.filename, base64: before });
+            }
+            return commitFiles(files, message || `Deshacer: ${target.message.split('\n')[0]}`);
+        }
+
+        return { verify, readText, commitFiles, listCommits, getCommit, changedBetween, readBase64At, revertCommit };
     }
 
     return { createClient, GitHubError, utf8ToBase64, bytesToBase64, base64ToUtf8 };

@@ -127,6 +127,7 @@
         if (Number(s.totalRounds) > 0) out.totalRounds = Number(s.totalRounds);
         if (Array.isArray(s.pendingRounds)) out.pendingRounds = s.pendingRounds;
         if (Array.isArray(s.warnings)) out.warnings = s.warnings;
+        if (s.rules && typeof s.rules === 'object') out.rules = { ...s.rules, text: String(s.rules.text || '') };
         return out;
     }
 
@@ -434,6 +435,12 @@
     // ------------------------------------------------------------------
     // Acciones: torneo
     // ------------------------------------------------------------------
+    function setRulesText(text) {
+        return commit(s => {
+            s.rules = { ...(s.rules || {}), text: String(text || '').slice(0, 20000) };
+        });
+    }
+
     function setTitle(title) {
         return commit(s => {
             const t = String(title || '').trim();
@@ -583,7 +590,7 @@
         saveRace, deleteRace, moveRace,
         addDriver, updateDriver, setDriverActive, deleteDriver, moveDriver, setCarImage,
         addAdjustment, removeAdjustment, changeLicense,
-        setTitle, setPointsSystem, startNewSeason, deletePastSeason,
+        setTitle, setRulesText, setPointsSystem, startNewSeason, deletePastSeason,
         importState, resetDemo, exportJSON, exportTournamentJS, exportDriversConfig, markDraftCommitted, discardDraft, restoreStaleDraft,
         // expuesto para tests
         _migrate: migrate, _buildResults: buildResults

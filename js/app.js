@@ -45,6 +45,7 @@
         App.views.seasons.render(state, d, isAdmin);
         App.views.stats.render(state, d);
         App.views.garage.renderGrid(state, d);
+        if (App.views.rules) App.views.rules.render(state);
         App.admin.render(state);
         if (currentTab === 'chart') App.views.chart.render(state, d);
     }

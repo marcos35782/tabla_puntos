@@ -58,6 +58,26 @@ function fakeGitHub({ push = true, files = {}, conflictOnce = false } = {}) {
             head = body.sha;
             return json(200, {});
         }
+        // Historial (para deshacer)
+        const filesOf = t => trees[t] || {};
+        const diff = (fromTree, toTree) => {
+            const a = filesOf(fromTree), b = filesOf(toTree);
+            return [...new Set([...Object.keys(a), ...Object.keys(b)])]
+                .filter(p => a[p] !== b[p])
+                .map(p => ({ filename: p, status: a[p] === undefined ? 'added' : b[p] === undefined ? 'removed' : 'modified' }));
+        };
+        if (method === 'GET' && (m = /^\/repos\/o\/r\/commits\/(\w+)$/.exec(path))) {
+            const c = commits[m[1]];
+            return json(200, { sha: m[1], commit: { message: c.message || '' }, parents: c.parent ? [{ sha: c.parent }] : [],
+                files: c.parent ? diff(commits[c.parent].tree, c.tree) : [] });
+        }
+        if (method === 'GET' && (m = /^\/repos\/o\/r\/compare\/(\w+)\.\.\.(\w+)$/.exec(path))) {
+            return json(200, { files: diff(commits[m[1]].tree, commits[m[2]].tree) });
+        }
+        if (method === 'GET' && (m = /^\/repos\/o\/r\/contents\/(.+)\?ref=(\w+)$/.exec(path)) && commits[m[2]]) {
+            const content = filesOf(commits[m[2]].tree)[decodeURIComponent(m[1])];
+            return content === undefined ? json(404, { message: 'Not Found' }) : json(200, { content: Buffer.from(content).toString('base64'), encoding: 'base64' });
+        }
         return json(404, { message: `sin ruta ${method} ${path}` });
     }
 
@@ -103,4 +123,28 @@ test('readText: lee UTF-8 y devuelve null si no existe', async () => {
     assert.equal(await client.readText('config/championship.json'), '{"title":"Campeón ñ"}');
     assert.equal(await client.readText('no/existe.json'), null);
     assert.equal(base64ToUtf8(Buffer.from('árbol').toString('base64')), 'árbol');
+});
+
+test('revertCommit: deshace una publicación (archivo agregado se borra, modificado vuelve atrás)', async () => {
+    const gh = fakeGitHub({ files: { 'config/drivers.json': 'viejo', 'otro.txt': 'x' } });
+    const client = createClient({ repo: 'o/r', token: 'ok', fetch: gh.fetch });
+    const pub = await client.commitFiles([
+        { path: 'config/drivers.json', text: 'nuevo' },
+        { path: 'data/raw/s1/pista/2026_1_1_20_0_RACE.json', text: '{}' }
+    ], 'Resultados: GP de Prueba (RACE)');
+    await client.commitFiles([{ path: 'otro.txt', text: 'y' }], 'Panel: otra cosa');      // cambio posterior en otro archivo
+    await client.revertCommit(pub.sha, 'Deshacer: Resultados: GP de Prueba (RACE)');
+    assert.equal(gh.file('config/drivers.json'), 'viejo');
+    assert.equal(gh.file('data/raw/s1/pista/2026_1_1_20_0_RACE.json'), undefined);
+    assert.equal(gh.file('otro.txt'), 'y', 'no toca lo que se publicó después');
+    assert.equal(gh.headCommit().message, 'Deshacer: Resultados: GP de Prueba (RACE)');
+});
+
+test('revertCommit: no deshace si después se cambiaron los mismos archivos', async () => {
+    const gh = fakeGitHub({ files: { 'config/drivers.json': 'v1' } });
+    const client = createClient({ repo: 'o/r', token: 'ok', fetch: gh.fetch });
+    const pub = await client.commitFiles([{ path: 'config/drivers.json', text: 'v2' }], 'Panel: sanción');
+    await client.commitFiles([{ path: 'config/drivers.json', text: 'v3' }], 'Panel: otra sanción');
+    await assert.rejects(client.revertCommit(pub.sha), /Deshacé primero las más nuevas/);
+    assert.equal(gh.file('config/drivers.json'), 'v3');
 });

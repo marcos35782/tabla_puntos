@@ -30,7 +30,8 @@
             </div>`).join('');
         return `
             <div>
-                <h4 class="section-label">Logros</h4>
+                <h4 class="section-label ach-title"><span class="ach-medal" aria-hidden="true">🏅</span> Logros
+                    <span class="ach-count">${list.reduce((n, a) => n + a.count, 0)}</span></h4>
                 <div class="space-y-1.5">${items}</div>
             </div>`;
     }

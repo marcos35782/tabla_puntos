@@ -219,7 +219,7 @@ test('ficha y carreras: logros y piloto de la fecha', () => {
     App.views.driverModal.open('d_gaspar');
     const modal = strip(root.children[root.children.length - 1].innerHTML);
     assert.match(modal, /89 ▼1 Ver su carta de piloto/);
-    assert.match(modal, /Logros ✓ Carrera limpia Terminó sin ningún toque · Road America » Racha Victorias seguidas · 2 seguidas: Magione, Virginia/);
+    assert.match(modal, /🏅 Logros 2 ✨ Carrera limpia Terminó sin ningún toque · Road America 🔥 Racha Victorias seguidas · 2 seguidas: Magione, Virginia/);
     App.views.driverModal.open('d_bagna');
     assert.match(strip(root.children[root.children.length - 1].innerHTML), /Remontada Ganó 3 puestos o más desde la largada · Oulton Park \(del 4º al 1º\)/);
 });

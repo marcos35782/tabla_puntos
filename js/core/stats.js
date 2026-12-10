@@ -479,10 +479,10 @@
     }
 
     const ACHIEVEMENTS = [
-        { id: 'perfect', title: 'Carrera perfecta', desc: 'Pole, victoria y vuelta rápida', icon: '★' },
-        { id: 'comeback', title: 'Remontada', desc: 'Ganó 3 puestos o más desde la largada', icon: '↑' },
-        { id: 'clean', title: 'Carrera limpia', desc: 'Terminó sin ningún toque', icon: '✓' },
-        { id: 'streak', title: 'Racha', desc: 'Victorias seguidas', icon: '»' }
+        { id: 'perfect', title: 'Carrera perfecta', desc: 'Pole, victoria y vuelta rápida', icon: '🏆' },
+        { id: 'comeback', title: 'Remontada', desc: 'Ganó 3 puestos o más desde la largada', icon: '🚀' },
+        { id: 'clean', title: 'Carrera limpia', desc: 'Terminó sin ningún toque', icon: '✨' },
+        { id: 'streak', title: 'Racha', desc: 'Victorias seguidas', icon: '🔥' }
     ];
 
     /**

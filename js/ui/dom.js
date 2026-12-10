@@ -109,23 +109,38 @@
         wrap.addEventListener('mousedown', e => { if (e.target === wrap) closeModal(id); });
         document.getElementById('modal-root').appendChild(wrap);
         document.body.classList.add('overflow-hidden');
-        openModals.push({ id, onClose });
+        // Entrada en el historial: el botón "atrás" del celular cierra la ventana en vez de salir
+        let pushed = false;
+        try { history.pushState({ modal: id }, '', location.href); pushed = true; } catch (e) { /* sin historial */ }
+        openModals.push({ id, onClose, pushed });
         requestAnimationFrame(() => wrap.classList.add('modal-in'));
         const firstInput = wrap.querySelector('[autofocus], input:not([type=hidden]):not([type=checkbox]), select, textarea');
         if (firstInput && window.matchMedia('(pointer: fine)').matches) setTimeout(() => firstInput.focus(), 50);
         return wrap;
     }
 
-    function closeModal(id) {
+    let skipPop = 0;
+
+    function closeModal(id, { fromHistory = false } = {}) {
         const el = document.querySelector(`[data-modal="${id}"]`);
         const idx = openModals.findIndex(m => m.id === id);
         if (idx >= 0) {
             const [m] = openModals.splice(idx, 1);
             if (m.onClose) m.onClose();
+            // Cerrada con la X o tocando afuera: se saca su entrada del historial
+            if (m.pushed && !fromHistory && history.state && history.state.modal === id) {
+                skipPop++;
+                history.back();
+            }
         }
         if (el) el.remove();
         if (!openModals.length) document.body.classList.remove('overflow-hidden');
     }
+
+    window.addEventListener('popstate', () => {
+        if (skipPop) { skipPop--; return; }
+        if (openModals.length) closeModal(openModals[openModals.length - 1].id, { fromHistory: true });
+    });
 
     function closeTopModal() {
         if (openModals.length) closeModal(openModals[openModals.length - 1].id);

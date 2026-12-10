@@ -52,7 +52,7 @@
     // ------------------------------------------------------------------
     // Pestañas con hash en la URL (#clasificacion, #carreras, ...) para compartir links
     // ------------------------------------------------------------------
-    function goToTab(tabId, { updateHash = true } = {}) {
+    function goToTab(tabId, { updateHash = true, push = false } = {}) {
         const tab = cfg.TABS.find(t => t.id === tabId) || cfg.TABS[0];
         currentTab = tab.id;
 
@@ -70,7 +70,12 @@
         if (tab.id === 'chart') App.views.chart.render(App.store.state, derived());
         else App.views.chart.destroy();
 
-        if (updateHash && location.hash !== `#${tab.hash}`) history.replaceState(null, '', `#${tab.hash}`);
+        if (updateHash && location.hash !== `#${tab.hash}`) {
+            // Al tocar una pestaña queda en el historial, así "atrás" vuelve a la anterior
+            if (push) history.pushState(null, '', `#${tab.hash}`);
+            else history.replaceState(null, '', `#${tab.hash}`);
+        }
+        if (App.nav) App.nav.update();
     }
 
     function tabFromHash() {
@@ -79,7 +84,12 @@
         return tab ? tab.id : 'standings';
     }
 
-    App.ui.on('tab', el => goToTab(el.dataset.tab));
+    App.ui.on('tab', el => {
+        if (el.dataset.tab !== currentTab) {
+            goToTab(el.dataset.tab, { push: true });
+            if (App.nav) App.nav.pushed();
+        }
+    });
 
     // Acciones de carreras desde el historial
     App.ui.on('race-delete', async el => {
@@ -107,12 +117,16 @@
         App.admin.restoreSession();
         App.ui.bindDelegation();
         App.store.subscribe(render);
-        window.addEventListener('hashchange', () => goToTab(tabFromHash(), { updateHash: false }));
+        window.addEventListener('hashchange', () => {
+            if (App.nav) App.nav.popped();
+            goToTab(tabFromHash(), { updateHash: false });
+        });
         App.ui.setText('app-version', `v${cfg.APP_VERSION}`);
         render();
         goToTab(tabFromHash(), { updateHash: false });
         document.documentElement.classList.add('app-ready');
         if (App.updates) App.updates.start();
+        if (App.nav) App.nav.start();
     }
 
     App.app = { render, derived, goToTab, get currentTab() { return currentTab; } };

@@ -43,11 +43,13 @@
             <button type="button" data-action="update-dismiss" class="update-close" aria-label="Cerrar"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2.5" d="M6 6l12 12M18 6L6 18"/></svg></button>`;
         document.body.appendChild(el);
         requestAnimationFrame(() => el.classList.add('is-in'));
+        if (App.nav) App.nav.update();
     }
 
     function hide() {
         const el = document.getElementById('update-notice');
         if (el) el.remove();
+        if (App.nav) App.nav.update();
     }
 
     async function check(force) {

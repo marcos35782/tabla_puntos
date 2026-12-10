@@ -165,7 +165,7 @@ test('aviso de resultados nuevos: aparece solo si hay una versión más nueva pu
     ctx.document.hidden = false;
 
     await App.updates.check(true);
-    assert.equal(ctx.document.body.children.length, 0, 'con la misma versión no hay aviso');
+    assert.ok(!ctx.document.body.children.some(c => c.id === 'update-notice'), 'con la misma versión no hay aviso');
 
     const extra = { ...OFFICIAL.races[0], id: 'nueva', round: 99, circuit: 'Monza' };
     served = { ...OFFICIAL, generatedAt: '2999-01-01T00:00:00.000Z', races: [...OFFICIAL.races, extra] };
@@ -222,4 +222,15 @@ test('ficha y carreras: logros y piloto de la fecha', () => {
     assert.match(modal, /🏅 Logros 2 ✨ Carrera limpia Terminó sin ningún toque · Road America 🔥 Racha Victorias seguidas · 2 seguidas: Magione, Virginia/);
     App.views.driverModal.open('d_bagna');
     assert.match(strip(root.children[root.children.length - 1].innerHTML), /Remontada Ganó 3 puestos o más desde la largada · Oulton Park \(del 4º al 1º\)/);
+});
+
+test('navegación rápida: Atrás, Inicio y Arriba aparecen solo cuando sirven', () => {
+    const { App, ctx } = loadPage({ tournament: OFFICIAL });
+    const nav = ctx.document.body.children.find(c => c.id === 'quick-nav');
+    assert.ok(nav, 'la barrita existe');
+    assert.match(nav.innerHTML, /data-action="nav-back"[\s\S]*data-action="nav-home"[\s\S]*data-action="nav-top"/);
+    assert.equal(App.app.currentTab, 'standings');
+    App.app.goToTab('history', { push: true });
+    App.nav.pushed();
+    assert.equal(App.app.currentTab, 'history');
 });

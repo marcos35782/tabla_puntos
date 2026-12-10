@@ -139,9 +139,11 @@ const savePNG = (dataURL, file) => fs.writeFileSync(file, Buffer.from(dataURL.sp
 
 async function prepare(siteDir, outDir) {
     const current = readJSON(path.join(ROOT, 'data', 'tournament.json'));
-    const live = await published();
+    // Prueba manual (Actions → Run workflow → probar Discord): se avisa la última fecha aunque ya esté publicada
+    const test = !!process.env.DISCORD_TEST;
+    const live = test ? { races: current.races.slice(0, -1) } : await published();
     if (!live) return console.log('Discord: no se pudieron leer los resultados publicados; no se avisa nada.');
-    const races = newRaces(current, live);
+    const races = test ? current.races.slice().sort((a, b) => a.round - b.round).slice(-1) : newRaces(current, live);
     if (!races.length) return console.log('Discord: no hay fechas nuevas.');
     console.log(`Discord: fechas nuevas → ${races.map(r => r.circuit).join(', ')}`);
     const images = await renderImages(siteDir, races.map(r => r.id));

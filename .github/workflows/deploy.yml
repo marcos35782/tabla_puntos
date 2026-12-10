@@ -9,6 +9,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch: # permite correrlo a mano desde la pestaña Actions
+    inputs:
+      probar_discord:
+        description: 'Mandar a Discord el aviso de la última fecha (para probar el webhook)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -56,6 +61,8 @@ jobs:
             || echo "::warning::No se pudo generar og.png"
 
       - name: Preparar aviso de Discord (solo si entró una fecha nueva)
+        env:
+          DISCORD_TEST: ${{ inputs.probar_discord && '1' || '' }}
         run: node scripts/discord.js prepare _site dist/discord || echo "::warning::No se pudo preparar el aviso de Discord"
 
       - uses: actions/upload-artifact@v4

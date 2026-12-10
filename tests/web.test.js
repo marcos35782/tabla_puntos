@@ -202,5 +202,24 @@ test('cartas de piloto: botón en la Parrilla y en la ficha', () => {
     const order = [...html.matchAll(/data-action="card-open" data-id="([^"]+)"/g)].map(m => m[1]);
     // ordenadas por puntaje de carta
     assert.deepEqual(order, ['d_antsaws', 'd_gaspar', 'd_bagna', 'd_marke', 'd_kiwi', 'd_peluca', 'd_nauta']);
-    assert.match(strip(html), /86 3º 35 MarKE El Mango 94 RIT 89 CLA 81 CON 86 LIM 75 REM/);
+    assert.match(strip(html), /86 = 3º 35 MarKE El Mango 94 RIT 89 CLA 81 CON 86 LIM 75 REM/);
+    // la primera es la carta dorada del piloto de la última fecha
+    assert.match(html, /^\s*<button type="button" data-action="card-open-race" data-race="[^"]+" class="pcard pcard-gold/);
+    assert.match(strip(html), /Tsukuba 91 Piloto de la fecha .*Antsaws 1º · Pole · V\. rápida · 2 toques/);
+    assert.match(strip(html), /87 ▼2 5º Bagna/);
+    assert.match(strip(html), /71 ▲2 7º Peluca/);
+});
+
+test('ficha y carreras: logros y piloto de la fecha', () => {
+    const { els, App, ctx } = loadPage({ tournament: OFFICIAL });
+    const hist = strip(els['races-history-container'].innerHTML);
+    assert.match(hist, /Piloto de la fecha: Antsaws 91/);
+    assert.match(hist, /Piloto de la fecha: Bagna 90/);
+    const root = ctx.document.getElementById('modal-root');
+    App.views.driverModal.open('d_gaspar');
+    const modal = strip(root.children[root.children.length - 1].innerHTML);
+    assert.match(modal, /89 ▼1 Ver su carta de piloto/);
+    assert.match(modal, /Logros ✓ Carrera limpia Terminó sin ningún toque · Road America » Racha Victorias seguidas · 2 seguidas: Magione, Virginia/);
+    App.views.driverModal.open('d_bagna');
+    assert.match(strip(root.children[root.children.length - 1].innerHTML), /Remontada Ganó 3 puestos o más desde la largada · Oulton Park \(del 4º al 1º\)/);
 });

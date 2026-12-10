@@ -7,6 +7,15 @@
     const { escapeHTML, formatDate, formatLapTime } = App.utils;
     const C = App.components;
 
+    /** Chip del piloto de la fecha: abre su carta dorada con los números de esa carrera. */
+    function potdChip(race, state) {
+        const best = App.stats.raceOfTheDay(state, race.id);
+        const d = best && state.drivers.find(x => x.id === best.driverId);
+        if (!d) return '';
+        return `<button type="button" data-action="card-open-race" data-race="${race.id}" class="chip-lg chip-potd" title="Ver la carta del piloto de la fecha">
+            🏅 Piloto de la fecha: <strong>${escapeHTML(d.name)}</strong> <span class="font-bold">${best.rating.overall}</span></button>`;
+    }
+
     function raceCard(race, state, isAdmin, total, records) {
         const byId = id => state.drivers.find(d => d.id === id);
         const fl = byId(race.fastestLapDriverId);
@@ -57,6 +66,7 @@
             </header>
             <div class="flex flex-wrap gap-2 text-xs">
                 ${records.has(race.id) ? '<span class="chip-lg chip-purple" title="Récord de pista vigente">🏆 Récord de pista</span>' : ''}
+                ${potdChip(race, state)}
                 <span class="chip-lg chip-purple">⏱ VR: <strong>${fl ? escapeHTML(fl.name) : '—'}</strong>${race.fastestLapTime ? ` <span class="font-mono opacity-80">${formatLapTime(race.fastestLapTime)}</span>` : ''}${race.flBonus ? '' : ' <span class="opacity-60">(sin punto)</span>'}</span>
                 <span class="chip-lg chip-amber">⚡ Pole: <strong>${pole ? escapeHTML(pole.name) : '—'}</strong>${race.poleTime ? ` <span class="font-mono opacity-80">${formatLapTime(race.poleTime)}</span>` : ''}${race.poleBonus ? '' : ' <span class="opacity-60">(sin punto)</span>'}</span>
                 ${race.raceLaps ? `<span class="chip-lg chip-gray">${race.raceLaps} vueltas</span>` : ''}

@@ -443,8 +443,97 @@
         return out;
     }
 
+    /** Carreras en orden de fecha (las más viejas primero). */
+    function chronological(state) {
+        return (state.races || []).slice().sort((a, b) => (a.round || 0) - (b.round || 0));
+    }
+
+    /**
+     * Piloto de la fecha: la carta con los números de UNA carrera.
+     * Si empatan, gana el que terminó más adelante. Devuelve { driverId, rating, ranking } o null.
+     */
+    function raceOfTheDay(state, raceId) {
+        const race = (state.races || []).find(r => r.id === raceId);
+        if (!race || !(race.results || []).length) return null;
+        const ratings = driverRatings({ ...state, races: [race] });
+        const pos = id => { const r = race.results.find(x => x.driverId === id); return r && !r.dnf ? r.position : 99; };
+        const ranking = Object.entries(ratings)
+            .map(([driverId, rating]) => ({ driverId, rating }))
+            .sort((a, b) => b.rating.overall - a.rating.overall || pos(a.driverId) - pos(b.driverId));
+        return ranking.length ? { driverId: ranking[0].driverId, rating: ranking[0].rating, ranking } : null;
+    }
+
+    /**
+     * Cuánto cambió cada carta con la última carrera: { [driverId]: diferencia }.
+     * Se calcula solo, comparando la temporada completa contra la temporada sin la última fecha.
+     * Un piloto que se estrenó en la última fecha queda como 'new'.
+     */
+    function ratingTrend(state) {
+        const races = chronological(state);
+        if (races.length < 2) return {};
+        const now = driverRatings({ ...state, races });
+        const before = driverRatings({ ...state, races: races.slice(0, -1) });
+        const out = {};
+        for (const id of Object.keys(now)) out[id] = before[id] ? now[id].overall - before[id].overall : 'new';
+        return out;
+    }
+
+    const ACHIEVEMENTS = [
+        { id: 'perfect', title: 'Carrera perfecta', desc: 'Pole, victoria y vuelta rápida', icon: '★' },
+        { id: 'comeback', title: 'Remontada', desc: 'Ganó 3 puestos o más desde la largada', icon: '↑' },
+        { id: 'clean', title: 'Carrera limpia', desc: 'Terminó sin ningún toque', icon: '✓' },
+        { id: 'streak', title: 'Racha', desc: 'Victorias seguidas', icon: '»' }
+    ];
+
+    /**
+     * Logros de cada piloto en la temporada: { [driverId]: [{ id, title, desc, icon, count, races: [{ id, circuit, detail }] }] }.
+     * La racha cuenta 2 o más victorias en fechas seguidas.
+     */
+    function achievements(state) {
+        const out = {};
+        const add = (driverId, id, race, detail) => {
+            const list = (out[driverId] = out[driverId] || []);
+            let a = list.find(x => x.id === id);
+            if (!a) {
+                a = { ...ACHIEVEMENTS.find(x => x.id === id), count: 0, races: [] };
+                list.push(a);
+            }
+            a.count++;
+            a.races.push({ id: race.id, circuit: race.circuit, detail: detail || '' });
+        };
+        const races = chronological(state);
+        for (const race of races) {
+            const winner = (race.results || []).find(r => r.position === 1 && !r.dnf);
+            if (winner && race.poleDriverId === winner.driverId && race.fastestLapDriverId === winner.driverId) add(winner.driverId, 'perfect', race);
+            for (const r of race.results || []) {
+                if (r.dnf) continue;
+                const grid = race.grid && race.grid[r.driverId];
+                if (grid && grid - r.position >= 3) add(r.driverId, 'comeback', race, `del ${grid}º al ${r.position}º`);
+                const c = race.contacts && race.contacts[r.driverId];
+                if (c && !c.car && !c.wall) add(r.driverId, 'clean', race);
+            }
+        }
+        // Rachas de victorias seguidas
+        let current = null, run = [];
+        const close = () => {
+            if (current && run.length >= 2) {
+                add(current, 'streak', run[run.length - 1], `${run.length} seguidas: ${run.map(r => r.circuit.replace(/^GP de /, '')).join(', ')}`);
+            }
+        };
+        for (const race of races) {
+            const winner = (race.results || []).find(r => r.position === 1 && !r.dnf);
+            const id = winner ? winner.driverId : null;
+            if (id && id === current) run.push(race);
+            else { close(); current = id; run = id ? [race] : []; }
+        }
+        close();
+        for (const list of Object.values(out)) list.sort((a, b) => ACHIEVEMENTS.findIndex(x => x.id === a.id) - ACHIEVEMENTS.findIndex(x => x.id === b.id));
+        return out;
+    }
+
     return {
         prettyCar, allRaces, trackRecords, recordRaceIds, raceGains, comebacks, headToHead, racePace,
-        championScenarios, resultsForPoints, positionGoals, driverRatings, RATING_KEYS
+        championScenarios, resultsForPoints, positionGoals, driverRatings, RATING_KEYS,
+        raceOfTheDay, ratingTrend, achievements, ACHIEVEMENTS
     };
 });

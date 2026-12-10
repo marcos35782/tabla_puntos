@@ -42,6 +42,39 @@
         return { d: { ...d }, s, r: ratings[driverId] };
     }
 
+    /** Datos de la carta dorada de una carrera (piloto de la fecha). */
+    function raceCardData(raceId) {
+        const state = App.store.state;
+        const best = App.stats.raceOfTheDay(state, raceId);
+        if (!best) return null;
+        const race = state.races.find(r => r.id === raceId);
+        const d = state.drivers.find(x => x.id === best.driverId);
+        const s = App.app.derived().standings.find(x => x.id === best.driverId);
+        if (!d || !s) return null;
+        const res = race.results.find(x => x.driverId === d.id);
+        const facts = [res && !res.dnf ? `${res.position}º` : 'Abandono'];
+        if (race.poleDriverId === d.id) facts.push('Pole');
+        if (race.fastestLapDriverId === d.id) facts.push('V. rápida');
+        const c = race.contacts && race.contacts[d.id];
+        if (c) facts.push((c.car + c.wall) === 0 ? 'Sin toques' : `${c.car + c.wall} ${c.car + c.wall === 1 ? 'toque' : 'toques'}`);
+        return { d: { ...d }, s, r: best.rating, race, facts, gold: true };
+    }
+
+    /** Última carrera disputada (por número de fecha). */
+    function lastRace(state) {
+        return (state.races || []).slice().sort((a, b) => (b.round || 0) - (a.round || 0))[0] || null;
+    }
+
+    const circuitShort = race => String(race.circuit || '').replace(/^GP de /i, '');
+
+    function trendHTML(delta) {
+        if (delta === undefined) return '';
+        if (delta === 'new') return '<span class="pcard-trend is-new" title="Debutó en la última fecha">NUEVO</span>';
+        if (delta > 0) return `<span class="pcard-trend is-up" title="Subió ${delta} con la última fecha">▲${delta}</span>`;
+        if (delta < 0) return `<span class="pcard-trend is-down" title="Bajó ${-delta} con la última fecha">▼${-delta}</span>`;
+        return '<span class="pcard-trend" title="Igual que antes de la última fecha">=</span>';
+    }
+
     function visual(d, cls) {
         const car = App.views.garage.carImageOf(d);
         return car
@@ -56,21 +89,24 @@
     }
 
     /** Carta en HTML (la de la Parrilla). */
-    function cardHTML({ d, s, r }) {
+    function cardHTML({ d, s, r, gold, race, facts }, trend) {
         const c = safeColor(d.color);
         const stats = keys().map(k => `
             <span class="pcard-stat"><b>${r[k.key] ?? '–'}</b><span>${SHORT[k.key]}</span></span>`).join('');
+        const action = gold ? `data-action="card-open-race" data-race="${race.id}"` : `data-action="card-open" data-id="${d.id}"`;
         return `
-        <button type="button" data-action="card-open" data-id="${d.id}" class="pcard ${App.me.is(d.id) ? 'garage-me' : ''}"
-            style="background:linear-gradient(160deg, ${c} 0%, ${shade(c, 0.55)} 48%, #0d0f14 100%)">
-            ${App.me.is(d.id) ? App.me.tag('me-tag-corner') : ''}
+        <button type="button" ${action} class="pcard ${gold ? 'pcard-gold' : ''} ${App.me.is(d.id) ? 'garage-me' : ''}"
+            ${gold ? '' : `style="background:linear-gradient(160deg, ${c} 0%, ${shade(c, 0.55)} 48%, #0d0f14 100%)"`}>
+            ${App.me.is(d.id) && !gold ? App.me.tag('me-tag-corner') : ''}
+            ${gold ? `<span class="pcard-ribbon">${escapeHTML(circuitShort(race))}</span>` : ''}
             <span class="pcard-top">
-                <span class="pcard-ovr">${r.overall}</span>
-                <span class="pcard-pos">${s.position}º ${numberTag(d)}</span>
+                <span class="flex items-start gap-1.5"><span class="pcard-ovr">${r.overall}</span>${gold ? '' : trendHTML(trend)}</span>
+                ${gold ? '' : `<span class="pcard-pos">${s.position}º ${numberTag(d)}</span>`}
             </span>
+            ${gold ? '<span class="pcard-gold-label">Piloto de la fecha</span>' : ''}
             ${visual(d, 'pcard-car')}
             <span class="pcard-name">${escapeHTML(d.name)}</span>
-            <span class="pcard-team">${escapeHTML(d.team || 'Privado')}</span>
+            <span class="pcard-team">${gold ? escapeHTML(facts.join(' · ')) : escapeHTML(d.team || 'Privado')}</span>
             <span class="pcard-stats">${stats}</span>
         </button>`;
     }
@@ -84,14 +120,18 @@
             // De mayor a menor puntaje de carta; si empatan, manda la posición en el campeonato
             .sort((a, b) => b.r.overall - a.r.overall || a.s.position - b.s.position);
         el.className = 'pcard-grid';
+        const trend = App.stats.ratingTrend(state);
+        const last = lastRace(state);
+        const gold = last ? raceCardData(last.id) : null;
         if (!list.length) {
             el.innerHTML = App.components.emptyState('Sin cartas todavía', 'Las cartas se arman con los resultados de las carreras.', 'user');
             return;
         }
-        el.innerHTML = list.map(cardHTML).join('') + `
+        el.innerHTML = (gold ? cardHTML(gold) : '') + list.map(x => cardHTML(x, trend[x.d.id])).join('') + `
             <p class="pcard-note">Los puntajes salen de las carreras de la temporada: ritmo (distancia a la vuelta más rápida),
             clasificación (lugar en la largada), constancia (vueltas parejas), limpieza (toques por carrera) y remontada
-            (puestos ganados). Están ordenadas por puntaje; tocá una carta para compartirla.</p>`;
+            (puestos ganados). Están ordenadas por puntaje; la flechita muestra cuánto cambió con la última fecha
+            y la carta dorada es el piloto de la fecha. Tocá una carta para compartirla.</p>`;
     }
 
     function toolbar() {
@@ -134,7 +174,7 @@
     }
 
     async function render(data) {
-        const { d, s, r } = data;
+        const { d, s, r, gold } = data;
         const state = App.store.state;
         try { await Promise.race([document.fonts.ready, new Promise(res => setTimeout(res, 1500))]); } catch (e) { /* sin fuentes */ }
         const canvas = document.createElement('canvas');
@@ -149,20 +189,36 @@
         // Carta
         const X = 70, Y = 60, CW = W - 140, CH = H - 150;
         const g = ctx.createLinearGradient(X, Y, X + CW * 0.6, Y + CH);
-        g.addColorStop(0, c);
-        g.addColorStop(0.48, shade(c, 0.55));
-        g.addColorStop(1, '#0d0f14');
+        if (gold) {
+            g.addColorStop(0, '#fde68a');
+            g.addColorStop(0.3, '#d4a017');
+            g.addColorStop(0.68, '#7a5a06');
+            g.addColorStop(1, '#1a1406');
+        } else {
+            g.addColorStop(0, c);
+            g.addColorStop(0.48, shade(c, 0.55));
+            g.addColorStop(1, '#0d0f14');
+        }
         rr(ctx, X, Y, CW, CH, 56);
         ctx.fillStyle = g;
         ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+        ctx.lineWidth = gold ? 6 : 3;
+        ctx.strokeStyle = gold ? '#fde68a' : 'rgba(255,255,255,0.18)';
         ctx.stroke();
 
-        // Puntaje general, posición y temporada
-        fit(ctx, String(r.overall), X + 60, Y + 200, 300, { size: 190 });
-        fit(ctx, `${s.position}º · CAMPEONATO`, X + 66, Y + 258, 420, { size: 32, weight: 800, family: BODY, color: 'rgba(255,255,255,0.88)', spacing: 4 });
-        const season = seasonLabel(state).toUpperCase();
+        // Puntaje general, posición (o "piloto de la fecha") y temporada
+        const ink = gold ? '#1a1406' : '#fff';
+        fit(ctx, String(r.overall), X + 60, Y + 200, 300, { size: 190, color: ink });
+        if (!gold && data.trend !== undefined && data.trend !== 0) {
+            const up = data.trend === 'new' || data.trend > 0;
+            const txt = data.trend === 'new' ? 'NUEVO' : `${up ? '▲' : '▼'} ${Math.abs(data.trend)}`;
+            ctx.font = `900 190px ${FONT}`;
+            const ow = ctx.measureText(String(r.overall)).width;
+            fit(ctx, txt, X + 60 + ow + 20, Y + 90, 200, { size: 44, weight: 900, family: BODY, color: up ? '#6ee7b7' : '#fca5a5' });
+        }
+        fit(ctx, gold ? 'PILOTO DE LA FECHA' : `${s.position}º · CAMPEONATO`, X + 66, Y + 258, 520,
+            { size: 32, weight: 800, family: BODY, color: gold ? '#3d2e05' : 'rgba(255,255,255,0.88)', spacing: 4 });
+        const season = (gold ? circuitShort(data.race) : seasonLabel(state)).toUpperCase();
         ctx.font = `800 26px ${BODY}`;
         const pw = ctx.measureText(season).width + 56;
         rr(ctx, X + CW - 50 - pw, Y + 50, pw, 56, 28);
@@ -172,7 +228,7 @@
         ctx.lineWidth = 2;
         ctx.stroke();
         fit(ctx, season, X + CW - 50 - pw / 2, Y + 88, pw, { size: 26, weight: 800, family: BODY, align: 'center', spacing: 3 });
-        if (d.number) {
+        if (d.number && !gold) {
             ctx.font = `900 40px ${FONT}`;
             const nw = Math.max(76, ctx.measureText(d.number).width + 36);
             rr(ctx, X + CW - 50 - nw, Y + 130, nw, 62, 14);
@@ -201,7 +257,7 @@
 
         // Nombre y escudería
         fit(ctx, d.name.toUpperCase(), W / 2, Y + 800, CW - 120, { size: 120, align: 'center' });
-        fit(ctx, d.team || 'Privado', W / 2, Y + 852, CW - 160, { size: 34, weight: 500, family: BODY, color: 'rgba(255,255,255,0.75)', align: 'center' });
+        fit(ctx, gold ? data.facts.join(' · ') : (d.team || 'Privado'), W / 2, Y + 852, CW - 160, { size: 34, weight: 500, family: BODY, color: 'rgba(255,255,255,0.75)', align: 'center' });
         ctx.fillStyle = 'rgba(255,255,255,0.18)';
         ctx.fillRect(X + 60, Y + 892, CW - 120, 2);
 
@@ -215,13 +271,22 @@
             fit(ctx, k.label.toUpperCase(), x + 108, y - 6, (CW - 140) / 2 - 120, { size: 30, weight: 800, family: BODY, color: 'rgba(255,255,255,0.85)', spacing: 2 });
         });
         const last = list.length;
-        fit(ctx, `${r.races} ${r.races === 1 ? 'carrera' : 'carreras'}`, X + 70 + (CW - 140) / 2 + (last % 2 ? 0 : -((CW - 140) / 2)), Y + 980 + Math.floor(last / 2) * 82 - 6,
+        fit(ctx, gold ? `Fecha ${data.race.round}` : `${r.races} ${r.races === 1 ? 'carrera' : 'carreras'}`, X + 70 + (CW - 140) / 2 + (last % 2 ? 0 : -((CW - 140) / 2)), Y + 980 + Math.floor(last / 2) * 82 - 6,
             300, { size: 30, weight: 600, family: BODY, color: 'rgba(255,255,255,0.65)' });
 
         // Pie
         const title = String(state.title || '').split(/\s+-\s+/)[0];
         fit(ctx, title.toUpperCase(), W / 2, H - 40, W - 160, { size: 26, weight: 800, family: BODY, color: '#6b7280', align: 'center', spacing: 3 });
         return canvas;
+    }
+
+    function runnersUp(data) {
+        const best = App.stats.raceOfTheDay(App.store.state, data.race.id);
+        const names = best.ranking.slice(1, 3).map((x, i) => {
+            const d = App.store.state.drivers.find(y => y.id === x.driverId);
+            return `${i + 2}º ${d ? d.name : '?'} ${x.rating.overall}`;
+        });
+        return names.length ? `Detrás: ${names.join(' · ')}.` : '';
     }
 
     function canShareFiles(file) {
@@ -234,23 +299,36 @@
             App.ui.toast('Ese piloto todavía no tiene carreras para armar la carta.', 'info');
             return;
         }
+        data.trend = App.stats.ratingTrend(App.store.state)[driverId];
+        return show(data);
+    }
+
+    async function openRace(raceId) {
+        const data = raceCardData(raceId);
+        if (!data) return;
+        return show(data);
+    }
+
+    async function show(data) {
         const canvas = await render(data);
         const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
         lastBlob = blob;
-        lastName = `carta-${data.d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+        lastName = `carta-${data.gold ? 'fecha-' + data.race.round + '-' : ''}${data.d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
         const file = new File([blob], lastName, { type: 'image/png' });
         const url = URL.createObjectURL(blob);
         const share = canShareFiles(file);
         App.ui.openModal({
             id: 'player-card',
-            title: `Carta de ${data.d.name}`,
+            title: data.gold ? `Piloto de la fecha · ${circuitShort(data.race)}` : `Carta de ${data.d.name}`,
             size: 'md',
             accent: 'bg-f1-gold',
             onClose: () => URL.revokeObjectURL(url),
             body: `
             <div class="space-y-4">
                 <img src="${url}" alt="Carta de ${escapeHTML(data.d.name)}: ${data.r.overall} de puntaje general" class="w-full max-h-[62vh] object-contain rounded-xl">
-                <p class="text-xs text-gray-400 text-center">${escapeHTML(bestLabel(data.r))}</p>
+                <p class="text-xs text-gray-400 text-center">${data.gold
+                    ? `Los números son solo de esta carrera. ${escapeHTML(runnersUp(data))}`
+                    : escapeHTML(bestLabel(data.r))}</p>
                 <div class="flex flex-wrap gap-2">
                     ${share ? `<button type="button" data-action="card-share" class="btn btn-green flex-1">Compartir (WhatsApp, etc.)</button>` : ''}
                     <button type="button" data-action="card-download" class="btn ${share ? 'btn-ghost' : 'btn-green'} flex-1">${App.ui.icon('download')} Descargar imagen</button>
@@ -260,6 +338,7 @@
     }
 
     App.ui.on('card-open', el => open(el.dataset.id));
+    App.ui.on('card-open-race', el => openRace(el.dataset.race));
     App.ui.on('card-download', () => {
         if (!lastBlob) return;
         const url = URL.createObjectURL(lastBlob);
@@ -281,5 +360,5 @@
     });
 
     App.views = App.views || {};
-    App.views.cards = { get mode() { return mode; }, toolbar, renderList, cardHTML, cardData, open, render };
+    App.views.cards = { get mode() { return mode; }, toolbar, renderList, cardHTML, cardData, raceCardData, trendHTML, open, openRace, render };
 })(window.App = window.App || {});

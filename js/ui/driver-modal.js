@@ -11,6 +11,30 @@
         return `<div class="stat-box"><div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">${label}</div><div class="font-racing text-xl font-black ${cls}">${value}</div></div>`;
     }
 
+    /** Logros de la temporada (se calculan solos con los resultados). */
+    function where(a) {
+        if (a.id === 'streak') return a.races.map(r => r.detail).join('; ');
+        return a.races.map(r => r.circuit.replace(/^GP de /i, '') + (r.detail ? ` (${r.detail})` : '')).join(', ');
+    }
+
+    function achievementsHTML(state, driverId) {
+        const list = App.stats.achievements(state)[driverId] || [];
+        if (!list.length) return '';
+        const items = list.map(a => `
+            <div class="ach ach-${a.id}">
+                <span class="ach-icon" aria-hidden="true">${a.icon}</span>
+                <span class="min-w-0">
+                    <strong class="text-white">${escapeHTML(a.title)}${a.count > 1 ? ` ×${a.count}` : ''}</strong>
+                    <span class="block text-xs text-gray-400">${escapeHTML(a.desc)} · ${escapeHTML(where(a))}</span>
+                </span>
+            </div>`).join('');
+        return `
+            <div>
+                <h4 class="section-label">Logros</h4>
+                <div class="space-y-1.5">${items}</div>
+            </div>`;
+    }
+
     function meBar(d) {
         if (App.me.is(d.id)) {
             return `<div class="me-bar is-me">
@@ -78,7 +102,8 @@
                 })}
                 ${meBar(d)}
                 ${App.stats.driverRatings(state)[d.id] ? `<button type="button" data-action="card-open" data-id="${d.id}" class="btn btn-ghost w-full">
-                    <span class="pcard-mini-ovr">${App.stats.driverRatings(state)[d.id].overall}</span> Ver su carta de piloto
+                    <span class="pcard-mini-ovr">${App.stats.driverRatings(state)[d.id].overall}</span>
+                    ${App.views.cards.trendHTML(App.stats.ratingTrend(state)[d.id])} Ver su carta de piloto
                 </button>` : ''}
                 <div class="driver-hero hidden" style="--team:${color};--team-glow:${hexToRgba(color, 0.3)}">
                     <div class="flex items-center gap-3">
@@ -106,6 +131,8 @@
                     ${stat('Pts por GP', d.racesCount ? (d.racePoints / d.racesCount).toFixed(1) : '-')}
                     <div class="stat-box flex flex-col justify-center items-start gap-1"><div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Licencia</div>${C.licenseBadge(d.licensePoints)}</div>
                 </div>
+
+                ${achievementsHTML(state, d.id)}
 
                 ${d.historyPoints.length >= 2 ? `
                 <div class="card-inset p-3">

@@ -189,3 +189,28 @@ test('cartas de piloto: sin datos de toques ni grilla igual calcula con lo que h
     assert.equal(r.a.clean, null);
     assert.equal(r.a.overall, 99);
 });
+
+test('piloto de la fecha, cambio de la carta y logros con los datos reales', () => {
+    const stats = require('../js/core/stats.js');
+    const official = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'data', 'tournament.json'), 'utf8'));
+    const byRound = n => official.races.find(r => r.round === n).id;
+    const potd = [1, 2, 3, 4, 5].map(n => { const x = stats.raceOfTheDay(official, byRound(n)); return [x.driverId, x.rating.overall]; });
+    assert.deepEqual(potd, [['d_antsaws', 92], ['d_gaspar', 93], ['d_gaspar', 92], ['d_bagna', 90], ['d_antsaws', 91]]);
+
+    assert.deepEqual(stats.ratingTrend(official),
+        { d_antsaws: 0, d_gaspar: -1, d_kiwi: -1, d_marke: 0, d_nauta: 0, d_bagna: -2, d_peluca: 2 });
+
+    const ach = stats.achievements(official);
+    const summary = Object.fromEntries(Object.entries(ach).map(([id, l]) => [id, l.map(a => `${a.id}x${a.count}`)]));
+    assert.deepEqual(summary, { d_antsaws: ['perfectx2'], d_gaspar: ['cleanx1', 'streakx1'], d_bagna: ['comebackx1'] });
+    assert.equal(ach.d_gaspar[1].races[0].detail, '2 seguidas: Magione, Virginia');
+});
+
+test('cambio de la carta: un debutante en la última fecha sale como nuevo', () => {
+    const stats = require('../js/core/stats.js');
+    const race = (round, ids) => ({ id: 'r' + round, round, results: ids.map((id, i) => ({ driverId: id, position: i + 1, bestLap: 60000 + i * 500 })) });
+    const trend = stats.ratingTrend({ races: [race(1, ['a', 'b']), race(2, ['a', 'b', 'c'])] });
+    assert.equal(trend.c, 'new');
+    assert.equal(typeof trend.a, 'number');
+    assert.deepEqual(stats.ratingTrend({ races: [race(1, ['a'])] }), {});
+});

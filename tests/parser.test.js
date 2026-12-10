@@ -230,3 +230,18 @@ test('incidentes: choques espejados se cuentan una vez y los seguidos se agrupan
     assert.deepEqual(out.map(x => [x.kind, x.guids.join(''), x.speed, x.contacts, x.walls]),
         [['car', 'ab', 20, 1, 0], ['wall', 'c', 55, 1, 1], ['multi', 'ac', 80, 2, 1]]);
 });
+
+test('incidentes: vuelta estimada por el tiempo perdido, y rango cuando no hay evidencia', () => {
+    const { incidentsOf } = require('../scripts/lib/ac-parser.js');
+    // Dos pilotos, 5 vueltas de 60 s; "a" pierde 10 s en la vuelta 3
+    const lapsOf = (g, slow) => { let ts = 0; return [0, 1, 2, 3, 4].map(i => { const t = 60000 + (i === slow ? 10000 : 0); ts += t; return { DriverGuid: g, LapTime: t, Timestamp: ts }; }); };
+    const ev = (a, b, X) => ({ Type: 'COLLISION_WITH_CAR', Driver: { Guid: a }, OtherDriver: { Guid: b }, ImpactSpeed: 30, WorldPosition: { X, Z: 0 } });
+    const out = incidentsOf({ Laps: [...lapsOf('a', 2), ...lapsOf('b', -1), ...lapsOf('c', -1)], Events: [ev('a', 'b', 0), ev('b', 'a', 0), ev('b', 'c', 500), ev('c', 'b', 500)] });
+    // El primer choque coincide con la vuelta lenta de "a"
+    assert.equal(out[0].lap, 3);
+    assert.equal(out[0].sure, true);
+    assert.deepEqual([out[0].from, out[0].to], [120000, 190000]);
+    // El segundo (b con c) no tiene pérdida: queda acotado desde la vuelta 3 hasta el final
+    assert.equal(out[1].sure, false);
+    assert.deepEqual([out[1].lap, out[1].lapTo], [3, 5]);
+});

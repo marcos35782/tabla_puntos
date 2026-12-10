@@ -243,7 +243,9 @@ test('comisario: su PIN solo abre el panel de incidentes, y la propuesta viaja p
     const html = App.steward.render(App.store.state, { admin: false });
     const text = strip(html);
     assert.match(text, /18 toques entre autos 8 contra el muro 4 para revisar/);
-    assert.match(text, /91 km\/h Bagna, Kiwi y MarKE Múltiple 6 contactos en el mismo lugar\./);
+    assert.match(text, /91 km\/h Bagna, Kiwi y MarKE Múltiple 6 contactos en el mismo lugar\. 🕒 Vuelta 1 · minuto 0:00 a 1:20/);
+    assert.match(text, /70 km\/h Nauta contra el muro Golpe solo, sin otro auto\. 🕒 Vuelta 2 · minuto 1:18 a 2:37/);
+    assert.match(text, /90 km\/h Peluca contra el muro Golpe solo, sin otro auto\. 🕒 Entre la vuelta 2 y la 10/);
     assert.match(text, /90 km\/h Peluca contra el muro/);
     assert.match(text, /proponé sanciones/);
     // Ida y vuelta del link de la propuesta (con acentos)

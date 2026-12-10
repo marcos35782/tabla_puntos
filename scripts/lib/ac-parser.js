@@ -181,7 +181,7 @@ function incidentsOf(session) {
         if (last && h.i - last.i <= 4 && Math.hypot(h.pos.X - last.pos.X, h.pos.Z - last.pos.Z) < 15) g.push(h);
         else groups.push([h]);
     }
-    return groups.map((g, n) => ({
+    const out = groups.map((g, n) => ({
         kind: g.length === 1 ? g[0].kind : g.every(h => h.kind === 'wall') ? 'walls' : 'multi',
         guids: [...new Set(g.flatMap(h => h.guids))],
         speed: Math.round(Math.max(...g.map(h => h.speed))),
@@ -189,6 +189,71 @@ function incidentsOf(session) {
         walls: g.filter(h => h.kind === 'wall').length,
         order: n + 1
     }));
+    estimateIncidentLaps(session, out).forEach((est, k) => { if (est) Object.assign(out[k], est); });
+    return out;
+}
+
+/**
+ * Vuelta estimada de cada incidente. El servidor no guarda la hora de los choques, pero:
+ *  - los choques vienen en el orden en que pasaron (la vuelta nunca puede ir para atrás), y
+ *  - en la vuelta de un choque los involucrados pierden tiempo contra su vuelta normal.
+ * Se elige la secuencia de vueltas que mejor explica esas pérdidas (programación dinámica)
+ * y, para guiar al comisario en la repetición, el rango de minutos de esa vuelta.
+ * Devuelve, alineado con incidents: [{ lap, lapTo, sure, from, to }]: lap..lapTo es la vuelta (o el rango
+ * de vueltas cuando no hay evidencia clara, sure = false) y from/to los ms desde la largada.
+ */
+function estimateIncidentLaps(session, incidents) {
+    const laps = {};
+    for (const l of session.Laps || []) (laps[l.DriverGuid] = laps[l.DriverGuid] || []).push(l);
+    const guids = Object.keys(laps);
+    if (!incidents.length || !guids.length) return incidents.map(() => null);
+    const nLaps = Math.max(...guids.map(g => laps[g].length));
+    // Pérdida de cada piloto en cada vuelta, sobre su vuelta típica (la primera vuelta siempre es más lenta)
+    const loss = {};
+    for (const g of guids) {
+        const times = laps[g].map(l => l.LapTime);
+        const median = [...times].sort((a, b) => a - b)[Math.floor(times.length / 2)];
+        loss[g] = times.map((t, i) => Math.max(0, t / median - 1 - (i === 0 ? 0.12 : 0.01)));
+    }
+    const weight = inc => Math.log2(2 + inc.speed / 10);
+    const score = (inc, lap) => inc.guids.reduce((s, g) => s + ((loss[g] || [])[lap] || 0), 0) * weight(inc);
+    const n = incidents.length;
+    const dp = Array.from({ length: n }, () => new Array(nLaps).fill(-Infinity));
+    const back = Array.from({ length: n }, () => new Array(nLaps).fill(0));
+    for (let lap = 0; lap < nLaps; lap++) dp[0][lap] = score(incidents[0], lap);
+    for (let k = 1; k < n; k++) {
+        let best = -Infinity, arg = 0;
+        for (let lap = 0; lap < nLaps; lap++) {
+            if (dp[k - 1][lap] > best) { best = dp[k - 1][lap]; arg = lap; }
+            dp[k][lap] = best + score(incidents[k], lap);
+            back[k][lap] = arg;
+        }
+    }
+    let lap = dp[n - 1].indexOf(Math.max(...dp[n - 1]));
+    const chosen = new Array(n);
+    for (let k = n - 1; k >= 0; k--) { chosen[k] = lap; lap = back[k][lap]; }
+    // Seguro solo si algún involucrado perdió al menos 3% en esa vuelta; si no, rango entre los vecinos seguros
+    const sure = incidents.map((inc, k) => inc.guids.some(g => ((loss[g] || [])[chosen[k]] || 0) >= 0.03));
+    const start = Math.min(...guids.map(g => laps[g][0].Timestamp - laps[g][0].LapTime));
+    const lapStart = (L, list) => Math.min(...list.map(g => (L === 0 ? start : (laps[g][L - 1] || laps[g][laps[g].length - 1]).Timestamp)));
+    const lapEnd = (L, list) => Math.max(...list.map(g => (laps[g][L] || laps[g][laps[g].length - 1]).Timestamp));
+    return incidents.map((inc, k) => {
+        let lo = chosen[k], hi = chosen[k];
+        if (!sure[k]) {
+            lo = 0; hi = nLaps - 1;
+            for (let j = k - 1; j >= 0; j--) if (sure[j]) { lo = chosen[j]; break; }
+            for (let j = k + 1; j < n; j++) if (sure[j]) { hi = chosen[j]; break; }
+        }
+        const own = inc.guids.filter(g => laps[g] && laps[g].length);
+        if (!own.length) return { lap: lo + 1, lapTo: hi + 1, sure: sure[k], from: null, to: null };
+        return {
+            lap: lo + 1,
+            lapTo: hi + 1,
+            sure: sure[k],
+            from: Math.max(0, lapStart(lo, own) - start),
+            to: lapEnd(hi, own) - start
+        };
+    });
 }
 
 /** Auto más usado en la sesión (ej: "ks_mazda_mx5_cup"). */
@@ -202,5 +267,5 @@ function mainCarModel(session) {
 
 module.exports = {
     INVALID_LAP, parseSessionFilename, trackIdFrom, parseRace, findFastestLap, findPole,
-    qualifyingOrder, lapsPerDriver, contactsPerDriver, incidentsOf, mainCarModel,
+    qualifyingOrder, lapsPerDriver, contactsPerDriver, incidentsOf, estimateIncidentLaps, mainCarModel,
 };

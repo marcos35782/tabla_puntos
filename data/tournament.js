@@ -231,6 +231,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 1,
+          "lap": 1,
+          "lapTo": 2,
+          "sure": false,
+          "from": 0,
+          "to": 385747,
           "drivers": [
             "d_nauta",
             "d_kiwi"
@@ -242,6 +247,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 2,
+          "lap": 1,
+          "lapTo": 2,
+          "sure": false,
+          "from": 0,
+          "to": 385747,
           "drivers": [
             "d_nauta",
             "d_kiwi"
@@ -253,6 +263,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 3,
+          "lap": 1,
+          "lapTo": 2,
+          "sure": false,
+          "from": 0,
+          "to": 385747,
           "drivers": [
             "d_nauta",
             "d_kiwi"
@@ -264,6 +279,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 4,
+          "lap": 2,
+          "lapTo": 2,
+          "sure": true,
+          "from": 168027,
+          "to": 478109,
           "drivers": [
             "d_antsaws",
             "d_marke"
@@ -275,6 +295,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 1,
           "order": 5,
+          "lap": 2,
+          "lapTo": 10,
+          "sure": false,
+          "from": 188513,
+          "to": 1582775,
           "drivers": [
             "d_nauta"
           ]
@@ -285,6 +310,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 1,
           "order": 6,
+          "lap": 2,
+          "lapTo": 10,
+          "sure": false,
+          "from": 188513,
+          "to": 1582775,
           "drivers": [
             "d_nauta"
           ]
@@ -295,6 +325,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 1,
           "order": 7,
+          "lap": 2,
+          "lapTo": 10,
+          "sure": false,
+          "from": 188513,
+          "to": 1582775,
           "drivers": [
             "d_nauta"
           ]
@@ -305,6 +340,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 8,
+          "lap": 2,
+          "lapTo": 10,
+          "sure": false,
+          "from": 168027,
+          "to": 1614211,
           "drivers": [
             "d_nauta",
             "d_antsaws"
@@ -316,6 +356,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 9,
+          "lap": 2,
+          "lapTo": 10,
+          "sure": false,
+          "from": 175967,
+          "to": 1582775,
           "drivers": [
             "d_nauta",
             "d_kiwi"
@@ -327,6 +372,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 1,
           "order": 10,
+          "lap": 2,
+          "lapTo": 10,
+          "sure": false,
+          "from": 188513,
+          "to": 1582775,
           "drivers": [
             "d_nauta"
           ]
@@ -337,6 +387,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 1,
           "order": 11,
+          "lap": 2,
+          "lapTo": 10,
+          "sure": false,
+          "from": 188513,
+          "to": 1582775,
           "drivers": [
             "d_nauta"
           ]
@@ -347,6 +402,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 1,
           "order": 12,
+          "lap": 2,
+          "lapTo": 10,
+          "sure": false,
+          "from": 188513,
+          "to": 1582775,
           "drivers": [
             "d_nauta"
           ]
@@ -507,6 +567,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 1,
+          "lap": 8,
+          "lapTo": 8,
+          "sure": true,
+          "from": 632153,
+          "to": 778912,
           "drivers": [
             "d_kiwi",
             "d_nauta"
@@ -518,6 +583,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 2,
+          "lap": 8,
+          "lapTo": 8,
+          "sure": true,
+          "from": 617301,
+          "to": 709145,
           "drivers": [
             "d_antsaws",
             "d_marke"
@@ -529,6 +599,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 3,
+          "lap": 8,
+          "lapTo": 8,
+          "sure": true,
+          "from": 613220,
+          "to": 709145,
           "drivers": [
             "d_gaspar",
             "d_marke"
@@ -540,6 +615,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 4,
+          "lap": 8,
+          "lapTo": 8,
+          "sure": true,
+          "from": 613220,
+          "to": 709145,
           "drivers": [
             "d_marke",
             "d_gaspar"
@@ -699,6 +779,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 1,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 124005,
           "drivers": [
             "d_marke",
             "d_antsaws"
@@ -710,6 +795,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 2,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 124005,
           "drivers": [
             "d_antsaws",
             "d_marke"
@@ -721,6 +811,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 3,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 126834,
           "drivers": [
             "d_bagna",
             "d_kiwi"
@@ -732,6 +827,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 4,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 126834,
           "drivers": [
             "d_kiwi",
             "d_bagna"
@@ -743,6 +843,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 5,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 126834,
           "drivers": [
             "d_kiwi",
             "d_bagna"
@@ -754,6 +859,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 6,
+          "lap": 2,
+          "lapTo": 2,
+          "sure": true,
+          "from": 116027,
+          "to": 231384,
           "drivers": [
             "d_gaspar",
             "d_antsaws"
@@ -947,6 +1057,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 1,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 89243,
           "drivers": [
             "d_peluca",
             "d_kiwi"
@@ -958,6 +1073,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 2,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 91792,
           "drivers": [
             "d_peluca",
             "d_nauta"
@@ -969,6 +1089,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 2,
           "walls": 0,
           "order": 3,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 86389,
           "drivers": [
             "d_marke",
             "d_gaspar"
@@ -980,6 +1105,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 4,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 83879,
           "drivers": [
             "d_antsaws",
             "d_gaspar"
@@ -991,6 +1121,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 5,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 91792,
           "drivers": [
             "d_peluca",
             "d_nauta"
@@ -1002,6 +1137,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 6,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 89243,
           "drivers": [
             "d_kiwi",
             "d_peluca"
@@ -1013,6 +1153,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 7,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 84614,
           "drivers": [
             "d_bagna",
             "d_antsaws"
@@ -1024,6 +1169,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 8,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 84614,
           "drivers": [
             "d_bagna",
             "d_antsaws"
@@ -1035,6 +1185,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 9,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 83879,
           "drivers": [
             "d_antsaws",
             "d_gaspar"
@@ -1046,6 +1201,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 1,
           "order": 10,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 83249,
           "drivers": [
             "d_antsaws"
           ]
@@ -1056,6 +1216,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 11,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 89243,
           "drivers": [
             "d_kiwi",
             "d_peluca"
@@ -1067,6 +1232,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 1,
           "order": 12,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 89243,
           "drivers": [
             "d_peluca"
           ]
@@ -1077,6 +1247,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 13,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 89243,
           "drivers": [
             "d_kiwi",
             "d_peluca"
@@ -1088,6 +1263,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 1,
           "order": 14,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 91792,
           "drivers": [
             "d_nauta"
           ]
@@ -1098,6 +1278,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 1,
           "order": 15,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 91792,
           "drivers": [
             "d_nauta"
           ]
@@ -1108,6 +1293,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 16,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 86389,
           "drivers": [
             "d_antsaws",
             "d_marke"
@@ -1119,6 +1309,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 1,
           "order": 17,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 89243,
           "drivers": [
             "d_peluca"
           ]
@@ -1129,6 +1324,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 1,
           "order": 18,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 89243,
           "drivers": [
             "d_peluca"
           ]
@@ -1139,6 +1339,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 1,
           "order": 19,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 86389,
           "drivers": [
             "d_marke"
           ]
@@ -1361,6 +1566,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 1,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 82333,
           "drivers": [
             "d_nauta",
             "d_peluca"
@@ -1372,6 +1582,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 2,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 82333,
           "drivers": [
             "d_peluca",
             "d_bagna"
@@ -1383,6 +1598,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 3,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 80720,
           "drivers": [
             "d_kiwi",
             "d_nauta"
@@ -1394,6 +1614,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 4,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 82333,
           "drivers": [
             "d_kiwi",
             "d_peluca"
@@ -1405,6 +1630,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 5,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 82333,
           "drivers": [
             "d_peluca",
             "d_nauta"
@@ -1416,6 +1646,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 6,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 80720,
           "drivers": [
             "d_nauta",
             "d_kiwi"
@@ -1427,6 +1662,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 7,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 82333,
           "drivers": [
             "d_kiwi",
             "d_peluca"
@@ -1438,6 +1678,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 8,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 80720,
           "drivers": [
             "d_nauta",
             "d_kiwi"
@@ -1449,6 +1694,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 1,
           "order": 9,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 82333,
           "drivers": [
             "d_peluca"
           ]
@@ -1459,6 +1709,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 10,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": false,
+          "from": 0,
+          "to": 73926,
           "drivers": [
             "d_antsaws",
             "d_marke"
@@ -1470,6 +1725,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 11,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": false,
+          "from": 0,
+          "to": 74312,
           "drivers": [
             "d_antsaws",
             "d_gaspar"
@@ -1481,6 +1741,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 12,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": false,
+          "from": 0,
+          "to": 76252,
           "drivers": [
             "d_bagna",
             "d_gaspar"
@@ -1492,6 +1757,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 13,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 82333,
           "drivers": [
             "d_peluca",
             "d_kiwi"
@@ -1503,6 +1773,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 1,
           "order": 14,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": false,
+          "from": 0,
+          "to": 73926,
           "drivers": [
             "d_marke"
           ]
@@ -1513,6 +1788,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 0,
           "order": 15,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": false,
+          "from": 0,
+          "to": 76252,
           "drivers": [
             "d_bagna",
             "d_gaspar"
@@ -1524,6 +1804,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 2,
           "walls": 2,
           "order": 16,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 82333,
           "drivers": [
             "d_bagna",
             "d_peluca"
@@ -1535,6 +1820,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 1,
           "order": 17,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": false,
+          "from": 0,
+          "to": 76252,
           "drivers": [
             "d_bagna"
           ]
@@ -1545,6 +1835,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 6,
           "walls": 1,
           "order": 18,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": true,
+          "from": 0,
+          "to": 80720,
           "drivers": [
             "d_bagna",
             "d_kiwi",
@@ -1557,6 +1852,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 1,
           "order": 19,
+          "lap": 2,
+          "lapTo": 2,
+          "sure": true,
+          "from": 78644,
+          "to": 157853,
           "drivers": [
             "d_nauta"
           ]
@@ -1567,6 +1867,11 @@ window.TOURNAMENT_DATA = {
           "contacts": 1,
           "walls": 1,
           "order": 20,
+          "lap": 2,
+          "lapTo": 10,
+          "sure": false,
+          "from": 82333,
+          "to": 704624,
           "drivers": [
             "d_peluca"
           ]
@@ -1637,5 +1942,5 @@ window.TOURNAMENT_DATA = {
   "pendingRounds": [],
   "warnings": [],
   "pastSeasons": [],
-  "generatedAt": "2026-12-10T20:49:10.374Z"
+  "generatedAt": "2026-12-10T21:00:50.308Z"
 };

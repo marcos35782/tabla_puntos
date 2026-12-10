@@ -38,6 +38,18 @@
         return (state().races || []).filter(r => Array.isArray(r.incidents)).slice().sort((a, b) => b.round - a.round);
     }
 
+    const clock = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
+
+    /** Dónde buscarlo en la repetición: vuelta estimada y minutos de carrera. */
+    function whenHTML(inc) {
+        if (!inc.lap) return '';
+        const mins = inc.from != null && inc.to != null ? ` · minuto ${clock(inc.from)} a ${clock(inc.to)}` : '';
+        if (inc.sure || inc.lap === inc.lapTo) {
+            return `<div class="stw-when">🕒 Vuelta ${inc.lap}${mins}</div>`;
+        }
+        return `<div class="stw-when stw-when-vague" title="Ningún involucrado perdió tiempo claro: se acota por los incidentes de antes y de después">🕒 Entre la vuelta ${inc.lap} y la ${inc.lapTo}${mins}</div>`;
+    }
+
     function incidentHTML(race, inc, idx, total) {
         const { title, sub, tag } = describe(inc);
         const sev = inc.speed >= REVIEW ? 'stw-red' : inc.speed >= LIGHT ? 'stw-amber' : 'stw-gray';
@@ -47,6 +59,7 @@
             <div class="min-w-0 flex-1">
                 <div class="font-bold text-white">${escapeHTML(title)}${tag ? ` <span class="stw-tag">${tag}</span>` : ''}</div>
                 ${sub ? `<div class="text-xs text-gray-400 mt-0.5">${escapeHTML(sub)}</div>` : ''}
+                ${whenHTML(inc)}
                 <div class="text-[11px] text-gray-500 mt-0.5">Incidente ${inc.order} de ${total}</div>
             </div>
             ${inc.speed >= LIGHT ? `<button type="button" data-action="stw-sanction" data-race="${race.id}" data-idx="${idx}" class="btn btn-ghost btn-sm shrink-0">Sanción…</button>` : ''}
@@ -118,7 +131,8 @@
                         </tr>`).join('')}</tbody>
                 </table>
             </div>` : ''}
-            <p class="text-[11px] text-gray-500">El servidor no anota en qué vuelta fue cada toque: van en el orden en que pasaron.
+            <p class="text-[11px] text-gray-500">El servidor no anota la hora de los choques: la vuelta es una estimación según el orden de los
+            incidentes y el tiempo que perdieron los involucrados. Los minutos cuentan desde la largada, para buscarlo en la repetición.
             Choques seguidos en el mismo lugar se agrupan como un solo incidente.</p>
         </div>`;
     }
@@ -137,7 +151,8 @@
         if (!inc) return;
         const admin = App.admin.isAdmin;
         const { title } = describe(inc);
-        const note = `${title} en ${circuit(race)} (${inc.speed} km/h)`;
+        const lap = inc.lap ? (inc.sure || inc.lap === inc.lapTo ? `, vuelta ${inc.lap}` : `, vueltas ${inc.lap}-${inc.lapTo}`) : '';
+        const note = `${title} en ${circuit(race)}${lap} (${inc.speed} km/h)`;
         App.ui.openModal({
             id: 'stw-sanction',
             title: admin ? 'Cargar sanción' : 'Proponer sanción',

@@ -498,3 +498,5 @@ button:hover > .garage { transform: translateY(-2px); border-color: var(--team);
 .stw-tag { display: inline-block; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; padding: 1px 6px; border-radius: 5px; background: rgba(225, 6, 0, .2); color: #fca5a5; vertical-align: middle; }
 .stw-pick { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: rgba(13, 15, 20, .6); cursor: pointer; font-weight: 600; }
 .stw-pick:has(input:checked) { border-color: rgba(225, 6, 0, .6); background: rgba(225, 6, 0, .08); }
+.stw-when { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; color: #e0f2fe; background: rgba(56, 189, 248, .12); border: 1px solid rgba(56, 189, 248, .3); padding: 2px 8px; border-radius: 7px; }
+.stw-when-vague { color: #cbd5e1; background: rgba(148, 163, 184, .1); border-color: rgba(148, 163, 184, .25); border-style: dashed; }

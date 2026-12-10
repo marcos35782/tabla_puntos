@@ -55,6 +55,15 @@ jobs:
             --virtual-time-budget=5000 --screenshot="$PWD/_site/og.png" "file://$PWD/dist/og.html" \
             || echo "::warning::No se pudo generar og.png"
 
+      - name: Preparar aviso de Discord (solo si entró una fecha nueva)
+        run: node scripts/discord.js prepare _site dist/discord || echo "::warning::No se pudo preparar el aviso de Discord"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: discord
+          path: dist/discord
+          if-no-files-found: ignore
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
@@ -70,3 +79,26 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Avisa en Discord recién cuando la página ya está actualizada.
+  # Requisito: el secreto DISCORD_WEBHOOK_URL (Settings > Secrets and variables > Actions). Sin él, no hace nada.
+  notify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true   # si no hubo fecha nueva, no hay nada que bajar
+        with:
+          name: discord
+          path: dist/discord
+
+      - name: Mandar aviso a Discord
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: node scripts/discord.js send dist/discord

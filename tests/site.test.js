@@ -57,3 +57,34 @@ test('index.html publicado: sin el Tailwind del CDN si existen los estilos gener
         fs.rmSync(out, { recursive: true, force: true });
     }
 });
+
+test('Discord: detecta solo las fechas nuevas y arma el mensaje de resultados', () => {
+    const { newRaces, message } = require('../scripts/discord.js');
+    const live = { ...OFFICIAL, races: OFFICIAL.races.slice(0, 4) };
+    const nuevas = newRaces(OFFICIAL, live);
+    assert.deepEqual(nuevas.map(r => r.round), [5]);
+    assert.deepEqual(newRaces(OFFICIAL, OFFICIAL), [], 'sin fechas nuevas no se avisa');
+    const msg = message(OFFICIAL, nuevas[0]);
+    assert.match(msg, /^🏁 \*\*Resultados · GP de Tsukuba\*\* \(fecha 5\)/);
+    assert.match(msg, /🥇 Antsaws {3}🥈 MarKE {3}🥉 Bagna/);
+    assert.match(msg, /⏱️ Pole: Antsaws/);
+    assert.match(msg, /🏅 Piloto de la fecha: Antsaws \(91\)/);
+    assert.match(msg, /🏆 Líder: \*\*Antsaws\*\* con 109 pts \(\+16 sobre Gaspar\)/);
+});
+
+test('Discord: sin webhook configurado no manda nada', async () => {
+    const os = require('os');
+    const { send } = require('../scripts/discord.js');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dc-'));
+    fs.writeFileSync(path.join(dir, 'posts.json'), JSON.stringify([{ content: 'x', files: [] }]));
+    const realFetch = global.fetch;
+    let called = false;
+    global.fetch = async () => { called = true; return { ok: true }; };
+    try {
+        await send(dir, '');
+        assert.equal(called, false);
+    } finally {
+        global.fetch = realFetch;
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
+});

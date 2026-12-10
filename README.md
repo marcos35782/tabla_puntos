@@ -34,6 +34,9 @@ Para que "¿quién puede ser campeón?" se calcule solo, cargá `totalRounds` (f
   sanciones por link; el admin las confirma.
 - **Control al subir resultados**: avisa si hay pilotos no inscriptos, si la fecha parece repetida,
   vueltas sospechosas, muchos cortes o pilotos sin vueltas.
+- **Aviso en Discord**: cuando se publica una fecha nueva, manda al canal el podio, la tabla y un resumen.
+  Para activarlo: en Discord, Editar canal → Integraciones → Webhooks → Nuevo webhook → Copiar URL; en GitHub,
+  Settings → Secrets and variables → Actions → New repository secret, nombre `DISCORD_WEBHOOK_URL`.
 - **Deshacer publicaciones**: Admin → Datos → Últimas publicaciones. Vuelve los archivos de esa publicación
   a como estaban (no lo hace si después se cambiaron los mismos archivos).
 - **Vista previa al compartir el link** (WhatsApp, Discord…): imagen con el top 3 y el auto del

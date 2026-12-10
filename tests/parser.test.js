@@ -217,3 +217,16 @@ test('cada carrera: el orden de llegada coincide con las vueltas del JSON (más 
         assert.deepEqual(published, expected, `Ronda ${race.round} (${race.circuit}): el orden no coincide con las vueltas`);
     });
 });
+
+test('incidentes: choques espejados se cuentan una vez y los seguidos se agrupan', () => {
+    const { incidentsOf } = require('../scripts/lib/ac-parser.js');
+    const car = (a, b, speed, X) => ({ Type: 'COLLISION_WITH_CAR', Driver: { Guid: a }, OtherDriver: { Guid: b }, ImpactSpeed: speed, WorldPosition: { X, Z: 0 } });
+    const wall = (a, speed, X) => ({ Type: 'COLLISION_WITH_ENV', Driver: { Guid: a }, OtherDriver: {}, ImpactSpeed: speed, WorldPosition: { X, Z: 0 } });
+    const out = incidentsOf({ Events: [
+        car('a', 'b', 20.4, 0), car('b', 'a', 19, 0.5),          // un solo toque
+        wall('c', 55, 500),                                         // muro, lejos
+        car('a', 'c', 80, 900), car('c', 'a', 79, 901), wall('a', 30, 905)   // múltiple
+    ] });
+    assert.deepEqual(out.map(x => [x.kind, x.guids.join(''), x.speed, x.contacts, x.walls]),
+        [['car', 'ab', 20, 1, 0], ['wall', 'c', 55, 1, 1], ['multi', 'ac', 80, 2, 1]]);
+});

@@ -11,6 +11,7 @@
     const cfg = App.config;
 
     let isAdmin = false;
+    let isSteward = false;      // comisario: solo incidentes y propuestas de sanción
     let section = 'race';           // 'race' | 'drivers' | 'tournament' | 'data'
     let editingDriverId = null;
     let failedAttempts = 0;
@@ -38,17 +39,25 @@
     // Sesión
     // ------------------------------------------------------------------
     function restoreSession() {
-        try { isAdmin = sessionStorage.getItem(cfg.SESSION_KEY) === settings().pinHash; } catch (e) { isAdmin = false; }
+        try {
+            const v = sessionStorage.getItem(cfg.SESSION_KEY);
+            isAdmin = v === settings().pinHash;
+            isSteward = !isAdmin && !!cfg.STEWARD_PIN_HASH && v === `steward:${cfg.STEWARD_PIN_HASH}`;
+        } catch (e) { isAdmin = false; isSteward = false; }
     }
 
-    function setAdmin(value) {
-        isAdmin = value;
+    /** role: 'admin', 'steward' o null (salir). */
+    function setRole(role) {
+        isAdmin = role === 'admin';
+        isSteward = role === 'steward';
         try {
-            if (value) sessionStorage.setItem(cfg.SESSION_KEY, settings().pinHash);
+            if (isAdmin) sessionStorage.setItem(cfg.SESSION_KEY, settings().pinHash);
+            else if (isSteward) sessionStorage.setItem(cfg.SESSION_KEY, `steward:${cfg.STEWARD_PIN_HASH}`);
             else sessionStorage.removeItem(cfg.SESSION_KEY);
         } catch (e) { /* ignorar */ }
         App.app.render();
     }
+    const setAdmin = value => setRole(value ? 'admin' : null);
 
     function openPinModal() {
         App.ui.openModal({
@@ -58,7 +67,7 @@
             center: true,
             body: `
             <form data-submit="pin-verify" class="space-y-4">
-                <p class="text-sm text-gray-400">Ingresá el PIN para cargar resultados y gestionar el campeonato.</p>
+                <p class="text-sm text-gray-400">Ingresá el PIN de admin para gestionar el campeonato, o el de comisario para revisar incidentes.</p>
                 <input type="password" name="pin" data-input="pin-live" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="••••" required autofocus
                     class="input text-center font-mono text-2xl tracking-[0.5em] py-3">
                 <p id="pin-error" class="hidden text-sm font-semibold text-red-400 text-center" role="alert"></p>
@@ -73,9 +82,10 @@
     }
 
     App.ui.on('admin-toggle', () => {
-        if (isAdmin) {
-            setAdmin(false);
-            App.ui.toast('Saliste del Modo Admin.', 'info');
+        if (isAdmin || isSteward) {
+            const was = isSteward ? 'Comisario' : 'Admin';
+            setRole(null);
+            App.ui.toast(`Saliste del modo ${was}.`, 'info');
         } else {
             openPinModal();
         }
@@ -89,15 +99,22 @@
         el.classList.toggle('hidden', !msg);
     }
 
-    function pinMatches(pin) {
-        return App.sha256(String(pin).trim()) === settings().pinHash;
+    /** Qué rol abre el PIN: 'admin', 'steward' o null. */
+    function pinRole(pin) {
+        const h = App.sha256(String(pin).trim());
+        if (h === settings().pinHash) return 'admin';
+        if (cfg.STEWARD_PIN_HASH && h === cfg.STEWARD_PIN_HASH) return 'steward';
+        return null;
     }
+    const pinMatches = pin => !!pinRole(pin);
 
-    function enterAdmin() {
+    function enterAdmin(role = 'admin') {
         failedAttempts = 0;
         App.ui.closeModal('pin');
-        setAdmin(true);
-        App.ui.toast('Modo Admin activado.', 'success');
+        setRole(role);
+        if (role === 'steward') section = 'steward';
+        App.ui.toast(role === 'steward' ? 'Modo Comisario: revisá los incidentes de cada carrera.' : 'Modo Admin activado.', 'success');
+        if (App.steward) App.steward.afterLogin();
         const panel = document.getElementById('admin-panel');
         if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -106,7 +123,7 @@
     App.ui.onInput('pin-live', el => {
         pinError('');
         try {
-            if (el.value.trim().length >= 4 && Date.now() >= lockedUntil && pinMatches(el.value)) enterAdmin();
+            if (el.value.trim().length >= 4 && Date.now() >= lockedUntil && pinMatches(el.value)) enterAdmin(pinRole(el.value));
         } catch (e) {
             pinError(`Error: ${e.message}`);
         }
@@ -116,7 +133,7 @@
         try {
             const now = Date.now();
             if (now < lockedUntil) return pinError(`Demasiados intentos. Esperá ${Math.ceil((lockedUntil - now) / 1000)} s.`);
-            if (pinMatches(form.pin.value)) return enterAdmin();
+            if (pinMatches(form.pin.value)) return enterAdmin(pinRole(form.pin.value));
             failedAttempts += 1;
             if (failedAttempts >= 5) {
                 lockedUntil = now + 30000;
@@ -204,7 +221,8 @@
         { id: 'race', label: 'Carrera', icon: 'flag' },
         { id: 'drivers', label: 'Pilotos', icon: 'user' },
         { id: 'tournament', label: 'Torneo', icon: 'cog' },
-        { id: 'data', label: 'Datos', icon: 'database' }
+        { id: 'data', label: 'Datos', icon: 'database' },
+        { id: 'steward', label: 'Comisario', icon: 'shield' }
     ];
 
     function showSection(id) {
@@ -246,13 +264,26 @@
         const btn = document.getElementById('admin-toggle-btn');
         if (!panel || !btn) return;
 
-        btn.classList.toggle('admin-on', isAdmin);
-        btn.setAttribute('aria-pressed', isAdmin);
-        App.ui.setText('admin-btn-text', isAdmin ? 'Salir' : 'Admin');
-        document.getElementById('admin-lock-icon').innerHTML = App.ui.icon(isAdmin ? 'unlock' : 'lock');
-        panel.classList.toggle('hidden', !isAdmin);
-        if (!isAdmin) {
+        const inside = isAdmin || isSteward;
+        btn.classList.toggle('admin-on', inside);
+        btn.setAttribute('aria-pressed', inside);
+        App.ui.setText('admin-btn-text', inside ? 'Salir' : 'Admin');
+        document.getElementById('admin-lock-icon').innerHTML = App.ui.icon(inside ? 'unlock' : 'lock');
+        panel.classList.toggle('hidden', !inside);
+        if (!inside) {
             panel.innerHTML = '';
+            return;
+        }
+        // El comisario solo ve su panel: nada de carreras, pilotos ni torneo
+        if (isSteward) {
+            panel.innerHTML = `
+            <div class="admin-header">
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-amber-500 text-black text-[11px] font-black uppercase tracking-wider">Comisario</span>
+                    <h2 class="font-racing text-base sm:text-lg font-bold uppercase text-white">Incidentes</h2>
+                </div>
+            </div>
+            <div class="p-4 sm:p-5" id="admin-section-body">${App.steward.render(state, { admin: false })}</div>`;
             return;
         }
 
@@ -284,6 +315,8 @@
             body.innerHTML = driversSection(state);
         } else if (section === 'tournament') {
             body.innerHTML = tournamentSection(state);
+        } else if (section === 'steward') {
+            body.innerHTML = App.steward.render(state, { admin: true });
         } else {
             body.innerHTML = dataSection(state);
         }
@@ -801,6 +834,8 @@
 
     App.admin = {
         get isAdmin() { return isAdmin; },
+        get isSteward() { return isSteward; },
+        openPinModal: () => openPinModal(),
         settings, restoreSession, render, showSection, openDriversConfigModal
     };
 })(window.App = window.App || {});

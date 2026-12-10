@@ -224,6 +224,134 @@ window.TOURNAMENT_DATA = {
           "wall": 6
         }
       },
+      "incidents": [
+        {
+          "kind": "car",
+          "speed": 13,
+          "contacts": 1,
+          "walls": 0,
+          "order": 1,
+          "drivers": [
+            "d_nauta",
+            "d_kiwi"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 10,
+          "contacts": 1,
+          "walls": 0,
+          "order": 2,
+          "drivers": [
+            "d_nauta",
+            "d_kiwi"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 14,
+          "contacts": 1,
+          "walls": 0,
+          "order": 3,
+          "drivers": [
+            "d_nauta",
+            "d_kiwi"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 10,
+          "contacts": 1,
+          "walls": 0,
+          "order": 4,
+          "drivers": [
+            "d_antsaws",
+            "d_marke"
+          ]
+        },
+        {
+          "kind": "wall",
+          "speed": 0,
+          "contacts": 1,
+          "walls": 1,
+          "order": 5,
+          "drivers": [
+            "d_nauta"
+          ]
+        },
+        {
+          "kind": "wall",
+          "speed": 21,
+          "contacts": 1,
+          "walls": 1,
+          "order": 6,
+          "drivers": [
+            "d_nauta"
+          ]
+        },
+        {
+          "kind": "wall",
+          "speed": 35,
+          "contacts": 1,
+          "walls": 1,
+          "order": 7,
+          "drivers": [
+            "d_nauta"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 11,
+          "contacts": 1,
+          "walls": 0,
+          "order": 8,
+          "drivers": [
+            "d_nauta",
+            "d_antsaws"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 29,
+          "contacts": 1,
+          "walls": 0,
+          "order": 9,
+          "drivers": [
+            "d_nauta",
+            "d_kiwi"
+          ]
+        },
+        {
+          "kind": "wall",
+          "speed": 51,
+          "contacts": 1,
+          "walls": 1,
+          "order": 10,
+          "drivers": [
+            "d_nauta"
+          ]
+        },
+        {
+          "kind": "wall",
+          "speed": 6,
+          "contacts": 1,
+          "walls": 1,
+          "order": 11,
+          "drivers": [
+            "d_nauta"
+          ]
+        },
+        {
+          "kind": "wall",
+          "speed": 18,
+          "contacts": 1,
+          "walls": 1,
+          "order": 12,
+          "drivers": [
+            "d_nauta"
+          ]
+        }
+      ],
       "flBonus": true,
       "poleBonus": true,
       "results": [
@@ -372,6 +500,52 @@ window.TOURNAMENT_DATA = {
           "wall": 0
         }
       },
+      "incidents": [
+        {
+          "kind": "car",
+          "speed": 12,
+          "contacts": 1,
+          "walls": 0,
+          "order": 1,
+          "drivers": [
+            "d_kiwi",
+            "d_nauta"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 12,
+          "contacts": 1,
+          "walls": 0,
+          "order": 2,
+          "drivers": [
+            "d_antsaws",
+            "d_marke"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 7,
+          "contacts": 1,
+          "walls": 0,
+          "order": 3,
+          "drivers": [
+            "d_gaspar",
+            "d_marke"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 4,
+          "contacts": 1,
+          "walls": 0,
+          "order": 4,
+          "drivers": [
+            "d_marke",
+            "d_gaspar"
+          ]
+        }
+      ],
       "flBonus": true,
       "poleBonus": true,
       "results": [
@@ -518,6 +692,74 @@ window.TOURNAMENT_DATA = {
           "wall": 0
         }
       },
+      "incidents": [
+        {
+          "kind": "car",
+          "speed": 9,
+          "contacts": 1,
+          "walls": 0,
+          "order": 1,
+          "drivers": [
+            "d_marke",
+            "d_antsaws"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 8,
+          "contacts": 1,
+          "walls": 0,
+          "order": 2,
+          "drivers": [
+            "d_antsaws",
+            "d_marke"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 11,
+          "contacts": 1,
+          "walls": 0,
+          "order": 3,
+          "drivers": [
+            "d_bagna",
+            "d_kiwi"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 23,
+          "contacts": 1,
+          "walls": 0,
+          "order": 4,
+          "drivers": [
+            "d_kiwi",
+            "d_bagna"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 23,
+          "contacts": 1,
+          "walls": 0,
+          "order": 5,
+          "drivers": [
+            "d_kiwi",
+            "d_bagna"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 36,
+          "contacts": 1,
+          "walls": 0,
+          "order": 6,
+          "drivers": [
+            "d_gaspar",
+            "d_antsaws"
+          ]
+        }
+      ],
       "flBonus": true,
       "poleBonus": true,
       "results": [
@@ -698,6 +940,210 @@ window.TOURNAMENT_DATA = {
           "wall": 2
         }
       },
+      "incidents": [
+        {
+          "kind": "car",
+          "speed": 6,
+          "contacts": 1,
+          "walls": 0,
+          "order": 1,
+          "drivers": [
+            "d_peluca",
+            "d_kiwi"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 5,
+          "contacts": 1,
+          "walls": 0,
+          "order": 2,
+          "drivers": [
+            "d_peluca",
+            "d_nauta"
+          ]
+        },
+        {
+          "kind": "multi",
+          "speed": 5,
+          "contacts": 2,
+          "walls": 0,
+          "order": 3,
+          "drivers": [
+            "d_marke",
+            "d_gaspar"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 14,
+          "contacts": 1,
+          "walls": 0,
+          "order": 4,
+          "drivers": [
+            "d_antsaws",
+            "d_gaspar"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 19,
+          "contacts": 1,
+          "walls": 0,
+          "order": 5,
+          "drivers": [
+            "d_peluca",
+            "d_nauta"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 10,
+          "contacts": 1,
+          "walls": 0,
+          "order": 6,
+          "drivers": [
+            "d_kiwi",
+            "d_peluca"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 9,
+          "contacts": 1,
+          "walls": 0,
+          "order": 7,
+          "drivers": [
+            "d_bagna",
+            "d_antsaws"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 16,
+          "contacts": 1,
+          "walls": 0,
+          "order": 8,
+          "drivers": [
+            "d_bagna",
+            "d_antsaws"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 9,
+          "contacts": 1,
+          "walls": 0,
+          "order": 9,
+          "drivers": [
+            "d_antsaws",
+            "d_gaspar"
+          ]
+        },
+        {
+          "kind": "wall",
+          "speed": 61,
+          "contacts": 1,
+          "walls": 1,
+          "order": 10,
+          "drivers": [
+            "d_antsaws"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 12,
+          "contacts": 1,
+          "walls": 0,
+          "order": 11,
+          "drivers": [
+            "d_kiwi",
+            "d_peluca"
+          ]
+        },
+        {
+          "kind": "wall",
+          "speed": 38,
+          "contacts": 1,
+          "walls": 1,
+          "order": 12,
+          "drivers": [
+            "d_peluca"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 25,
+          "contacts": 1,
+          "walls": 0,
+          "order": 13,
+          "drivers": [
+            "d_kiwi",
+            "d_peluca"
+          ]
+        },
+        {
+          "kind": "wall",
+          "speed": 108,
+          "contacts": 1,
+          "walls": 1,
+          "order": 14,
+          "drivers": [
+            "d_nauta"
+          ]
+        },
+        {
+          "kind": "wall",
+          "speed": 22,
+          "contacts": 1,
+          "walls": 1,
+          "order": 15,
+          "drivers": [
+            "d_nauta"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 9,
+          "contacts": 1,
+          "walls": 0,
+          "order": 16,
+          "drivers": [
+            "d_antsaws",
+            "d_marke"
+          ]
+        },
+        {
+          "kind": "wall",
+          "speed": 13,
+          "contacts": 1,
+          "walls": 1,
+          "order": 17,
+          "drivers": [
+            "d_peluca"
+          ]
+        },
+        {
+          "kind": "wall",
+          "speed": 21,
+          "contacts": 1,
+          "walls": 1,
+          "order": 18,
+          "drivers": [
+            "d_peluca"
+          ]
+        },
+        {
+          "kind": "wall",
+          "speed": 51,
+          "contacts": 1,
+          "walls": 1,
+          "order": 19,
+          "drivers": [
+            "d_marke"
+          ]
+        }
+      ],
       "flBonus": true,
       "poleBonus": true,
       "results": [
@@ -908,6 +1354,224 @@ window.TOURNAMENT_DATA = {
           "wall": 1
         }
       },
+      "incidents": [
+        {
+          "kind": "car",
+          "speed": 39,
+          "contacts": 1,
+          "walls": 0,
+          "order": 1,
+          "drivers": [
+            "d_nauta",
+            "d_peluca"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 18,
+          "contacts": 1,
+          "walls": 0,
+          "order": 2,
+          "drivers": [
+            "d_peluca",
+            "d_bagna"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 18,
+          "contacts": 1,
+          "walls": 0,
+          "order": 3,
+          "drivers": [
+            "d_kiwi",
+            "d_nauta"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 7,
+          "contacts": 1,
+          "walls": 0,
+          "order": 4,
+          "drivers": [
+            "d_kiwi",
+            "d_peluca"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 14,
+          "contacts": 1,
+          "walls": 0,
+          "order": 5,
+          "drivers": [
+            "d_peluca",
+            "d_nauta"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 36,
+          "contacts": 1,
+          "walls": 0,
+          "order": 6,
+          "drivers": [
+            "d_nauta",
+            "d_kiwi"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 14,
+          "contacts": 1,
+          "walls": 0,
+          "order": 7,
+          "drivers": [
+            "d_kiwi",
+            "d_peluca"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 13,
+          "contacts": 1,
+          "walls": 0,
+          "order": 8,
+          "drivers": [
+            "d_nauta",
+            "d_kiwi"
+          ]
+        },
+        {
+          "kind": "wall",
+          "speed": 6,
+          "contacts": 1,
+          "walls": 1,
+          "order": 9,
+          "drivers": [
+            "d_peluca"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 15,
+          "contacts": 1,
+          "walls": 0,
+          "order": 10,
+          "drivers": [
+            "d_antsaws",
+            "d_marke"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 19,
+          "contacts": 1,
+          "walls": 0,
+          "order": 11,
+          "drivers": [
+            "d_antsaws",
+            "d_gaspar"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 8,
+          "contacts": 1,
+          "walls": 0,
+          "order": 12,
+          "drivers": [
+            "d_bagna",
+            "d_gaspar"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 8,
+          "contacts": 1,
+          "walls": 0,
+          "order": 13,
+          "drivers": [
+            "d_peluca",
+            "d_kiwi"
+          ]
+        },
+        {
+          "kind": "wall",
+          "speed": 3,
+          "contacts": 1,
+          "walls": 1,
+          "order": 14,
+          "drivers": [
+            "d_marke"
+          ]
+        },
+        {
+          "kind": "car",
+          "speed": 20,
+          "contacts": 1,
+          "walls": 0,
+          "order": 15,
+          "drivers": [
+            "d_bagna",
+            "d_gaspar"
+          ]
+        },
+        {
+          "kind": "walls",
+          "speed": 57,
+          "contacts": 2,
+          "walls": 2,
+          "order": 16,
+          "drivers": [
+            "d_bagna",
+            "d_peluca"
+          ]
+        },
+        {
+          "kind": "wall",
+          "speed": 30,
+          "contacts": 1,
+          "walls": 1,
+          "order": 17,
+          "drivers": [
+            "d_bagna"
+          ]
+        },
+        {
+          "kind": "multi",
+          "speed": 91,
+          "contacts": 6,
+          "walls": 1,
+          "order": 18,
+          "drivers": [
+            "d_bagna",
+            "d_kiwi",
+            "d_marke"
+          ]
+        },
+        {
+          "kind": "wall",
+          "speed": 70,
+          "contacts": 1,
+          "walls": 1,
+          "order": 19,
+          "drivers": [
+            "d_nauta"
+          ]
+        },
+        {
+          "kind": "wall",
+          "speed": 90,
+          "contacts": 1,
+          "walls": 1,
+          "order": 20,
+          "drivers": [
+            "d_peluca"
+          ]
+        }
+      ],
       "flBonus": true,
       "poleBonus": true,
       "results": [
@@ -973,5 +1637,5 @@ window.TOURNAMENT_DATA = {
   "pendingRounds": [],
   "warnings": [],
   "pastSeasons": [],
-  "generatedAt": "2026-12-09T22:30:25.750Z"
+  "generatedAt": "2026-12-10T20:49:10.374Z"
 };

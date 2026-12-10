@@ -88,6 +88,7 @@ function loadPage({ tournament = null, localStorage = memoryStorage(), hash = ''
         sessionStorage: memoryStorage(),
         location: { hash },
         history: { state: null, replaceState: () => {}, pushState() {}, back() {} },
+        btoa, atob,
         navigator: {},
         requestAnimationFrame: () => 0,
         matchMedia: () => ({ matches: false }),

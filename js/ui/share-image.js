@@ -273,31 +273,41 @@
         try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [file] })); } catch (e) { return false; }
     }
 
+    /** Ventana con la vista previa y los botones Compartir / Descargar (la usan otras imágenes también). */
+    function present({ blob, name, title, alt, accent = 'bg-emerald-500' }) {
+        lastBlob = blob;
+        lastName = name;
+        const file = new File([blob], name, { type: 'image/png' });
+        const url = URL.createObjectURL(blob);
+        const share = canShareFiles(file);
+        App.ui.openModal({
+            id: 'share',
+            title,
+            size: 'lg',
+            accent,
+            onClose: () => URL.revokeObjectURL(url),
+            body: `
+            <div class="space-y-4">
+                <img src="${url}" alt="${App.utils.escapeHTML(alt)}" class="w-full max-h-[62vh] object-contain rounded-xl border border-f1-border bg-black">
+                <div class="flex flex-wrap gap-2">
+                    ${share ? `<button type="button" data-action="share-native" class="btn btn-green flex-1">Compartir (WhatsApp, etc.)</button>` : ''}
+                    <button type="button" data-action="share-download" class="btn ${share ? 'btn-ghost' : 'btn-green'} flex-1">${App.ui.icon('download')} Descargar imagen</button>
+                </div>
+                <p class="text-[11px] text-gray-500">En el celu, "Compartir" la manda directo por WhatsApp. En la PC, descargala y arrastrala al chat.</p>
+            </div>`
+        });
+    }
+
     async function open(raceId) {
         const race = App.store.state.races.find(r => r.id === raceId);
         if (!race) return;
         const canvas = await render(race);
         const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-        lastBlob = blob;
-        lastName = `podio-r${race.round}-${shortCircuit(race.circuit).toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
-        const file = new File([blob], lastName, { type: 'image/png' });
-        const url = URL.createObjectURL(blob);
-
-        App.ui.openModal({
-            id: 'share',
+        present({
+            blob,
+            name: `podio-r${race.round}-${shortCircuit(race.circuit).toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`,
             title: `Compartir • R${race.round}`,
-            size: 'lg',
-            accent: 'bg-emerald-500',
-            onClose: () => URL.revokeObjectURL(url),
-            body: `
-            <div class="space-y-4">
-                <img src="${url}" alt="Imagen del podio de ${App.utils.escapeHTML(race.circuit)}" class="w-full max-h-[62vh] object-contain rounded-xl border border-f1-border bg-black">
-                <div class="flex flex-wrap gap-2">
-                    ${canShareFiles(file) ? `<button type="button" data-action="share-native" class="btn btn-green flex-1">Compartir (WhatsApp, etc.)</button>` : ''}
-                    <button type="button" data-action="share-download" class="btn ${canShareFiles(file) ? 'btn-ghost' : 'btn-green'} flex-1">${App.ui.icon('download')} Descargar imagen</button>
-                </div>
-                <p class="text-[11px] text-gray-500">En el celu, "Compartir" la manda directo por WhatsApp. En la PC, descargala y arrastrala al chat.</p>
-            </div>`
+            alt: `Imagen del podio de ${race.circuit}`
         });
     }
 
@@ -323,5 +333,5 @@
     });
 
     App.views = App.views || {};
-    App.views.share = { open, render };
+    App.views.share = { open, render, present, waitFonts };
 })(window.App = window.App || {});

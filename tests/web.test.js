@@ -234,3 +234,20 @@ test('navegación rápida: Atrás, Inicio y Arriba aparecen solo cuando sirven',
     App.nav.pushed();
     assert.equal(App.app.currentTab, 'history');
 });
+
+test('comisario: su PIN solo abre el panel de incidentes, y la propuesta viaja por link', () => {
+    const { App, els } = loadPage({ tournament: OFFICIAL });
+    const sha = require('crypto').createHash('sha256');
+    assert.equal(App.config.STEWARD_PIN_HASH, sha.update('123578').digest('hex'));
+    // Panel con los incidentes reales de Tsukuba
+    const html = App.steward.render(App.store.state, { admin: false });
+    const text = strip(html);
+    assert.match(text, /18 toques entre autos 8 contra el muro 4 para revisar/);
+    assert.match(text, /91 km\/h Bagna, Kiwi y MarKE Múltiple 6 contactos en el mismo lugar\./);
+    assert.match(text, /90 km\/h Peluca contra el muro/);
+    assert.match(text, /proponé sanciones/);
+    // Ida y vuelta del link de la propuesta (con acentos)
+    const p = { v: 1, driverId: 'd_bagna', points: -3, license: -1, note: 'Toque en la curva 1 — Tsukuba', raceId: 'x' };
+    assert.deepEqual(JSON.parse(JSON.stringify(App.steward._codec.fromCode(App.steward._codec.toCode(p)))), p);
+    void els;
+});

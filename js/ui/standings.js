@@ -219,7 +219,10 @@
     function render(state, derived) {
         const last = state.races[state.races.length - 1];
         App.ui.setHTML('share-last', last
-            ? `<button type="button" data-action="share-race" data-id="${last.id}" class="btn btn-ghost btn-sm">${App.ui.icon('upload')} Compartir última fecha</button>`
+            ? `<div class="flex flex-wrap gap-2">
+                <button type="button" data-action="share-standings" class="btn btn-ghost btn-sm">${App.ui.icon('table')} Compartir tabla</button>
+                <button type="button" data-action="share-race" data-id="${last.id}" class="btn btn-ghost btn-sm">${App.ui.icon('upload')} Compartir última fecha</button>
+               </div>`
             : '');
         renderKPIs(state, derived.standings);
         renderPodium(state, derived.standings);

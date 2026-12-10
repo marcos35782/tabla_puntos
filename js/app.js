@@ -127,6 +127,7 @@
         document.documentElement.classList.add('app-ready');
         if (App.updates) App.updates.start();
         if (App.nav) App.nav.start();
+        if (App.steward) App.steward.start();
     }
 
     App.app = { render, derived, goToTab, get currentTab() { return currentTab; } };

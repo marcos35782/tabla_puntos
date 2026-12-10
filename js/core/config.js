@@ -19,6 +19,8 @@
 
         // SHA-256 de '1234'. No se muestra en ningún lado de la interfaz.
         DEFAULT_PIN_HASH: '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4',
+        // PIN del comisario (sha256): solo ve los incidentes y propone sanciones
+        STEWARD_PIN_HASH: '03c2a994769ff0874689aaccf98d08af6dbdc6811ce0091760a2fdd43e1e6c55',
 
         // Repositorio donde vive el sitio (para los botones "Editar en GitHub")
         GITHUB_REPO: 'marcos35782/tabla_puntos',

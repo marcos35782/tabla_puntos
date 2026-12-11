@@ -1,8 +1,8 @@
 # Video de presentación (estilo F1)
 
 Arma la intro del campeonato con los datos reales de `data/tournament.json`:
-luces de largada → temporada → un piloto por vez (del último al primero) → clasificación → cierre.
-1920×1080, 30 fps, ~30 s, con música original generada por código (sin derechos de autor).
+luces de largada → temporada → circuitos de pasada → un piloto por vez, con su auto (del último al primero) → clasificación → cierre.
+1920×1080, 30 fps, ~32 s, con música original generada por código (sin derechos de autor).
 
 Esta carpeta **no se publica** en la página: es solo para armar el video.
 
@@ -25,8 +25,7 @@ Para revisar cuadros sueltos antes de renderizar todo: `python3 tools/intro-vide
 
 ## Pendiente para la temporada 2
 
-- Al lado del auto, que aparezca también el piloto ilustrado (hoy, si hay foto del auto, sale solo el auto).
-- Mostrar los circuitos de pasada (cortes rápidos con el trazado y el nombre), con los `outline.png`
-  de cada pista de Assetto Corsa.
+- Hecho: el piloto ilustrado aparece al lado de su auto, y los circuitos pasan rápido (un corte por corchea).
+- Agregar el trazado de cada circuito a esos cortes con los `outline.png` de Assetto Corsa.
 - Fechas, autos y pistas nuevas. Si cambia la cantidad de pilotos, ajustar los tiempos en
   `render.py` (`SCENES`) y en `music.py` (golpes y subida final).

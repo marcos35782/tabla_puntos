@@ -2,7 +2,7 @@ import os
 import numpy as np
 from scipy.io import wavfile
 from scipy.signal import butter, sosfilt
-SR=44100; DUR=30.0; N=int(SR*DUR); BEAT=0.5
+SR=44100; DUR=32.0; N=int(SR*DUR); BEAT=0.5
 L=np.zeros(N); R=np.zeros(N)
 rng=np.random.default_rng(7)
 def t_(d): return np.arange(int(SR*d))/SR
@@ -66,34 +66,37 @@ for i in range(5): add(beep(660),0.5+i*0.5,0.5)
 add(whoosh(0.9,True),2.1,0.9)
 add(impact(),3.0,0.9)
 
-# 2) Groove 3.0 → 22.0 (A menor: Am F C G), golpe en cada piloto
+# 2) Groove 3.0 → 24.0 (A menor: Am F C G), golpe en cada piloto
 prog=[45,41,48,43]   # A2 F2 C3 G2
 chords={45:[57,60,64],41:[53,57,60],48:[55,60,64],43:[55,59,62]}
 bar=2.0
-for b in range(int((22.0-3.0)/bar)+1):
+for b in range(int((24.0-3.0)/bar)+1):
     t0=3.0+b*bar
-    if t0>=22.0: break
-    root=prog[b%4]; d=min(bar,22.0-t0)
+    if t0>=24.0: break
+    root=prog[b%4]; d=min(bar,24.0-t0)
     add(bassline(root-12+12,d),t0,0.9)
     add(pad(chords[root],d,0.10 if b<2 else 0.14),t0,1.0)
     for k in range(4):
         tb=t0+k*BEAT
-        if tb>=22.0: break
+        if tb>=24.0: break
         add(kick(),tb,0.95)
         if b>=1 and k in (1,3): add(snare(),tb,0.55, pan=0.05)
         add(hat(),tb+BEAT/2,0.6,pan=-0.3)
         if b>=2: add(hat(0.03),tb+BEAT/4,0.25,pan=0.3); add(hat(0.03),tb+3*BEAT/4,0.25,pan=0.3)
-# golpes: título 4.0, pilotos 6,8,...,18; podio 20
-for tt in [4.0]+[6.0+2*i for i in range(7)]+[20.0]:
+# circuitos 6→8: un golpe corto en cada corte (corcheas)
+for i in range(8):
+    add(stab([69+(i%2)*3,72,76],0.18,0.14),6.0+i*0.25,1.0); add(hat(0.08),6.0+i*0.25,0.6)
+# golpes: título 4.0, circuitos 6.0, pilotos 8,10,...,20; podio 22
+for tt in [4.0,6.0]+[8.0+2*i for i in range(7)]+[22.0]:
     add(stab([69,72,76],0.4),tt,1.0); add(kick(0.6),tt,0.4)
     add(whoosh(0.35,True),tt-0.35,0.35)
 
-# 3) Subida 22→24 y golpe final en 24 con acorde largo
-add(whoosh(2.0,True),22.0,1.0)
-for i in range(16): add(snare(0.12),22.0+i*0.125,0.15+0.35*i/16)
-add(impact(4.0),24.0,1.0)
-add(pad([57,64,69,72,76],6.0,0.22),24.0)
-add(stab([69,72,76,81],1.2,0.25),24.0)
+# 3) Subida 24→26 y golpe final en 26 con acorde largo
+add(whoosh(2.0,True),24.0,1.0)
+for i in range(16): add(snare(0.12),24.0+i*0.125,0.15+0.35*i/16)
+add(impact(4.0),26.0,1.0)
+add(pad([57,64,69,72,76],6.0,0.22),26.0)
+add(stab([69,72,76,81],1.2,0.25),26.0)
 
 mix=np.stack([L,R],1)
 mix=np.tanh(mix*1.4)/np.tanh(1.4)       # compresión suave

@@ -1,4 +1,4 @@
-"""Intro del Campeonato de Villa Elite, estilo presentación de F1. 1920x1080, 30 fps, ~30 s."""
+"""Intro del Campeonato de Villa Elite, estilo presentación de F1. 1920x1080, 30 fps, ~32 s."""
 import json, math, os, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -187,18 +187,55 @@ def scene_season(t):
     return finish(img)
 
 
+def scene_circuits(t):
+    """6–8 s: los circuitos de pasada, un corte por corchea (0,25 s cada uno)."""
+    t0 = t - 6.0
+    cs = DATA['circuits']
+    step = 2.0 / len(cs)
+    i = min(len(cs) - 1, int(t0 / step))
+    k = (t0 - i * step) / step
+    c = cs[i]
+    img = base()
+    d = ImageDraw.Draw(img)
+    # fondo alternado: rojo / oscuro, con una diagonal que barre
+    dark = i % 2 == 1
+    if not dark:
+        img.paste(RED, [0, 0, W, H])
+    d = ImageDraw.Draw(img)
+    x = int(-300 + k * 500)
+    d.polygon([(x + 900, 0), (x + 1500, 0), (x + 1100, H), (x + 500, H)], fill=(0, 0, 0) if not dark else (30, 32, 40))
+    speed_lines(img, t, (255, 255, 255), alpha=40, speed=4200, seed=i + 3)
+    d = ImageDraw.Draw(img)
+    name = c['circuit'].replace('GP de ', '').upper()
+    z = 1.08 - 0.08 * ease_out(k)
+    size = int(200 * z)
+    while size > 90 and d.textlength(name, font=font(ANTON, size)) > W - 260:
+        size -= 6
+    text(d, (W // 2 + int(40 * (1 - k)), H // 2 + 30), name, font(ANTON, size), (255, 255, 255), 'mm', spacing=4)
+    y, m, dd = c['date'].split('-')
+    meses = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC']
+    text(d, (W // 2, H // 2 - 150), f"FECHA {c['round']}  ·  {int(dd)} {meses[int(m) - 1]}", font(FIRA, 44),
+         (255, 255, 255) if not dark else (200, 200, 208), 'mm', spacing=8)
+    # contador de circuitos abajo
+    for j in range(len(cs)):
+        cx = W // 2 - (len(cs) - 1) * 30 + j * 60
+        d.rectangle([cx - 22, 900, cx + 22, 908], fill=(255, 255, 255) if j <= i else (90, 90, 96))
+    img = flash(img, (1 - clamp(k / 0.35)) * 0.35)
+    return finish(img)
+
+
 CAR_CACHE = {}
 
 
 def driver_visual(dr):
+    """Auto y piloto juntos (el piloto parado adelante, a la izquierda del auto)."""
     if dr['id'] in CAR_CACHE:
         return CAR_CACHE[dr['id']]
-    if dr['car']:
-        im = load_rgba(os.path.join(ROOT, dr['car']), width=1020)
-    else:
-        im = load_rgba(A + f"fig_{dr['id']}.png", height=760)
-    CAR_CACHE[dr['id']] = im
-    return im
+    fig = load_rgba(A + f"fig_{dr['id']}.png", height=600)
+    fig = fig.crop(fig.getbbox())
+    car = load_rgba(os.path.join(ROOT, dr['car']), width=760) if dr['car'] else None
+    CAR_CACHE[dr['id']] = (fig, car)
+    return fig, car
 
 
 def scene_driver(t, dr, t_start):
@@ -227,28 +264,35 @@ def scene_driver(t, dr, t_start):
             stroke_width=6, stroke_fill=(255, 255, 255, int(70 * ease_out(prog(t0, 0.05, 0.4)))))
     img.paste(layer, (0, 0), layer)
     speed_lines(img, t, (255, 255, 255), alpha=26, seed=dr['pos'])
-    # auto o piloto entrando desde la derecha
-    vis = driver_visual(dr)
-    e = ease_out(prog(t0, 0.08, 0.55))
+    # auto entrando desde la derecha y el piloto al lado
+    fig, car = driver_visual(dr)
     drift = int(-40 * t0)
-    if dr['car']:
-        vx = int(W + 100 - e * (W + 100 - 860)) + drift
-        vy = 390
-    else:
-        vx = int(W + 100 - e * (W + 100 - 1180)) + drift
-        vy = 210
-    shadow = Image.new('RGBA', (vis.width, 60), (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).ellipse([60, 0, vis.width - 60, 60], fill=(0, 0, 0, 150))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(18))
-    img.paste(shadow, (vx, vy + vis.height - 45), shadow)
-    img.paste(vis, (vx, vy), vis)
+    floor = 900
+    def shadow_under(x, w):
+        sh = Image.new('RGBA', (w, 60), (0, 0, 0, 0))
+        ImageDraw.Draw(sh).ellipse([40, 0, w - 40, 60], fill=(0, 0, 0, 150))
+        sh = sh.filter(ImageFilter.GaussianBlur(18))
+        img.paste(sh, (x, floor - 38), sh)
+    if car:
+        e = ease_out(prog(t0, 0.08, 0.55))
+        cx = int(W + 100 - e * (W + 100 - 1150)) + drift
+        shadow_under(cx, car.width)
+        img.paste(car, (cx, floor - car.height + 18), car)
+    ef = ease_out(prog(t0, 0.25, 0.7))
+    if ef > 0:
+        fx = (950 if car else 1300) + int((1 - ef) * 120) + drift
+        fy = floor - fig.height + int((1 - ef) * 40)
+        f2 = fig.copy()
+        f2.putalpha(f2.getchannel('A').point(lambda p: int(p * ef)))
+        shadow_under(fx - 20, fig.width + 40)
+        img.paste(f2, (fx, fy), f2)
     d = ImageDraw.Draw(img)
     # textos
     ny = 470
     tx = 120 + int((1 - ease_out(prog(t0, 0.12, 0.45))) * -700)
     text(d, (tx, ny - 175), f"{dr['pos']}º EN EL CAMPEONATO", font(FIRA, 40), (235, 235, 240), 'ls', spacing=5)
     size = 230
-    while size > 140 and d.textlength(dr['name'].upper(), font=font(ANTON, size)) > 620:
+    while size > 140 and d.textlength(dr['name'].upper(), font=font(ANTON, size)) > 560:
         size -= 6
     nf = font(ANTON, size)
     text(d, (tx - 6, ny + 30), dr['name'].upper(), nf, (255, 255, 255), 'ls')
@@ -282,8 +326,8 @@ def scene_driver(t, dr, t_start):
 
 
 def scene_standings(t):
-    """20–24 s: clasificación completa."""
-    t0 = t - 20.0
+    """22–26 s: clasificación completa."""
+    t0 = t - 22.0
     img = base()
     d = ImageDraw.Draw(img)
     speed_lines(img, t, RED, alpha=40)
@@ -317,8 +361,8 @@ def scene_standings(t):
 
 
 def scene_end(t):
-    """24–30 s: cierre."""
-    t0 = t - 24.0
+    """26–32 s: cierre."""
+    t0 = t - 26.0
     img = base()
     d = ImageDraw.Draw(img)
     speed_lines(img, t, RED, alpha=50, speed=1200)
@@ -357,11 +401,12 @@ def scene_end(t):
 
 
 ORDER = list(reversed(DATA['drivers']))   # del 7º al 1º
-SCENES = [('s01_lights', 0.0, 4.0, scene_lights), ('s02_season', 4.0, 6.0, scene_season)]
+SCENES = [('s01_lights', 0.0, 4.0, scene_lights), ('s02_season', 4.0, 6.0, scene_season),
+          ('s03_circuits', 6.0, 8.0, scene_circuits)]
 for i, dr in enumerate(ORDER):
-    st = 6.0 + i * 2.0
-    SCENES.append((f's{3 + i:02d}_{dr["id"]}', st, st + 2.0, (lambda t, dr=dr, st=st: scene_driver(t, dr, st))))
-SCENES += [('s10_standings', 20.0, 24.0, scene_standings), ('s11_end', 24.0, 30.0, scene_end)]
+    st = 8.0 + i * 2.0
+    SCENES.append((f's{4 + i:02d}_{dr["id"]}', st, st + 2.0, (lambda t, dr=dr, st=st: scene_driver(t, dr, st))))
+SCENES += [('s11_standings', 22.0, 26.0, scene_standings), ('s12_end', 26.0, 32.0, scene_end)]
 
 
 def frame_at(t):

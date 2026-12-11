@@ -70,7 +70,7 @@ window.TOURNAMENT_DATA = {
       "active": true,
       "licensePoints": 5,
       "adjustments": [],
-      "carImage": null
+      "carImage": "assets/cars/d_kiwi.webp"
     },
     {
       "id": "d_nauta",
@@ -84,7 +84,7 @@ window.TOURNAMENT_DATA = {
       "active": true,
       "licensePoints": 5,
       "adjustments": [],
-      "carImage": null
+      "carImage": "assets/cars/d_nauta.webp"
     },
     {
       "id": "d_bagna",
@@ -98,7 +98,7 @@ window.TOURNAMENT_DATA = {
       "active": true,
       "licensePoints": 5,
       "adjustments": [],
-      "carImage": null
+      "carImage": "assets/cars/d_bagna.webp"
     },
     {
       "id": "d_peluca",
@@ -112,7 +112,7 @@ window.TOURNAMENT_DATA = {
       "active": true,
       "licensePoints": 5,
       "adjustments": [],
-      "carImage": null
+      "carImage": "assets/cars/d_peluca.webp"
     }
   ],
   "races": [
@@ -2188,5 +2188,5 @@ window.TOURNAMENT_DATA = {
     "racesPerRound": 1,
     "race2": null
   },
-  "generatedAt": "2026-12-11T15:14:23.411Z"
+  "generatedAt": "2026-12-11T15:48:18.503Z"
 };

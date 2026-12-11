@@ -2185,8 +2185,10 @@ window.TOURNAMENT_DATA = {
     "fastestLapBonus": true,
     "poleBonus": true,
     "dnfMinLapsPct": 0.5,
+    "finishBonus": false,
+    "comebackBonus": false,
     "racesPerRound": 1,
     "race2": null
   },
-  "generatedAt": "2026-12-11T15:50:33.304Z"
+  "generatedAt": "2026-12-11T16:29:46.557Z"
 };

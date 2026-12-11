@@ -44,6 +44,16 @@
         return legacy ? [{ id: 'legacy', points: legacy, note: driver.bonusNote || 'Ajuste manual', date: null }] : [];
     }
 
+    /** Los que más puestos ganaron desde la largada (solo los que terminaron; nada si nadie ganó puestos). */
+    function comebackWinners(race) {
+        if (!race || !race.grid) return [];
+        const gains = (race.results || [])
+            .filter(r => !r.dnf && race.grid[r.driverId])
+            .map(r => ({ id: r.driverId, gain: race.grid[r.driverId] - r.position }));
+        const best = Math.max(0, ...gains.map(g => g.gain));
+        return best > 0 ? gains.filter(g => g.gain === best).map(g => g.id) : [];
+    }
+
     /** Puntos que suma cada piloto en una carrera: { driverId: pts }.
      *  Una carrera puede tener su propia tabla de puntos (ej: la Carrera 2 de grilla invertida). */
     function computeRacePoints(race, pointsSystem) {
@@ -66,6 +76,13 @@
         if (race.poleBonus && race.poleDriverId && pointsMap[race.poleDriverId] !== undefined) {
             pointsMap[race.poleDriverId] += R.BONUS_POINT_VALUE;
         }
+
+        // Terminar la carrera: +1 a todos los que llegan
+        if (race.finishBonus) results.forEach(res => { if (!res.dnf) pointsMap[res.driverId] += R.BONUS_POINT_VALUE; });
+
+        // Mejor remontada: +1 al que más puestos ganó desde la largada (si hay empate, a todos)
+        const comeback = comebackWinners(race);
+        if (race.comebackBonus) comeback.forEach(id => { pointsMap[id] += R.BONUS_POINT_VALUE; });
         return pointsMap;
     }
 
@@ -254,6 +271,6 @@
 
     return {
         RULES, adjustmentTotal, computeRacePoints, compareDrivers, calculateStandings,
-        calculateConstructors, driverRaceLog, raceWinnerId, racesInOrder, raceOrder, raceLabel, snapshotSeason, seasonFinished
+        calculateConstructors, driverRaceLog, raceWinnerId, racesInOrder, raceOrder, raceLabel, snapshotSeason, seasonFinished, comebackWinners
     };
 });

@@ -29,6 +29,8 @@
     function isConnected() { return !!readToken(); }
 
     function client() {
+        // La temporada de prueba se arma aparte: desde su página no se sube nada al repo
+        if (App.store.state.testSeason) throw new Error('Esta es la temporada de prueba: los cambios no se guardan. Pasale los archivos al admin.');
         return App.github.createClient({ repo: cfg.GITHUB_REPO, branch: cfg.GITHUB_BRANCH, token: readToken() });
     }
 

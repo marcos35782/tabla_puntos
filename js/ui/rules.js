@@ -50,6 +50,8 @@
             <ul>
                 ${pole ? `<li><strong class="text-white">+${cfg.BONUS_POINT_VALUE || 1}</strong> por la pole position (si después corre la carrera).</li>` : ''}
                 ${fl ? `<li><strong class="text-white">+${cfg.BONUS_POINT_VALUE || 1}</strong> por la vuelta más rápida, si termina entre los ${cfg.FASTEST_LAP_TOP_N || 10} primeros.</li>` : ''}
+                ${r.finishBonus ? `<li><strong class="text-white">+${cfg.BONUS_POINT_VALUE || 1}</strong> por terminar la carrera.</li>` : ''}
+                ${r.comebackBonus ? `<li><strong class="text-white">+${cfg.BONUS_POINT_VALUE || 1}</strong> por la mejor remontada: el que más puestos ganó desde la largada (si hay empate, suman todos).</li>` : ''}
                 <li>Para clasificar hay que completar al menos el <strong class="text-white">${pct}%</strong> de las vueltas del ganador; si no, cuenta como abandono.</li>
             </ul>
             ${r.racesPerRound === 2 ? `

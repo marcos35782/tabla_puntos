@@ -55,6 +55,12 @@ jobs:
           cp data/tournament.js data/tournament.json _site/data/
           # Versión de un solo archivo para descargar y abrir en el celular
           cp dist/campeonato.html _site/campeonato.html
+          # Temporada de prueba (aparte, en /prueba/; no avisa en Discord)
+          if [ -f config/prueba/championship.json ]; then
+            BUILD_CONFIG=config/prueba BUILD_OUT=_site/prueba/data node scripts/build.js
+            cp _site/index.html _site/prueba/
+            cp -r css js assets _site/prueba/
+          fi
           # Imagen de la vista previa (WhatsApp, Discord…). Si falla, se publica igual.
           google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size=1200,630 \
             --virtual-time-budget=5000 --screenshot="$PWD/_site/og.png" "file://$PWD/dist/og.html" \

@@ -383,3 +383,19 @@ test('temporada 1: las 3 fechas cargadas a mano (Lime Rock, Okayama, Summit Poin
     assert.deepEqual(calculateStandings(full).map((d) => `${d.name}:${d.points}`),
         ['Antsaws:167', 'Gaspar:141', 'Bagna:122', 'MarKE:117', 'Kiwi:89', 'Nauta:44', 'Peluca:32']);
 });
+
+test('bonus de terminar y de mejor remontada (sistema de la temporada de prueba)', () => {
+    const fx = path.join(__dirname, 'fixtures/dos-carreras');
+    const t = buildTournament({
+        rawDir: fx,
+        championship: { season: 'x', pointsSystem: [15, 12, 10, 8, 7, 6, 5, 4, 3, 2], fastestLapBonus: true, poleBonus: true,
+            finishBonus: true, comebackBonus: true, racesPerRound: 2, race2: { reverseGrid: 'all' } },
+        drivers,
+    });
+    const pts = (r) => Object.entries(computeRacePoints(r, t.pointsSystem)).map(([id, p]) => `${nameOf(id)}:${p}`);
+    // C1: Gaspar larga 2º y gana (+1 terminar, +1 remontada, +1 VR); Antsaws pole
+    assert.deepEqual(pts(t.races[0]), ['Gaspar:17', 'Antsaws:15', 'Kiwi:11', 'Nauta:9', 'Bagna:8']);
+    // C2 grilla invertida: Gaspar larga 5º y gana (remonta 4 puestos)
+    assert.deepEqual(pts(t.races[1]), ['Gaspar:17', 'Antsaws:14', 'Bagna:11', 'Kiwi:9', 'Nauta:8']);
+    assert.equal(t.rules.comebackBonus, true);
+});

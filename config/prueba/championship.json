@@ -1,0 +1,20 @@
+{
+  "title": "CAMPEONATO DE VILLA ELITE - TEMPORADA 2",
+  "season": "prueba",
+  "testSeason": true,
+  "pointsSystem": [15, 12, 10, 8, 7, 6, 5, 4, 3, 2],
+  "fastestLapBonus": true,
+  "poleBonus": true,
+  "finishBonus": true,
+  "comebackBonus": true,
+  "dnfMinLapsPct": 0.5,
+  "racesPerRound": 2,
+  "race2": {
+    "fastestLapBonus": true,
+    "reverseGrid": "all"
+  },
+  "trackNames": {
+    "ks_nurburgring": "GP de Nürburgring"
+  },
+  "archivedSeasons": []
+}

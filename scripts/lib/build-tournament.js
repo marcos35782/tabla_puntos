@@ -229,6 +229,8 @@ function buildTournament({ rawDir, championship, drivers, rawRoot, configDir, in
                     totalTime: c.totalTime,
                 })),
             };
+            if (championship.finishBonus) race.finishBonus = true;
+            if (championship.comebackBonus) race.comebackBonus = true;
             if (heat) race.heat = heat;
             if (gridType) race.gridType = gridType;
             if (heat === 2 && Array.isArray(race2Cfg.pointsSystem) && race2Cfg.pointsSystem.length) race.pointsSystem = race2Cfg.pointsSystem;
@@ -276,6 +278,8 @@ function buildTournament({ rawDir, championship, drivers, rawRoot, configDir, in
         fastestLapBonus: !!championship.fastestLapBonus,
         poleBonus: !!championship.poleBonus,
         dnfMinLapsPct: championship.dnfMinLapsPct ?? 0.5,
+        finishBonus: !!championship.finishBonus,
+        comebackBonus: !!championship.comebackBonus,
         // Formato: 1 o 2 carreras por fecha (la segunda con grilla invertida)
         racesPerRound: Number(championship.racesPerRound) === 2 ? 2 : 1,
         race2: Number(championship.racesPerRound) === 2 ? {
@@ -290,6 +294,7 @@ function buildTournament({ rawDir, championship, drivers, rawRoot, configDir, in
         season: championship.season,
         pointsSystem: championship.pointsSystem,
         totalRounds: championship.totalRounds || null,
+        ...(championship.testSeason ? { testSeason: true } : {}),
         drivers: driverList,
         races,
         pendingRounds,

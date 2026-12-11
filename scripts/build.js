@@ -12,8 +12,12 @@ const { buildTournament, readJson } = require('./lib/build-tournament');
 const { calculateStandings } = require('../js/core/scoring');
 
 const ROOT = path.resolve(__dirname, '..');
-const championship = readJson(path.join(ROOT, 'config', 'championship.json'));
-const drivers = readJson(path.join(ROOT, 'config', 'drivers.json'));
+// Otra temporada (ej: la de prueba): BUILD_CONFIG=config/prueba BUILD_OUT=data/prueba node scripts/build.js
+const CONFIG = path.resolve(ROOT, process.env.BUILD_CONFIG || 'config');
+const OUT = path.resolve(ROOT, process.env.BUILD_OUT || 'data');
+const championship = readJson(path.join(CONFIG, 'championship.json'));
+const ownDrivers = path.join(CONFIG, 'drivers.json');
+const drivers = readJson(fs.existsSync(ownDrivers) ? ownDrivers : path.join(ROOT, 'config', 'drivers.json'));
 const rawDir = path.join(ROOT, 'data', 'raw', championship.season);
 
 const tournament = buildTournament({
@@ -21,14 +25,15 @@ const tournament = buildTournament({
     championship,
     drivers,
     rawRoot: path.join(ROOT, 'data', 'raw'),
-    configDir: path.join(ROOT, 'config'),
+    configDir: CONFIG,
 });
 tournament.generatedAt = new Date().toISOString();
 
 const json = JSON.stringify(tournament, null, 2);
-fs.writeFileSync(path.join(ROOT, 'data', 'tournament.json'), json + '\n');
+fs.mkdirSync(OUT, { recursive: true });
+fs.writeFileSync(path.join(OUT, 'tournament.json'), json + '\n');
 fs.writeFileSync(
-    path.join(ROOT, 'data', 'tournament.js'),
+    path.join(OUT, 'tournament.js'),
     `// Archivo generado por scripts/build.js - NO editar a mano\nwindow.TOURNAMENT_DATA = ${json};\n`
 );
 
@@ -43,4 +48,4 @@ if (tournament.warnings.length) {
     console.log('\nAvisos:');
     tournament.warnings.forEach((w) => console.log(`  ! ${w}`));
 }
-console.log('\nGenerado: data/tournament.json y data/tournament.js\n');
+console.log(`\nGenerado: ${path.relative(ROOT, OUT)}/tournament.json y tournament.js\n`);

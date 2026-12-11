@@ -85,7 +85,7 @@
 
     function drawHeader(ctx, state, race) {
         fitText(ctx, state.title.toUpperCase(), 64, 86, W - 128, { size: 30, weight: 700, color: '#9ca3af' });
-        fitText(ctx, `RONDA ${race.round}`, 64, 150, 400, { size: 34, weight: 900, color: '#e10600' });
+        fitText(ctx, `RONDA ${race.round}${race.heat ? ` · CARRERA ${race.heat}` : ''}${race.gridType === 'reversed' ? ' · GRILLA INVERTIDA' : ''}`, 64, 150, W - 128, { size: 34, weight: 900, color: '#e10600' });
         fitText(ctx, race.circuit.toUpperCase(), 64, 228, W - 128, { size: 84, weight: 900, color: '#ffffff' });
         const extra = [formatDate(race.date), race.raceLaps ? `${race.raceLaps} vueltas` : '', race.car ? App.stats.prettyCar(race.car) : ''].filter(Boolean).join('  •  ');
         fitText(ctx, extra, 64, 276, W - 128, { size: 28, weight: 500, family: BODY, color: '#9ca3af' });
@@ -193,10 +193,10 @@
         const y = 892;
         const w = (W - 128 - 24) / 2;
         const isRecord = App.stats.recordRaceIds(state).has(race.id);
-        infoBox(ctx, 64, y, w, 132, {
-            label: 'POLE POSITION', accent: '#f5b041',
-            value: name(race.poleDriverId), sub: race.poleTime ? formatLapTime(race.poleTime) : ''
-        });
+        const firstId = race.gridType === 'reversed' && race.grid ? Object.keys(race.grid).find(k => race.grid[k] === 1) : null;
+        infoBox(ctx, 64, y, w, 132, race.gridType === 'reversed'
+            ? { label: 'LARGÓ PRIMERO • GRILLA INVERTIDA', accent: '#f5b041', value: name(firstId), sub: '' }
+            : { label: 'POLE POSITION', accent: '#f5b041', value: name(race.poleDriverId), sub: race.poleTime ? formatLapTime(race.poleTime) : '' });
         infoBox(ctx, 64 + w + 24, y, w, 132, {
             label: isRecord ? 'VUELTA RÁPIDA • RÉCORD DE PISTA' : 'VUELTA RÁPIDA', accent: '#a855f7',
             value: name(race.fastestLapDriverId), sub: race.fastestLapTime ? formatLapTime(race.fastestLapTime) : ''
@@ -305,7 +305,7 @@
         const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
         present({
             blob,
-            name: `podio-r${race.round}-${shortCircuit(race.circuit).toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`,
+            name: `podio-r${race.round}${race.heat ? `-c${race.heat}` : ''}-${shortCircuit(race.circuit).toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`,
             title: `Compartir • R${race.round}`,
             alt: `Imagen del podio de ${race.circuit}`
         });

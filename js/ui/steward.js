@@ -17,7 +17,7 @@
 
     const state = () => App.store.state;
     const driverName = id => { const d = state().drivers.find(x => x.id === id); return d ? d.name : 'Piloto'; };
-    const circuit = race => String(race.circuit || '').replace(/^GP de /i, '');
+    const circuit = race => String(App.scoring.raceLabel(race) || '').replace(/^GP de /i, '');
 
     function list(names) {
         if (names.length <= 1) return names.join('');
@@ -35,7 +35,7 @@
     }
 
     function races() {
-        return (state().races || []).filter(r => Array.isArray(r.incidents)).slice().sort((a, b) => b.round - a.round);
+        return (state().races || []).filter(r => Array.isArray(r.incidents)).slice().sort(App.scoring.raceOrder).reverse();
     }
 
     const clock = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
@@ -81,7 +81,7 @@
         const others = incs.filter(x => x.inc.speed < REVIEW && x.inc.speed >= LIGHT);
         const light = incs.filter(x => x.inc.speed < LIGHT);
 
-        const options = all.map(r => `<option value="${r.id}" ${r.id === race.id ? 'selected' : ''}>R${r.round} · ${escapeHTML(r.circuit)}</option>`).join('');
+        const options = all.map(r => `<option value="${r.id}" ${r.id === race.id ? 'selected' : ''}>R${r.round} · ${escapeHTML(App.scoring.raceLabel(r))}</option>`).join('');
         const rows = Object.entries(race.contacts || {})
             .map(([id, c]) => ({ id, car: c.car || 0, wall: c.wall || 0, total: (c.car || 0) + (c.wall || 0) }))
             .sort((a, b) => b.total - a.total);
@@ -282,7 +282,7 @@
                     <div><span class="text-gray-400">Puntos del campeonato:</span> <strong class="text-white">${p.points || 'ninguno'}</strong></div>
                     <div><span class="text-gray-400">Puntos de licencia:</span> <strong class="text-white">${p.license || 'ninguno'}</strong></div>
                     <div><span class="text-gray-400">Motivo:</span> ${escapeHTML(p.note || '')}</div>
-                    ${race ? `<div><span class="text-gray-400">Carrera:</span> ${escapeHTML(race.circuit)}</div>` : ''}
+                    ${race ? `<div><span class="text-gray-400">Carrera:</span> ${escapeHTML(App.scoring.raceLabel(race))}</div>` : ''}
                 </div>
                 ${admin ? `
                 <div class="flex gap-2">

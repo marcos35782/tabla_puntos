@@ -47,6 +47,18 @@ function normalizeDriverConfig(d) {
     };
 }
 
+/**
+ * Grilla de la Carrera 2: el resultado de la Carrera 1 invertido.
+ * reverse: 'all' (o vacío) invierte a todos; un número N invierte solo los N primeros.
+ * Los que abandonaron en la Carrera 1 largan atrás, en el orden en que quedaron.
+ */
+function reversedGrid(classification, reverse) {
+    const finished = classification.filter((c) => !c.dnf).map((c) => c.guid);
+    const dnf = classification.filter((c) => c.dnf).map((c) => c.guid);
+    const n = Number(reverse) > 0 ? Math.min(Number(reverse), finished.length) : finished.length;
+    return [...finished.slice(0, n).reverse(), ...finished.slice(n), ...dnf];
+}
+
 function buildTournament({ rawDir, championship, drivers, rawRoot, configDir }) {
     const warnings = [];
     const guidToId = {};
@@ -87,73 +99,103 @@ function buildTournament({ rawDir, championship, drivers, rawRoot, configDir }) 
             pendingRounds.push({ round, circuit, trackId, folder: ev.folder, date: anySession.meta.date, reason: 'Falta el archivo de carrera (RACE)' });
             return;
         }
-        if (raceList.length > 1) {
+        // Formato de 2 carreras por fecha (racesPerRound: 2): Carrera 1 con la grilla de la clasificación
+        // y Carrera 2 con la grilla invertida según cómo terminó la Carrera 1.
+        const twoRaces = Number(championship.racesPerRound) === 2;
+        if (raceList.length > 1 && !twoRaces) {
             warnings.push(`Ronda ${round} (${circuit}): hay ${raceList.length} archivos RACE, se usa el último (${raceList[raceList.length - 1].file}).`);
         }
+        if (twoRaces && raceList.length > 2) {
+            warnings.push(`Ronda ${round} (${circuit}): hay ${raceList.length} archivos RACE; se usan los dos últimos como Carrera 1 y Carrera 2.`);
+        }
+        if (twoRaces && raceList.length === 1) {
+            warnings.push(`Ronda ${round} (${circuit}): falta la Carrera 2 (hay un solo archivo RACE).`);
+        }
 
-        const raceSession = raceList[raceList.length - 1];
         const qualiList = ev.sessions.QUALIFY || [];
         const qualiSession = qualiList[qualiList.length - 1];
-
-        const parsed = parseRace(raceSession.data, { dnfMinLapsPct: championship.dnfMinLapsPct });
         const pole = findPole(qualiSession && qualiSession.data);
+        const race2Cfg = championship.race2 || {};
+
+        const buildRace = (raceSession, { heat = null, gridGuids = null, gridType = null } = {}) => {
+            const parsed = parseRace(raceSession.data, { dnfMinLapsPct: championship.dnfMinLapsPct });
+            const classified = parsed.classification.map((c) => c.guid);
+            let grid = null;
+            if (gridGuids) {
+                const order = [...gridGuids.filter((g) => classified.includes(g)), ...classified.filter((g) => !gridGuids.includes(g))];
+                grid = Object.fromEntries(order.map((g, i) => [resolveDriver(g), i + 1]));
+            }
+            // Clasificación: solo para la carrera que larga según la clasificación
+            const qualiTimes = qualiSession && heat !== 2
+                ? Object.fromEntries(qualifyingOrder(qualiSession.data).filter((q) => q.time && classified.includes(q.guid)).map((q) => [resolveDriver(q.guid), q.time]))
+                : null;
+
+            // Tiempos vuelta a vuelta (para el gráfico de ritmo)
+            const laps = lapsPerDriver(raceSession.data);
+            const lapTimes = {};
+            const lapCuts = {};
+            classified.forEach((g) => {
+                const list = laps[g] || [];
+                lapTimes[resolveDriver(g)] = list.map((l) => l.time);
+                if (list.some((l) => l.cuts > 0)) lapCuts[resolveDriver(g)] = list.map((l) => l.cuts);
+            });
+
+            // Toques con otros autos y contra el muro (para la "limpieza" de las cartas)
+            const events = contactsPerDriver(raceSession.data);
+            const contacts = Object.fromEntries(classified.map((g) => [resolveDriver(g), events[g] || { car: 0, wall: 0 }]));
+            // Incidentes agrupados (para el panel de comisario)
+            const incidents = incidentsOf(raceSession.data).map(({ guids, ...x }) => ({ ...x, drivers: guids.map(resolveDriver) }));
+
+            const race = {
+                id: `r_${championship.season}_${String(round).padStart(2, '0')}_${trackId}${heat ? `_c${heat}` : ''}`,
+                round,
+                circuit,
+                trackId,
+                folder: ev.folder,
+                date: raceSession.meta.date,
+                raceLaps: parsed.raceLaps,
+                sourceFile: `${ev.folder}/${raceSession.file}`,
+                fastestLapDriverId: parsed.fastestLap ? resolveDriver(parsed.fastestLap.guid) : '',
+                fastestLapTime: parsed.fastestLap ? parsed.fastestLap.time : null,
+                poleDriverId: heat === 2 ? '' : (pole ? resolveDriver(pole.guid) : ''),
+                poleTime: heat === 2 ? null : (pole ? pole.time : null),
+                car: mainCarModel(raceSession.data),
+                grid,
+                qualiTimes,
+                lapTimes,
+                lapCuts,
+                contacts,
+                incidents,
+                flBonus: heat === 2 ? (race2Cfg.fastestLapBonus ?? !!championship.fastestLapBonus) : !!championship.fastestLapBonus,
+                poleBonus: heat === 2 ? false : !!championship.poleBonus,
+                results: parsed.classification.map((c) => ({
+                    driverId: resolveDriver(c.guid, c.name),
+                    position: c.position,
+                    dnf: c.dnf,
+                    laps: c.laps,
+                    bestLap: c.bestLap,
+                    totalTime: c.totalTime,
+                })),
+            };
+            if (heat) race.heat = heat;
+            if (gridType) race.gridType = gridType;
+            if (heat === 2 && Array.isArray(race2Cfg.pointsSystem) && race2Cfg.pointsSystem.length) race.pointsSystem = race2Cfg.pointsSystem;
+            return { race, classified: parsed.classification };
+        };
 
         // Grilla de largada = orden de la clasificación; los que corrieron sin clasificar largan al fondo
-        const classified = parsed.classification.map((c) => c.guid);
-        const qualiOrder = qualifyingOrder(qualiSession && qualiSession.data).map((q) => q.guid).filter((g) => classified.includes(g));
-        const gridOrder = [...qualiOrder, ...classified.filter((g) => !qualiOrder.includes(g))];
-        const grid = qualiSession ? Object.fromEntries(gridOrder.map((g, i) => [resolveDriver(g), i + 1])) : null;
-        const qualiTimes = qualiSession
-            ? Object.fromEntries(qualifyingOrder(qualiSession.data).filter((q) => q.time && classified.includes(q.guid)).map((q) => [resolveDriver(q.guid), q.time]))
-            : null;
+        const qualiGrid = qualiSession ? qualifyingOrder(qualiSession.data).map((q) => q.guid) : null;
 
-        // Tiempos vuelta a vuelta (para el gráfico de ritmo)
-        const laps = lapsPerDriver(raceSession.data);
-        const lapTimes = {};
-        const lapCuts = {};
-        classified.forEach((g) => {
-            const list = laps[g] || [];
-            lapTimes[resolveDriver(g)] = list.map((l) => l.time);
-            if (list.some((l) => l.cuts > 0)) lapCuts[resolveDriver(g)] = list.map((l) => l.cuts);
-        });
+        if (!twoRaces || raceList.length === 1) {
+            const raceSession = raceList[raceList.length - 1];
+            races.push(buildRace(raceSession, { heat: twoRaces ? 1 : null, gridGuids: qualiGrid }).race);
+            return;
+        }
 
-        // Toques con otros autos y contra el muro (para la "limpieza" de las cartas)
-        const events = contactsPerDriver(raceSession.data);
-        const contacts = Object.fromEntries(classified.map((g) => [resolveDriver(g), events[g] || { car: 0, wall: 0 }]));
-        // Incidentes agrupados (para el panel de comisario)
-        const incidents = incidentsOf(raceSession.data).map(({ guids, ...x }) => ({ ...x, drivers: guids.map(resolveDriver) }));
-
-        races.push({
-            id: `r_${championship.season}_${String(round).padStart(2, '0')}_${trackId}`,
-            round,
-            circuit,
-            trackId,
-            folder: ev.folder,
-            date: raceSession.meta.date,
-            raceLaps: parsed.raceLaps,
-            sourceFile: `${ev.folder}/${raceSession.file}`,
-            fastestLapDriverId: parsed.fastestLap ? resolveDriver(parsed.fastestLap.guid) : '',
-            fastestLapTime: parsed.fastestLap ? parsed.fastestLap.time : null,
-            poleDriverId: pole ? resolveDriver(pole.guid) : '',
-            poleTime: pole ? pole.time : null,
-            car: mainCarModel(raceSession.data),
-            grid,
-            qualiTimes,
-            lapTimes,
-            lapCuts,
-            contacts,
-            incidents,
-            flBonus: !!championship.fastestLapBonus,
-            poleBonus: !!championship.poleBonus,
-            results: parsed.classification.map((c) => ({
-                driverId: resolveDriver(c.guid, c.name),
-                position: c.position,
-                dnf: c.dnf,
-                laps: c.laps,
-                bestLap: c.bestLap,
-                totalTime: c.totalTime,
-            })),
-        });
+        const [s1, s2] = raceList.slice(-2);
+        const r1 = buildRace(s1, { heat: 1, gridGuids: qualiGrid });
+        races.push(r1.race);
+        races.push(buildRace(s2, { heat: 2, gridGuids: reversedGrid(r1.classified, race2Cfg.reverseGrid), gridType: 'reversed' }).race);
     });
 
     // Temporadas terminadas: se recalculan desde sus propios archivos crudos (Salón de la Fama)
@@ -181,7 +223,14 @@ function buildTournament({ rawDir, championship, drivers, rawRoot, configDir }) 
         text: rulesFile && fs.existsSync(rulesFile) ? fs.readFileSync(rulesFile, 'utf8') : '',
         fastestLapBonus: !!championship.fastestLapBonus,
         poleBonus: !!championship.poleBonus,
-        dnfMinLapsPct: championship.dnfMinLapsPct ?? 0.5
+        dnfMinLapsPct: championship.dnfMinLapsPct ?? 0.5,
+        // Formato: 1 o 2 carreras por fecha (la segunda con grilla invertida)
+        racesPerRound: Number(championship.racesPerRound) === 2 ? 2 : 1,
+        race2: Number(championship.racesPerRound) === 2 ? {
+            pointsSystem: Array.isArray(championship.race2?.pointsSystem) && championship.race2.pointsSystem.length ? championship.race2.pointsSystem : null,
+            fastestLapBonus: championship.race2?.fastestLapBonus ?? !!championship.fastestLapBonus,
+            reverseGrid: Number(championship.race2?.reverseGrid) > 0 ? Number(championship.race2.reverseGrid) : 'all'
+        } : null
     };
 
     return {
@@ -198,4 +247,4 @@ function buildTournament({ rawDir, championship, drivers, rawRoot, configDir }) 
     };
 }
 
-module.exports = { buildTournament, loadEventFolder, readJson, normalizeDriverConfig };
+module.exports = { reversedGrid, buildTournament, loadEventFolder, readJson, normalizeDriverConfig };

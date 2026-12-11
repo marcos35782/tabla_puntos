@@ -144,7 +144,7 @@
 
         App.ui.openModal({
             id: 'pace',
-            title: `Ritmo • R${race.round} ${race.circuit}`,
+            title: `Ritmo • R${race.round} ${App.scoring.raceLabel(race)}`,
             size: 'xl',
             accent: 'bg-purple-500',
             onClose: () => { destroyChart(); currentRaceId = null; },

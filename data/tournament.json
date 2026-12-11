@@ -1945,7 +1945,9 @@
     "text": "## Conducta en pista\n\n- Se corre limpio: respetar al de adelante y dejar espacio en las curvas.\n- Si causás un toque que le hace perder posiciones a otro, devolvé el lugar en cuanto se pueda.\n- Prohibido frenar o cambiar de línea de forma brusca para defender.\n- Si te despistás, volvé a la pista sin cruzarte delante de nadie.\n\n## Sanciones\n\n- El comisario revisa los incidentes después de cada fecha y propone las sanciones.\n- La dirección de carrera (admin) las confirma y quedan publicadas en la ficha de cada piloto.\n- Según la gravedad: advertencia, quita de puntos del campeonato y/o de puntos de licencia.\n\n## Licencia\n\n- Cada piloto arranca la temporada con 5 puntos de licencia.\n- Los incidentes graves restan puntos de licencia.\n\n## Horarios\n\n- Las fechas se avisan en el grupo con anticipación.\n- Si no podés correr, avisá antes de la clasificación.\n\n_Este reglamento es un borrador: la dirección de carrera lo puede editar desde Admin → Torneo._\n",
     "fastestLapBonus": true,
     "poleBonus": true,
-    "dnfMinLapsPct": 0.5
+    "dnfMinLapsPct": 0.5,
+    "racesPerRound": 1,
+    "race2": null
   },
-  "generatedAt": "2026-12-10T21:59:32.315Z"
+  "generatedAt": "2026-12-11T14:19:47.548Z"
 }

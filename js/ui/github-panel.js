@@ -289,16 +289,23 @@
             warnings.push(`Pilotos que no están inscriptos: ${[...unknown.values()].join(', ')}. Se van a sumar como pilotos nuevos (después los podés editar en Pilotos).`);
         }
         const trackId = (uploadFiles.find(f => f.trackId) || {}).trackId;
-        const raceFile = uploadFiles.find(f => f.meta && f.meta.type === 'RACE' && !f.error);
+        const raceFiles = uploadFiles.filter(f => f.meta && f.meta.type === 'RACE' && !f.error);
+        const raceFile = raceFiles[0];
+        const two = state.rules && state.rules.racesPerRound === 2;
+        if (two && raceFiles.length === 1) warnings.push('El campeonato es de dos carreras por fecha y hay un solo archivo RACE: la Carrera 2 va a quedar faltando.');
+        if (!two && raceFiles.length > 1) warnings.push(`Hay ${raceFiles.length} archivos RACE y el campeonato es de una carrera por fecha: se va a usar el último. Si ahora corren dos carreras, cambialo en Admin → Torneo.`);
         if (raceFile && trackId) {
             const dup = state.races.find(r => r.trackId === trackId && r.date === raceFile.meta.date);
             if (dup) warnings.push(`Parece repetida: ya hay una carrera en ${dup.circuit} el ${formatDate(dup.date)}. Si es la misma, no la subas de nuevo.`);
         }
-        if (raceFile && raceFile.check) {
-            const c = raceFile.check;
-            if (c.noLaps.length) warnings.push(`Sin ninguna vuelta en la carrera (no largó o se desconectó): ${c.noLaps.join(', ')}.`);
-            for (const x of c.fast) warnings.push(`Vuelta sospechosa de ${x.name}: ${lapClock(x.time)}, ${x.pct}% más rápida que la mejor de cualquier otro. Revisala por si hubo un atajo.`);
-            for (const x of c.cuts) warnings.push(`${x.name} tuvo ${x.cuts} cortes de pista en la carrera.`);
+        for (const [i, rf] of raceFiles.entries()) {
+            if (!rf.check) continue;
+            const c = rf.check;
+            const tag = raceFiles.length > 1 ? `Carrera ${i + 1}: ` : '';
+            const say = text => warnings.push(tag ? tag + text : text.charAt(0).toUpperCase() + text.slice(1));
+            if (c.noLaps.length) say(`sin ninguna vuelta (no largó o se desconectó): ${c.noLaps.join(', ')}.`);
+            for (const x of c.fast) say(`vuelta sospechosa de ${x.name}: ${lapClock(x.time)}, ${x.pct}% más rápida que la mejor de cualquier otro. Revisala por si hubo un atajo.`);
+            for (const x of c.cuts) say(`${x.name} tuvo ${x.cuts} cortes de pista.`);
         }
         return { errors, warnings, reviewed: uploadFiles.some(f => f.check) };
     }
@@ -432,6 +439,9 @@
     // ------------------------------------------------------------------
     function championshipForm(state) {
         if (!isConnected()) return '';
+        const rules = state.rules || {};
+        const two = rules.racesPerRound === 2;
+        const r2 = rules.race2 || {};
         return `
         <form data-submit="gh-champ-save" class="card-inset p-4 space-y-3 lg:col-span-2">
             <h3 class="section-title">Editar reglamento</h3>
@@ -442,8 +452,24 @@
             </div>
             <div class="flex flex-wrap gap-1.5">${cfg.POINTS_PRESETS.map(p => `<button type="button" data-action="points-preset" data-id="${p.id}" class="chip-lg chip-gray hover:text-white">${p.label}</button>`).join('')}</div>
             <div class="flex flex-wrap gap-x-5 gap-y-2">
-                <label class="toggle-line"><input type="checkbox" name="fastestLapBonus" checked> <span>+1 por vuelta rápida (Top 10)</span></label>
-                <label class="toggle-line"><input type="checkbox" name="poleBonus" checked> <span>+1 por pole</span></label>
+                <label class="toggle-line"><input type="checkbox" name="fastestLapBonus" ${rules.fastestLapBonus !== false ? 'checked' : ''}> <span>+1 por vuelta rápida (Top 10)</span></label>
+                <label class="toggle-line"><input type="checkbox" name="poleBonus" ${rules.poleBonus !== false ? 'checked' : ''}> <span>+1 por pole</span></label>
+            </div>
+            <div class="border-t border-f1-border/60 pt-3 space-y-3">
+                <div><label class="field-label">Formato de cada fecha</label>
+                    <select name="racesPerRound" class="input input-sm">
+                        <option value="1" ${two ? '' : 'selected'}>Una carrera por fecha</option>
+                        <option value="2" ${two ? 'selected' : ''}>Dos carreras: la 2ª con la grilla invertida</option>
+                    </select></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="field-label">Puntos de la Carrera 2 (vacío = los mismos)</label>
+                        <input name="points2" value="${r2.pointsSystem ? r2.pointsSystem.join(', ') : ''}" placeholder="Ej: 10, 8, 6, 5, 4, 3, 2, 1" class="input input-sm font-mono"></div>
+                    <div><label class="field-label">Invertir en la Carrera 2</label>
+                        <input name="reverse" value="${r2.reverseGrid && r2.reverseGrid !== 'all' ? r2.reverseGrid : ''}" placeholder="Vacío = todos; o cuántos (ej: 4)" class="input input-sm"></div>
+                </div>
+                <label class="toggle-line"><input type="checkbox" name="fastestLapBonus2" ${r2.fastestLapBonus !== false ? 'checked' : ''}> <span>+1 por vuelta rápida también en la Carrera 2</span></label>
+                <p class="text-[11px] text-gray-500">Con dos carreras, en cada fecha se suben los dos archivos RACE: el primero es la Carrera 1 (grilla de la clasificación)
+                y el segundo la Carrera 2 (grilla invertida según cómo terminó la 1). La pole cuenta solo en la Carrera 1.</p>
             </div>
             <p class="text-[11px] text-gray-500">Se aplica a toda la temporada (se recalculan todas las fechas).</p>
             <button type="submit" class="btn btn-gold btn-sm" ${busy ? 'disabled' : ''}>Guardar y publicar</button>
@@ -457,12 +483,24 @@
         const fl = form.fastestLapBonus.checked;
         const pole = form.poleBonus.checked;
         const totalRounds = parseInt(form.totalRounds.value, 10);
+        const two = form.racesPerRound.value === '2';
+        const points2 = form.points2.value.split(',').map(n => parseInt(n, 10)).filter(n => !Number.isNaN(n) && n >= 0);
+        const reverse = parseInt(form.reverse.value, 10);
         const commit = await run('Guardando el reglamento', async () => {
             const gh = client();
             const champ = JSON.parse(await gh.readText('config/championship.json'));
             Object.assign(champ, { title, pointsSystem: points, fastestLapBonus: fl, poleBonus: pole });
             if (totalRounds > 0) champ.totalRounds = totalRounds;
             else delete champ.totalRounds;
+            if (two) {
+                champ.racesPerRound = 2;
+                champ.race2 = { fastestLapBonus: form.fastestLapBonus2.checked };
+                if (points2.length) champ.race2.pointsSystem = points2;
+                if (reverse > 0) champ.race2.reverseGrid = reverse;
+            } else {
+                delete champ.racesPerRound;
+                delete champ.race2;
+            }
             return gh.commitFiles([{ path: 'config/championship.json', text: JSON.stringify(champ, null, 2) + '\n' }], 'Panel: actualizar reglamento');
         });
         if (commit) markPublishing('reglamento', commit);

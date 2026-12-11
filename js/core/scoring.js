@@ -44,11 +44,13 @@
         return legacy ? [{ id: 'legacy', points: legacy, note: driver.bonusNote || 'Ajuste manual', date: null }] : [];
     }
 
-    /** Puntos que suma cada piloto en una carrera: { driverId: pts }. */
+    /** Puntos que suma cada piloto en una carrera: { driverId: pts }.
+     *  Una carrera puede tener su propia tabla de puntos (ej: la Carrera 2 de grilla invertida). */
     function computeRacePoints(race, pointsSystem) {
         const R = rules();
         const pointsMap = {};
         const results = Array.isArray(race.results) ? race.results : [];
+        if (Array.isArray(race.pointsSystem) && race.pointsSystem.length) pointsSystem = race.pointsSystem;
 
         results.forEach(res => {
             pointsMap[res.driverId] = res.dnf ? 0 : (pointsSystem[res.position - 1] || 0);
@@ -80,8 +82,18 @@
         return String(a.name).localeCompare(String(b.name));
     }
 
+    /** Orden de las carreras: por fecha y, dentro de la fecha, Carrera 1 antes que Carrera 2. */
+    function raceOrder(a, b) {
+        return ((a.round || 0) - (b.round || 0)) || ((a.heat || 1) - (b.heat || 1));
+    }
+
     function racesInOrder(state) {
-        return [...(state.races || [])].sort((a, b) => a.round - b.round);
+        return [...(state.races || [])].sort(raceOrder);
+    }
+
+    /** Nombre para mostrar: "GP de Tsukuba" o "GP de Tsukuba · Carrera 2". */
+    function raceLabel(race) {
+        return race && race.heat ? `${race.circuit} · Carrera ${race.heat}` : (race ? race.circuit : '');
     }
 
     /**
@@ -192,7 +204,8 @@
             return {
                 raceId: race.id,
                 round: race.round,
-                circuit: race.circuit,
+                heat: race.heat || null,
+                circuit: raceLabel(race),
                 date: race.date,
                 participated: !!res,
                 position: res ? res.position : null,
@@ -235,6 +248,6 @@
 
     return {
         RULES, adjustmentTotal, computeRacePoints, compareDrivers, calculateStandings,
-        calculateConstructors, driverRaceLog, raceWinnerId, racesInOrder, snapshotSeason
+        calculateConstructors, driverRaceLog, raceWinnerId, racesInOrder, raceOrder, raceLabel, snapshotSeason
     };
 });

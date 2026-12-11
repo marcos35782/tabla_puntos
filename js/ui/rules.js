@@ -52,6 +52,14 @@
                 ${fl ? `<li><strong class="text-white">+${cfg.BONUS_POINT_VALUE || 1}</strong> por la vuelta más rápida, si termina entre los ${cfg.FASTEST_LAP_TOP_N || 10} primeros.</li>` : ''}
                 <li>Para clasificar hay que completar al menos el <strong class="text-white">${pct}%</strong> de las vueltas del ganador; si no, cuenta como abandono.</li>
             </ul>
+            ${r.racesPerRound === 2 ? `
+            <h3 class="rules-h">Formato: dos carreras por fecha</h3>
+            <ul>
+                <li><strong class="text-white">Carrera 1:</strong> larga según la clasificación.</li>
+                <li><strong class="text-white">Carrera 2:</strong> grilla invertida según cómo terminó la Carrera 1${r.race2 && r.race2.reverseGrid !== 'all' ? ` (se invierten los ${r.race2.reverseGrid} primeros)` : ' (el ganador larga último)'}; los que abandonaron largan atrás.</li>
+                ${r.race2 && r.race2.pointsSystem ? `<li>Puntos de la Carrera 2: ${r.race2.pointsSystem.map((p, i) => `${i + 1}º ${p}`).join(' · ')}.</li>` : '<li>Las dos carreras dan los mismos puntos.</li>'}
+                <li>La pole suma solo en la Carrera 1${r.race2 && r.race2.fastestLapBonus === false ? '; la vuelta rápida también' : '; la vuelta rápida suma en las dos'}.</li>
+            </ul>` : ''}
             <h3 class="rules-h">Desempate</h3>
             <p>Si dos pilotos terminan con los mismos puntos, gana el que tiene más victorias; si siguen iguales, más 2º puestos, después más 3º, y así.</p>
             <h3 class="rules-h">Licencia</h3>

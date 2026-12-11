@@ -51,18 +51,21 @@
         const d = state.drivers.find(x => x.id === best.driverId);
         const s = App.app.derived().standings.find(x => x.id === best.driverId);
         if (!d || !s) return null;
-        const res = race.results.find(x => x.driverId === d.id);
-        const facts = [res && !res.dnf ? `${res.position}º` : 'Abandono'];
-        if (race.poleDriverId === d.id) facts.push('Pole');
-        if (race.fastestLapDriverId === d.id) facts.push('V. rápida');
-        const c = race.contacts && race.contacts[d.id];
-        if (c) facts.push((c.car + c.wall) === 0 ? 'Sin toques' : `${c.car + c.wall} ${c.car + c.wall === 1 ? 'toque' : 'toques'}`);
+        // Con 2 carreras por fecha, la carta resume las dos
+        const day = best.races || [race];
+        const posOf = r => { const x = r.results.find(y => y.driverId === d.id); return x && !x.dnf ? `${x.position}º` : 'Abandono'; };
+        const facts = [day.length > 1 ? day.map(r => `C${r.heat} ${posOf(r)}`).join(' · ') : posOf(race)];
+        if (day.some(r => r.poleDriverId === d.id)) facts.push('Pole');
+        const fls = day.filter(r => r.fastestLapDriverId === d.id).length;
+        if (fls) facts.push(fls > 1 ? `${fls} V. rápidas` : 'V. rápida');
+        const touches = day.reduce((n, r) => { const c = r.contacts && r.contacts[d.id]; return c ? n + c.car + c.wall : n; }, 0);
+        if (day.some(r => r.contacts && r.contacts[d.id])) facts.push(touches === 0 ? 'Sin toques' : `${touches} ${touches === 1 ? 'toque' : 'toques'}`);
         return { d: { ...d }, s, r: best.rating, race, facts, gold: true };
     }
 
     /** Última carrera disputada (por número de fecha). */
     function lastRace(state) {
-        return (state.races || []).slice().sort((a, b) => (b.round || 0) - (a.round || 0))[0] || null;
+        return (state.races || []).slice().sort(App.scoring.raceOrder).pop() || null;
     }
 
     const circuitShort = race => String(race.circuit || '').replace(/^GP de /i, '');

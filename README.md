@@ -34,6 +34,10 @@ Para que "¿quién puede ser campeón?" se calcule solo, cargá `totalRounds` (f
   sanciones por link; el admin las confirma.
 - **Control al subir resultados**: avisa si hay pilotos no inscriptos, si la fecha parece repetida,
   vueltas sospechosas, muchos cortes o pilotos sin vueltas.
+- **Dos carreras por fecha** (para la temporada 2): en Admin → Torneo se elige "Dos carreras: la 2ª con la grilla
+  invertida", los puntos de la Carrera 2 (o los mismos), cuántos se invierten y si la vuelta rápida suma en las dos.
+  En cada fecha se suben los dos archivos RACE: el primero es la Carrera 1 y el segundo la Carrera 2. La grilla de la 2
+  se arma invirtiendo la llegada de la 1. En `config/championship.json` queda como `"racesPerRound": 2` y `"race2": {...}`.
 - **Aviso en Discord**: cuando se publica una fecha nueva, manda al canal el podio, la tabla y un resumen.
   Para activarlo: en Discord, Editar canal → Integraciones → Webhooks → Nuevo webhook → Copiar URL; en GitHub,
   Settings → Secrets and variables → Actions → New repository secret, nombre `DISCORD_WEBHOOK_URL`.

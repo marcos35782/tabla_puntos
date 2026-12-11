@@ -40,8 +40,8 @@
         const drivers = topOnly ? derived.standings.slice(0, 5) : derived.standings;
         const isPosition = mode === 'position';
         const labels = isPosition
-            ? state.races.map(r => `R${r.round} ${shortCircuit(r.circuit)}`)
-            : ['Inicio', ...state.races.map(r => `R${r.round} ${shortCircuit(r.circuit)}`)];
+            ? state.races.map(r => `R${r.round}${r.heat ? `.${r.heat}` : ''} ${shortCircuit(r.circuit)}`)
+            : ['Inicio', ...state.races.map(r => `R${r.round}${r.heat ? `.${r.heat}` : ''} ${shortCircuit(r.circuit)}`)];
 
         const datasets = drivers.map(d => {
             const color = safeColor(d.color);

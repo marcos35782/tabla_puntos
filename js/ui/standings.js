@@ -44,7 +44,7 @@
             const last = state.races[state.races.length - 1];
             const winnerId = App.scoring.raceWinnerId(last);
             const winner = state.drivers.find(d => d.id === winnerId);
-            App.ui.setText('kpi-last-circuit', last.circuit);
+            App.ui.setText('kpi-last-circuit', App.scoring.raceLabel(last));
             App.ui.setText('kpi-last-winner', `R${last.round} • Ganó ${winner ? winner.name : 'N/A'}`);
         } else {
             App.ui.setText('kpi-last-circuit', 'Sin carreras');

@@ -38,7 +38,7 @@
     }
 
     function lastRace(state) {
-        return (state.races || []).slice().sort((a, b) => b.round - a.round)[0] || null;
+        return (state.races || []).slice().sort(App.scoring.raceOrder).pop() || null;
     }
 
     async function render() {
@@ -124,7 +124,7 @@
             let x = 70;
             const part = (s, color) => { txt(ctx, s, x, H - 50, { size: 24, weight: 700, family: BODY, color }); x += ctx.measureText(s).width; };
             part('Última: ', '#6b7280');
-            part(last.circuit, '#ffffff');
+            part(App.scoring.raceLabel(last), '#ffffff');
             if (wd) {
                 part(' · ganó ', '#6b7280');
                 part(wd.name, safeColor(wd.color));

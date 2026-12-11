@@ -119,7 +119,7 @@
             title: String(s.title || 'Campeonato').trim(),
             pointsSystem: pointsSystem.length ? pointsSystem : [...cfg.DEFAULT_STATE.pointsSystem],
             drivers: s.drivers.map(normalizeDriver),
-            races: s.races.map(normalizeRace).sort((a, b) => a.round - b.round),
+            races: s.races.map(normalizeRace).sort(App.scoring.raceOrder),
             pastSeasons: Array.isArray(s.pastSeasons) ? s.pastSeasons : []
         };
         // Metadatos que genera el pipeline de Assetto Corsa (scripts/build.js)

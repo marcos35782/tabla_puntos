@@ -245,3 +245,79 @@ test('incidentes: vuelta estimada por el tiempo perdido, y rango cuando no hay e
     assert.equal(out[1].sure, false);
     assert.deepEqual([out[1].lap, out[1].lapTo], [3, 5]);
 });
+
+// ---------------------------------------------------------------------------
+// Formato de dos carreras por fecha (temporada 2): Carrera 1 + Carrera 2 con grilla invertida
+// ---------------------------------------------------------------------------
+function twoRaceSeason({ race2 = {} } = {}) {
+    const os = require('os');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 's2-'));
+    const src = path.join(RAW, 'tsukuba');
+    fs.mkdirSync(path.join(dir, 'tsukuba'));
+    for (const f of fs.readdirSync(src)) fs.copyFileSync(path.join(src, f), path.join(dir, 'tsukuba', f));
+    // Carrera 2 de mentira: mismo archivo con el resultado al revés y 20 minutos después
+    const r1 = readJson(path.join(src, fs.readdirSync(src).find(f => f.includes('RACE'))));
+    const r2 = { ...r1, Result: r1.Result.slice().reverse(), Events: [] };
+    fs.writeFileSync(path.join(dir, 'tsukuba', '2026_12_3_1_20_RACE.json'), JSON.stringify(r2));
+    const champ = { ...championship, racesPerRound: 2, race2, archivedSeasons: [] };
+    const t = buildTournament({ rawDir: dir, championship: champ, drivers });
+    fs.rmSync(dir, { recursive: true, force: true });
+    return t;
+}
+
+test('dos carreras por fecha: Carrera 1 con la grilla de la clasificación y Carrera 2 invertida', () => {
+    const t = twoRaceSeason({ race2: { pointsSystem: [10, 8, 6, 5, 4, 3, 2, 1] } });
+    assert.equal(t.races.length, 2);
+    const [c1, c2] = t.races;
+    assert.deepEqual([c1.round, c1.heat, c2.round, c2.heat], [1, 1, 1, 2]);
+    assert.equal(c2.gridType, 'reversed');
+    assert.match(c1.id, /_c1$/);
+    assert.match(c2.id, /_c2$/);
+    // Grilla de la Carrera 2 = llegada de la Carrera 1 al revés (el ganador larga último entre los que terminaron)
+    const finished = c1.results.filter(r => !r.dnf).map(r => r.driverId);
+    const gridOrder = Object.entries(c2.grid).sort((a, b) => a[1] - b[1]).map(([id]) => id);
+    assert.deepEqual(gridOrder.slice(0, finished.length), finished.slice().reverse());
+    // Pole solo en la Carrera 1; la Carrera 2 tiene su propia tabla de puntos
+    assert.ok(c1.poleDriverId);
+    assert.equal(c2.poleDriverId, '');
+    assert.equal(c2.poleBonus, false);
+    assert.deepEqual(c2.pointsSystem, [10, 8, 6, 5, 4, 3, 2, 1]);
+    const p2 = computeRacePoints(c2, t.pointsSystem);
+    const w2 = c2.results.find(r => r.position === 1);
+    assert.equal(p2[w2.driverId] >= 10 && p2[w2.driverId] <= 11, true);
+    // La tabla suma las dos carreras
+    const table = calculateStandings(t);
+    const p1 = computeRacePoints(c1, t.pointsSystem);
+    for (const d of table) assert.equal(d.points, (p1[d.id] || 0) + (p2[d.id] || 0) + d.adjustmentPoints);
+    assert.equal(t.rules.racesPerRound, 2);
+});
+
+test('dos carreras por fecha: invertir solo los N primeros', () => {
+    const { reversedGrid } = require('../scripts/lib/build-tournament');
+    const cls = ['a', 'b', 'c', 'd', 'e'].map((guid, i) => ({ guid, dnf: guid === 'e' }));
+    assert.deepEqual(reversedGrid(cls, 'all'), ['d', 'c', 'b', 'a', 'e']);
+    assert.deepEqual(reversedGrid(cls, 3), ['c', 'b', 'a', 'd', 'e']);
+});
+
+test('dos carreras por fecha: piloto de la fecha, cartas y Discord usan las dos carreras', () => {
+    const stats = require('../js/core/stats');
+    const { message } = require('../scripts/discord.js');
+    const t = twoRaceSeason();
+    const [c1, c2] = t.races;
+    const potd = stats.raceOfTheDay(t, c2.id);
+    assert.equal(potd.races.length, 2);
+    assert.deepEqual(stats.raceOfTheDay(t, c1.id).driverId, potd.driverId);
+    // La grilla invertida no cuenta para "Clasificación" ni para remontadas
+    const onlyC2 = stats.driverRatings({ ...t, races: [c2] });
+    for (const r of Object.values(onlyC2)) { assert.equal(r.quali, null); assert.equal(r.racecraft, null); }
+    assert.ok(!Object.values(stats.achievements(t)).flat().some(a => a.id === 'comeback' && a.races.some(x => x.id === c2.id)));
+    const msg = message(t, [c1, c2]);
+    assert.match(msg, /\*\*Carrera 1:\*\* 🥇/);
+    assert.match(msg, /\*\*Carrera 2 \(grilla invertida\):\*\* 🥇/);
+    assert.match(msg, /⚡ Vuelta rápida C1: .*⚡ Vuelta rápida C2: /);
+});
+
+test('temporada 1 sin cambios: con una carrera por fecha no hay Carrera 1/2', () => {
+    assert.ok(tournament.races.every(r => !r.heat && !r.gridType && !r.pointsSystem));
+    assert.equal(tournament.rules.racesPerRound, 1);
+});

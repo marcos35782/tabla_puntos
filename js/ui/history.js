@@ -7,8 +7,17 @@
     const { escapeHTML, formatDate, formatLapTime } = App.utils;
     const C = App.components;
 
+    /** Quién largó primero (en la Carrera 2, por la grilla invertida). */
+    function firstOnGrid(race, state) {
+        const id = race.grid && Object.keys(race.grid).find(k => race.grid[k] === 1);
+        const d = id && state.drivers.find(x => x.id === id);
+        return d ? d.name : '—';
+    }
+
     /** Chip del piloto de la fecha: abre su carta dorada con los números de esa carrera. */
     function potdChip(race, state) {
+        // Con 2 carreras por fecha, el chip va en la última carrera de la fecha
+        if (race.heat && state.races.some(r => r.round === race.round && (r.heat || 1) > race.heat)) return '';
         const best = App.stats.raceOfTheDay(state, race.id);
         const d = best && state.drivers.find(x => x.id === best.driverId);
         if (!d) return '';
@@ -58,7 +67,7 @@
                 <div class="flex items-start gap-3 min-w-0">
                     <div class="round-badge"><span class="text-[9px] font-bold text-gray-400">RONDA</span><span class="font-racing text-xl font-black text-white leading-none">${race.round}</span></div>
                     <div class="min-w-0">
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-f1-red">${formatDate(race.date)}</div>
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-f1-red">${formatDate(race.date)}${race.heat ? ` · Carrera ${race.heat}` : ''}${race.gridType === 'reversed' ? ' · <span class="text-amber-300">Grilla invertida</span>' : ''}</div>
                         <h3 class="font-racing text-lg sm:text-xl font-black text-white uppercase leading-tight truncate">${escapeHTML(race.circuit)}</h3>
                     </div>
                 </div>
@@ -68,7 +77,8 @@
                 ${records.has(race.id) ? '<span class="chip-lg chip-purple" title="Récord de pista vigente">🏆 Récord de pista</span>' : ''}
                 ${potdChip(race, state)}
                 <span class="chip-lg chip-purple">⏱ VR: <strong>${fl ? escapeHTML(fl.name) : '—'}</strong>${race.fastestLapTime ? ` <span class="font-mono opacity-80">${formatLapTime(race.fastestLapTime)}</span>` : ''}${race.flBonus ? '' : ' <span class="opacity-60">(sin punto)</span>'}</span>
-                <span class="chip-lg chip-amber">⚡ Pole: <strong>${pole ? escapeHTML(pole.name) : '—'}</strong>${race.poleTime ? ` <span class="font-mono opacity-80">${formatLapTime(race.poleTime)}</span>` : ''}${race.poleBonus ? '' : ' <span class="opacity-60">(sin punto)</span>'}</span>
+                ${race.gridType === 'reversed' ? `<span class="chip-lg chip-amber">🔄 Largó primero: <strong>${escapeHTML(firstOnGrid(race, state))}</strong></span>`
+                    : `<span class="chip-lg chip-amber">⚡ Pole: <strong>${pole ? escapeHTML(pole.name) : '—'}</strong>${race.poleTime ? ` <span class="font-mono opacity-80">${formatLapTime(race.poleTime)}</span>` : ''}${race.poleBonus ? '' : ' <span class="opacity-60">(sin punto)</span>'}</span>`}
                 ${race.raceLaps ? `<span class="chip-lg chip-gray">${race.raceLaps} vueltas</span>` : ''}
             </div>
             <div class="space-y-1">${rows}</div>
@@ -104,9 +114,9 @@
         const total = state.races.length;
         const records = App.stats.recordRaceIds(state);
         const items = [
-            ...state.races.map(r => ({ round: r.round, html: () => raceCard(r, state, isAdmin, total, records) })),
-            ...(state.pendingRounds || []).map(p => ({ round: p.round, html: () => pendingCard(p) }))
-        ].sort((a, b) => b.round - a.round);
+            ...state.races.map(r => ({ key: r.round * 10 + (r.heat || 1), html: () => raceCard(r, state, isAdmin, total, records) })),
+            ...(state.pendingRounds || []).map(p => ({ key: p.round * 10, html: () => pendingCard(p) }))
+        ].sort((a, b) => b.key - a.key);
         App.ui.setHTML('races-history-container', items.map(i => i.html()).join(''));
     }
 

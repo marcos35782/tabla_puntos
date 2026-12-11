@@ -41,23 +41,41 @@ async function published() {
 /** Fechas que están en los resultados nuevos y no en los publicados. */
 function newRaces(current, live) {
     const known = new Set((live.races || []).map(r => r.id));
-    return (current.races || []).filter(r => !known.has(r.id)).sort((a, b) => a.round - b.round).slice(-MAX_POSTS);
+    const fresh = (current.races || []).filter(r => !known.has(r.id)).sort(scoring.raceOrder);
+    // Se avisa por fecha: las dos carreras de una fecha van en el mismo mensaje
+    const rounds = [...new Set(fresh.map(r => r.round))].slice(-MAX_POSTS);
+    return fresh.filter(r => rounds.includes(r.round));
 }
 
-/** Texto del mensaje (formato de Discord). */
-function message(t, race) {
+/** Agrupa las carreras por fecha: [[C1, C2], [carrera única], ...]. */
+function byRound(races) {
+    const map = new Map();
+    for (const r of races) (map.get(r.round) || map.set(r.round, []).get(r.round)).push(r);
+    return [...map.values()];
+}
+
+/** Texto del mensaje (formato de Discord). Recibe una carrera o las carreras de una fecha. */
+function message(t, raceOrRaces) {
+    const day = (Array.isArray(raceOrRaces) ? raceOrRaces : [raceOrRaces]).slice().sort(scoring.raceOrder);
+    const race = day[day.length - 1];
     const upTo = { ...t, races: t.races.filter(r => r.round <= race.round) };
     const table = scoring.calculateStandings(upTo);
-    const podium = race.results.filter(r => !r.dnf && r.position <= 3).sort((a, b) => a.position - b.position);
     const medals = ['🥇', '🥈', '🥉'];
     const total = Number(t.totalRounds) || 0;
-    const lines = [
-        `🏁 **Resultados · ${race.circuit}** (fecha ${race.round}${total ? ` de ${total}` : ''})`,
-        podium.map(r => `${medals[r.position - 1]} ${name(t, r.driverId)}`).join('   ')
-    ];
+    const podiumOf = r => r.results.filter(x => !x.dnf && x.position <= 3).sort((a, b) => a.position - b.position)
+        .map(x => `${medals[x.position - 1]} ${name(t, x.driverId)}`).join('   ');
+    const lines = [`🏁 **Resultados · ${race.circuit}** (fecha ${race.round}${total ? ` de ${total}` : ''})`];
+    if (day.length > 1 || race.heat) {
+        for (const r of day) lines.push(`**Carrera ${r.heat}${r.gridType === 'reversed' ? ' (grilla invertida)' : ''}:** ${podiumOf(r)}`);
+    } else {
+        lines.push(podiumOf(race));
+    }
     const extra = [];
-    if (race.poleDriverId) extra.push(`⏱️ Pole: ${name(t, race.poleDriverId)}`);
-    if (race.fastestLapDriverId) extra.push(`⚡ Vuelta rápida: ${name(t, race.fastestLapDriverId)}`);
+    const pole = day.find(r => r.poleDriverId);
+    if (pole) extra.push(`⏱️ Pole: ${name(t, pole.poleDriverId)}`);
+    for (const r of day) {
+        if (r.fastestLapDriverId) extra.push(`⚡ Vuelta rápida${day.length > 1 ? ` C${r.heat}` : ''}: ${name(t, r.fastestLapDriverId)}`);
+    }
     if (extra.length) lines.push(extra.join('   ·   '));
     const potd = stats.raceOfTheDay(upTo, race.id);
     if (potd) lines.push(`🏅 Piloto de la fecha: ${name(t, potd.driverId)} (${potd.rating.overall})`);
@@ -143,25 +161,29 @@ async function prepare(siteDir, outDir) {
     const test = !!process.env.DISCORD_TEST;
     const live = test ? { races: current.races.slice(0, -1) } : await published();
     if (!live) return console.log('Discord: no se pudieron leer los resultados publicados; no se avisa nada.');
-    const races = test ? current.races.slice().sort((a, b) => a.round - b.round).slice(-1) : newRaces(current, live);
+    const sorted = current.races.slice().sort(scoring.raceOrder);
+    const races = test ? sorted.filter(r => r.round === sorted[sorted.length - 1].round) : newRaces(current, live);
     if (!races.length) return console.log('Discord: no hay fechas nuevas.');
-    console.log(`Discord: fechas nuevas → ${races.map(r => r.circuit).join(', ')}`);
+    console.log(`Discord: carreras nuevas → ${races.map(r => scoring.raceLabel(r)).join(', ')}`);
     const images = await renderImages(siteDir, races.map(r => r.id));
     fs.mkdirSync(outDir, { recursive: true });
-    const posts = races.map((race, i) => {
+    const days = byRound(races);
+    const posts = days.map((day, i) => {
+        const race = day[day.length - 1];
         const files = [];
-        if (images.podium[race.id]) {
-            const f = `podio-fecha-${race.round}.png`;
-            savePNG(images.podium[race.id], path.join(outDir, f));
+        for (const r of day) {
+            if (!images.podium[r.id]) continue;
+            const f = `podio-fecha-${r.round}${r.heat ? `-c${r.heat}` : ''}.png`;
+            savePNG(images.podium[r.id], path.join(outDir, f));
             files.push(f);
         }
         // La tabla va solo con la última fecha (es la que está al día)
-        if (i === races.length - 1 && images.table) {
+        if (i === days.length - 1 && images.table) {
             const f = `tabla-fecha-${race.round}.png`;
             savePNG(images.table, path.join(outDir, f));
             files.push(f);
         }
-        return { title: `🏁 Resultados · ${race.circuit} (fecha ${race.round})`, content: message(current, race), files };
+        return { title: `🏁 Resultados · ${race.circuit} (fecha ${race.round})`, content: message(current, day), files };
     });
     fs.writeFileSync(path.join(outDir, 'posts.json'), JSON.stringify(posts, null, 2));
     console.log(`Discord: ${posts.length} aviso(s) preparado(s).`);
@@ -213,4 +235,4 @@ if (require.main === module) {
     task.catch(e => { console.error(`Discord: ${e.message}`); process.exitCode = 1; });
 }
 
-module.exports = { newRaces, message, renderImages, send };
+module.exports = { newRaces, byRound, message, renderImages, send };

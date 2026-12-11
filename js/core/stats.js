@@ -408,7 +408,8 @@
                 const a = get(res.driverId);
                 a.races++;
                 if (res.bestLap > 0 && Number.isFinite(fastest)) a.gap.push(res.bestLap / fastest - 1);
-                const grid = race.grid && race.grid[res.driverId];
+                // Con grilla invertida (Carrera 2) la largada es por regla: no cuenta para clasificación ni remontada
+                const grid = race.gridType !== 'reversed' && race.grid && race.grid[res.driverId];
                 if (grid) {
                     a.grid.push(grid);
                     if (!res.dnf && res.position) a.gain.push(grid - res.position);
@@ -445,7 +446,7 @@
 
     /** Carreras en orden de fecha (las más viejas primero). */
     function chronological(state) {
-        return (state.races || []).slice().sort((a, b) => (a.round || 0) - (b.round || 0));
+        return (state.races || []).slice().sort((a, b) => ((a.round || 0) - (b.round || 0)) || ((a.heat || 1) - (b.heat || 1)));
     }
 
     /**
@@ -455,12 +456,17 @@
     function raceOfTheDay(state, raceId) {
         const race = (state.races || []).find(r => r.id === raceId);
         if (!race || !(race.results || []).length) return null;
-        const ratings = driverRatings({ ...state, races: [race] });
-        const pos = id => { const r = race.results.find(x => x.driverId === id); return r && !r.dnf ? r.position : 99; };
+        // Con 2 carreras por fecha, el piloto de la fecha sale de las dos
+        const day = race.heat ? (state.races || []).filter(r => r.round === race.round && r.heat) : [race];
+        const ratings = driverRatings({ ...state, races: day });
+        const pos = id => day.reduce((sum, r) => {
+            const x = (r.results || []).find(y => y.driverId === id);
+            return sum + (x && !x.dnf ? x.position : 99);
+        }, 0);
         const ranking = Object.entries(ratings)
             .map(([driverId, rating]) => ({ driverId, rating }))
             .sort((a, b) => b.rating.overall - a.rating.overall || pos(a.driverId) - pos(b.driverId));
-        return ranking.length ? { driverId: ranking[0].driverId, rating: ranking[0].rating, ranking } : null;
+        return ranking.length ? { driverId: ranking[0].driverId, rating: ranking[0].rating, ranking, races: day } : null;
     }
 
     /**
@@ -470,9 +476,11 @@
      */
     function ratingTrend(state) {
         const races = chronological(state);
-        if (races.length < 2) return {};
+        const lastRound = races.length ? races[races.length - 1].round : null;
+        const before_ = races.filter(r => r.round !== lastRound);
+        if (!before_.length) return {};
         const now = driverRatings({ ...state, races });
-        const before = driverRatings({ ...state, races: races.slice(0, -1) });
+        const before = driverRatings({ ...state, races: before_ });
         const out = {};
         for (const id of Object.keys(now)) out[id] = before[id] ? now[id].overall - before[id].overall : 'new';
         return out;
@@ -499,7 +507,7 @@
                 list.push(a);
             }
             a.count++;
-            a.races.push({ id: race.id, circuit: race.circuit, detail: detail || '' });
+            a.races.push({ id: race.id, circuit: race.heat ? `${race.circuit} (C${race.heat})` : race.circuit, detail: detail || '' });
         };
         const races = chronological(state);
         for (const race of races) {
@@ -507,7 +515,7 @@
             if (winner && race.poleDriverId === winner.driverId && race.fastestLapDriverId === winner.driverId) add(winner.driverId, 'perfect', race);
             for (const r of race.results || []) {
                 if (r.dnf) continue;
-                const grid = race.grid && race.grid[r.driverId];
+                const grid = race.gridType !== 'reversed' && race.grid && race.grid[r.driverId];
                 if (grid && grid - r.position >= 3) add(r.driverId, 'comeback', race, `del ${grid}º al ${r.position}º`);
                 const c = race.contacts && race.contacts[r.driverId];
                 if (c && !c.car && !c.wall) add(r.driverId, 'clean', race);

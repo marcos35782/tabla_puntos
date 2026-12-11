@@ -224,6 +224,12 @@
         return w ? w.driverId : null;
     }
 
+    /** Temporada terminada: ya se corrieron todas las fechas configuradas (totalRounds). */
+    function seasonFinished(state) {
+        const total = Number(state && state.totalRounds) || 0;
+        return total > 0 && new Set((state.races || []).map(r => r.round)).size >= total;
+    }
+
     /**
      * Foto compacta de una temporada terminada (para el Salón de la Fama).
      * La usan la web (Nueva temporada) y el build (temporadas archivadas en config).
@@ -248,6 +254,6 @@
 
     return {
         RULES, adjustmentTotal, computeRacePoints, compareDrivers, calculateStandings,
-        calculateConstructors, driverRaceLog, raceWinnerId, racesInOrder, raceOrder, raceLabel, snapshotSeason
+        calculateConstructors, driverRaceLog, raceWinnerId, racesInOrder, raceOrder, raceLabel, snapshotSeason, seasonFinished
     };
 });

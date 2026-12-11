@@ -143,3 +143,9 @@ test('Discord: no anuncia fechas cargadas a mano ni las renumeradas', () => {
     ] };
     assert.deepEqual(newRaces(current, live), []);
 });
+
+test('temporada terminada: la vista previa muestra al campeón', () => {
+    const t = { ...OFFICIAL, totalRounds: 5 };
+    assert.match(previewInfo(t).description, /^🏆 Campeón: Antsaws con 109 pts .* — Temporada terminada\.$/);
+    assert.equal(require('../js/core/scoring').seasonFinished({ ...OFFICIAL, totalRounds: 6 }), false);
+});

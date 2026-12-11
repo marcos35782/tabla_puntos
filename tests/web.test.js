@@ -286,3 +286,9 @@ test('campeón de temporadas anteriores: aparece en su carta y en sus logros', (
     const root = ctx.document.getElementById('modal-root');
     assert.match(strip(root.children[root.children.length - 1].innerHTML), /Logros \d+ 🏆 Campeón ×2 Ganó el campeonato · Temporada 2026, Temporada 2027/);
 });
+
+test('temporada terminada: el inicio dice Campeón en vez de Líder', () => {
+    const { els } = loadPage({ tournament: { ...OFFICIAL, totalRounds: 5 } });
+    assert.equal(els['kpi-leader-label'].textContent, 'Campeón');
+    assert.match(strip(els['podium'].innerHTML), /Campeón/);
+});

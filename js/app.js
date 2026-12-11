@@ -30,7 +30,7 @@
         App.ui.setText('data-source-label', label);
         const dot = document.getElementById('data-source-dot');
         if (dot) dot.className = `w-2 h-2 rounded-full ${store.mode === 'official' ? 'bg-emerald-500' : store.mode === 'official-draft' ? 'bg-amber-400' : 'bg-sky-400'}`;
-        App.ui.setText('season-subtitle', `${App.utils.plural(state.races.length, 'carrera')} • ${App.utils.plural(state.drivers.filter(d => d.active).length, 'piloto')}`);
+        App.ui.setText('season-subtitle', `${App.utils.plural(state.races.length, 'carrera')}${App.scoring.seasonFinished(state) ? ' • Terminada' : ''} • ${App.utils.plural(state.drivers.filter(d => d.active).length, 'piloto')}`);
     }
 
     function render() {

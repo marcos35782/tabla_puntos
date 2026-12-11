@@ -14,7 +14,7 @@ window.TOURNAMENT_DATA = {
     2,
     1
   ],
-  "totalRounds": null,
+  "totalRounds": 8,
   "drivers": [
     {
       "id": "d_antsaws",
@@ -2188,5 +2188,5 @@ window.TOURNAMENT_DATA = {
     "racesPerRound": 1,
     "race2": null
   },
-  "generatedAt": "2026-12-11T15:01:55.348Z"
+  "generatedAt": "2026-12-11T15:14:23.411Z"
 };

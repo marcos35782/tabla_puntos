@@ -20,7 +20,7 @@
     // ¿Quién puede ser campeón?
     // ------------------------------------------------------------------
     function remainingRounds(state) {
-        if (Number(state.totalRounds) > 0) return Math.max(0, state.totalRounds - state.races.length);
+        if (Number(state.totalRounds) > 0) return Math.max(0, state.totalRounds - new Set(state.races.map(r => r.round)).size);
         if (manualRemaining !== null) return manualRemaining;
         return Math.max(1, (state.pendingRounds || []).length);
     }

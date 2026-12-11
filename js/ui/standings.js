@@ -27,6 +27,8 @@
         const leader = standings[0];
         const second = standings[1];
 
+        const finished = hasRaces && App.scoring.seasonFinished(state);
+        App.ui.setText('kpi-leader-label', finished ? 'Campeón' : 'Líder');
         App.ui.setText('kpi-leader-name', hasRaces && leader ? leader.name : 'Sin datos');
         App.ui.setText('kpi-leader-sub', hasRaces && leader
             ? `${leader.points} PTS${second ? ` • +${leader.points - second.points} sobre ${second.name}` : ''}`
@@ -71,7 +73,7 @@
                     <span class="font-racing text-2xl sm:text-4xl font-black text-white">${d.points}</span>
                     <span class="text-[10px] sm:text-xs font-bold text-gray-400">PTS</span>
                 </div>
-                <div class="text-[10px] sm:text-xs text-gray-400 mt-0.5">${place === 1 ? 'Líder' : `-${d.gap} del líder`}</div>
+                <div class="text-[10px] sm:text-xs text-gray-400 mt-0.5">${place === 1 ? (App.scoring.seasonFinished(App.store.state) ? 'Campeón' : 'Líder') : `-${d.gap} del ${App.scoring.seasonFinished(App.store.state) ? 'campeón' : 'líder'}`}</div>
             </div>
         </button>`;
     }

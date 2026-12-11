@@ -36,11 +36,12 @@ function previewInfo(t) {
     const top = standings.slice(0, 3);
     const races = t.races.length;
     const total = Number(t.totalRounds) || 0;
-    const progress = total ? `Fecha ${races} de ${total}` : `${races} ${races === 1 ? 'carrera' : 'carreras'}`;
+    const finished = scoring.seasonFinished(t);
+    const progress = finished ? 'Temporada terminada' : total ? `Fecha ${races} de ${total}` : `${races} ${races === 1 ? 'carrera' : 'carreras'}`;
     const lead = top[0];
     const gap = top[1] ? ` (+${lead.points - top[1].points})` : '';
     const rest = top.slice(1).map((d, i) => `${i + 2}º ${d.name} ${d.points}`).join(' · ');
-    const description = `Líder: ${lead.name} con ${lead.points} pts${gap}${rest ? ` · ${rest}` : ''} — ${progress}.`;
+    const description = `${finished ? '🏆 Campeón' : 'Líder'}: ${lead.name} con ${lead.points} pts${gap}${rest ? ` · ${rest}` : ''} — ${progress}.`;
     const drivers = new Map((t.drivers || []).map(d => [d.id, d]));
     return { title, name, season, races, progress, description, top: top.map(d => ({ ...d, carImage: (drivers.get(d.id) || {}).carImage || null })) };
 }

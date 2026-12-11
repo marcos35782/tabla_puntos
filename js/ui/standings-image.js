@@ -65,10 +65,10 @@
         ctx.fillRect(0, 0, 16, H);
 
         // Encabezado
-        const races = (state.races || []).length;
+        const races = new Set((state.races || []).map(r => r.round)).size;
         const total = Number(state.totalRounds) || 0;
         const season = String(state.title || '').split(/\s+-\s+/)[1] || 'Temporada';
-        const after = total ? `después de la fecha ${races} de ${total}` : `después de la fecha ${races}`;
+        const after = App.scoring.seasonFinished(state) ? 'final · temporada terminada' : total ? `después de la fecha ${races} de ${total}` : `después de la fecha ${races}`;
         txt(ctx, `${season} · ${after}`.toUpperCase(), 86, 104, { size: 24, weight: 700, family: BODY, color: '#9ca3af', spacing: 4, max: W - 160 });
         txt(ctx, 'CLASIFICACIÓN', 82, 196, { size: 96 });
         ctx.fillStyle = RED;

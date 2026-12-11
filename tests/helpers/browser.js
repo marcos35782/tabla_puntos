@@ -130,6 +130,7 @@ function readOfficial() {
         includeManual: false,
     });
     t.generatedAt = '2026-12-04T00:00:00.000Z';
+    t.totalRounds = null; // los casos de control se escribieron con la temporada en curso
     return JSON.parse(JSON.stringify(t));
 }
 

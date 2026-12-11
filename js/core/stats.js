@@ -486,6 +486,23 @@
         return out;
     }
 
+    /**
+     * Títulos de temporadas anteriores (Salón de la Fama): { [driverId]: [{ season, label }] }, de la más vieja a la más nueva.
+     * El campeón de cada temporada cerrada es el primero de su tabla final.
+     */
+    function championships(state) {
+        const out = {};
+        const seasons = (state.pastSeasons || []).slice().reverse();   // se guardan de la más nueva a la más vieja
+        for (const s of seasons) {
+            const champ = (s.standings || []).find(d => (d.racesCount || 0) > 0 || d.points > 0);
+            if (!champ) continue;
+            const part = String(s.title || '').split(/\s+-\s+/)[1];
+            const label = part ? part.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()) : `Temporada ${s.season || ''}`.trim();
+            (out[champ.id] = out[champ.id] || []).push({ season: s.season || s.id, label });
+        }
+        return out;
+    }
+
     const ACHIEVEMENTS = [
         { id: 'perfect', title: 'Carrera perfecta', desc: 'Pole, victoria y vuelta rápida', icon: '🏆' },
         { id: 'comeback', title: 'Remontada', desc: 'Ganó 3 puestos o más desde la largada', icon: '🚀' },
@@ -542,6 +559,6 @@
     return {
         prettyCar, allRaces, trackRecords, recordRaceIds, raceGains, comebacks, headToHead, racePace,
         championScenarios, resultsForPoints, positionGoals, driverRatings, RATING_KEYS,
-        raceOfTheDay, ratingTrend, achievements, ACHIEVEMENTS
+        raceOfTheDay, ratingTrend, achievements, ACHIEVEMENTS, championships
     };
 });

@@ -18,7 +18,12 @@
     }
 
     function achievementsHTML(state, driverId) {
-        const list = App.stats.achievements(state)[driverId] || [];
+        const titles = App.stats.championships(state)[driverId] || [];
+        const list = [
+            ...(titles.length ? [{ id: 'champion', icon: '🏆', title: titles.length > 1 ? `Campeón ×${titles.length}` : 'Campeón',
+                desc: 'Ganó el campeonato', count: 1, races: titles.map(t => ({ circuit: t.label, detail: '' })) }] : []),
+            ...(App.stats.achievements(state)[driverId] || [])
+        ];
         if (!list.length) return '';
         const items = list.map(a => `
             <div class="ach ach-${a.id}">

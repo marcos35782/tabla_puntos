@@ -516,3 +516,9 @@ button:hover > .garage { transform: translateY(-2px); border-color: var(--team);
    de direcciones y dejaba la cabecera (título y botón de cerrar) fuera de la pantalla. */
 .modal-max-h { max-height: 92vh; max-height: 92dvh; }
 .modal { height: 100vh; height: 100dvh; }
+
+/* Carta de un campeón de temporadas anteriores */
+.pcard-champ { box-shadow: 0 0 0 2px rgba(253, 230, 138, .75), 0 0 18px rgba(245, 176, 65, .25); }
+.pcard-title { display: block; margin: -4px 0 8px; font-size: .62rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #fde68a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ach-champion { border-color: rgba(253, 230, 138, .6); background: linear-gradient(90deg, rgba(245, 176, 65, .2), rgba(13, 15, 20, .6) 70%); }
+.ach-champion .ach-icon { background: rgba(245, 176, 65, .25); }

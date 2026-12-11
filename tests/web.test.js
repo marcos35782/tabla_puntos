@@ -267,3 +267,22 @@ test('reglamento: puntos armados con la configuración real y texto escrito', ()
     const html = App.views.rules.markdown('## Título\n- uno **fuerte**\n- dos\n\nTexto <script>x</script>');
     assert.match(html, /<h3 class="rules-h">Título<\/h3><ul><li>uno <strong class="text-white">fuerte<\/strong><\/li><li>dos<\/li><\/ul><p>Texto &lt;script&gt;/);
 });
+
+test('campeón de temporadas anteriores: aparece en su carta y en sus logros', () => {
+    const past = (champ, season, title) => ({ id: `season_${season}`, season, title, standings: [
+        { id: champ, name: 'x', points: 100, racesCount: 5 }, { id: 'd_otro', name: 'y', points: 50, racesCount: 5 }] });
+    const data = { ...OFFICIAL, pastSeasons: [
+        past('d_marke', 's2', 'CAMPEONATO DE VILLA ELITE - TEMPORADA 2027'),
+        past('d_marke', 's1', 'CAMPEONATO DE VILLA ELITE - TEMPORADA 2026')
+    ] };
+    const { App, els, ctx } = loadPage({ tournament: data });
+    const titles = App.stats.championships(App.store.state);
+    assert.deepEqual(JSON.parse(JSON.stringify(titles.d_marke)).map(t => t.label), ['Temporada 2026', 'Temporada 2027']);
+    App.views.cards.renderList(els['grid-container'], App.store.state, App.app.derived());
+    const html = els['grid-container'].innerHTML;
+    assert.match(html, /pcard-champ[\s\S]*?title="Campeón ×2 · 2026, 2027">🏆 Campeón ×2</);
+    assert.equal((html.match(/pcard-champ/g) || []).length, 1);
+    App.views.driverModal.open('d_marke');
+    const root = ctx.document.getElementById('modal-root');
+    assert.match(strip(root.children[root.children.length - 1].innerHTML), /Logros \d+ 🏆 Campeón ×2 Ganó el campeonato · Temporada 2026, Temporada 2027/);
+});

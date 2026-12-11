@@ -39,7 +39,19 @@
         const s = derived.standings.find(x => x.id === driverId);
         const d = state.drivers.find(x => x.id === driverId);
         if (!s || !d || !ratings[driverId]) return null;
-        return { d: { ...d }, s, r: ratings[driverId] };
+        return { d: { ...d }, s, r: ratings[driverId], titles: App.stats.championships(state)[driverId] || [] };
+    }
+
+    /** Versión corta para la carta chica: "Campeón 2025" o "Campeón ×2". */
+    function titlesShort(titles) {
+        return titles.length === 1 ? `Campeón ${titles[0].label.replace(/^Temporada\s+/i, '')}` : `Campeón ×${titles.length}`;
+    }
+
+    /** "Campeón Temporada 2026" o "Campeón ×2 · 2026, 2027". */
+    function titlesText(titles) {
+        if (!titles || !titles.length) return '';
+        if (titles.length === 1) return `Campeón ${titles[0].label}`;
+        return `Campeón ×${titles.length} · ${titles.map(t => t.label.replace(/^Temporada\s+/i, '')).join(', ')}`;
     }
 
     /** Datos de la carta dorada de una carrera (piloto de la fecha). */
@@ -92,13 +104,13 @@
     }
 
     /** Carta en HTML (la de la Parrilla). */
-    function cardHTML({ d, s, r, gold, race, facts }, trend) {
+    function cardHTML({ d, s, r, gold, race, facts, titles }, trend) {
         const c = safeColor(d.color);
         const stats = keys().map(k => `
             <span class="pcard-stat"><b>${r[k.key] ?? '–'}</b><span>${SHORT[k.key]}</span></span>`).join('');
         const action = gold ? `data-action="card-open-race" data-race="${race.id}"` : `data-action="card-open" data-id="${d.id}"`;
         return `
-        <button type="button" ${action} class="pcard ${gold ? 'pcard-gold' : ''} ${App.me.is(d.id) ? 'garage-me' : ''}"
+        <button type="button" ${action} class="pcard ${gold ? 'pcard-gold' : ''} ${!gold && titles && titles.length ? 'pcard-champ' : ''} ${App.me.is(d.id) ? 'garage-me' : ''}"
             ${gold ? '' : `style="background:linear-gradient(160deg, ${c} 0%, ${shade(c, 0.55)} 48%, #0d0f14 100%)"`}>
             ${App.me.is(d.id) && !gold ? App.me.tag('me-tag-corner') : ''}
             ${gold ? `<span class="pcard-ribbon">${escapeHTML(circuitShort(race))}</span>` : ''}
@@ -110,6 +122,7 @@
             ${visual(d, 'pcard-car')}
             <span class="pcard-name">${escapeHTML(d.name)}</span>
             <span class="pcard-team">${gold ? escapeHTML(facts.join(' · ')) : escapeHTML(d.team || 'Privado')}</span>
+            ${!gold && titles && titles.length ? `<span class="pcard-title" title="${escapeHTML(titlesText(titles))}">🏆 ${escapeHTML(titlesShort(titles))}</span>` : ''}
             <span class="pcard-stats">${stats}</span>
         </button>`;
     }
@@ -259,10 +272,25 @@
         }
 
         // Nombre y escudería
-        fit(ctx, d.name.toUpperCase(), W / 2, Y + 800, CW - 120, { size: 120, align: 'center' });
-        fit(ctx, gold ? data.facts.join(' · ') : (d.team || 'Privado'), W / 2, Y + 852, CW - 160, { size: 34, weight: 500, family: BODY, color: 'rgba(255,255,255,0.75)', align: 'center' });
+        const champ = !gold && data.titles && data.titles.length;
+        const up = champ ? 24 : 0;      // con cinta de campeón, nombre y escudería suben un poco
+        fit(ctx, d.name.toUpperCase(), W / 2, Y + 800 - up, CW - 120, { size: 120, align: 'center' });
+        fit(ctx, gold ? data.facts.join(' · ') : (d.team || 'Privado'), W / 2, Y + 852 - up, CW - 160, { size: 34, weight: 500, family: BODY, color: 'rgba(255,255,255,0.75)', align: 'center' });
+        if (champ) {
+            const t = `🏆  ${titlesText(data.titles).toUpperCase()}`;
+            ctx.font = `800 28px ${BODY}`;
+            const tw = Math.min(ctx.measureText(t).width + 56, CW - 120);
+            const ty = Y + 886;
+            rr(ctx, W / 2 - tw / 2, ty - 34, tw, 48, 24);
+            ctx.fillStyle = 'rgba(245,176,65,0.18)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(253,230,138,0.8)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            fit(ctx, t, W / 2, ty, tw - 30, { size: 28, weight: 800, family: BODY, color: '#fde68a', align: 'center', spacing: 2 });
+        }
         ctx.fillStyle = 'rgba(255,255,255,0.18)';
-        ctx.fillRect(X + 60, Y + 892, CW - 120, 2);
+        ctx.fillRect(X + 60, Y + 892 + (champ ? 18 : 0), CW - 120, 2);
 
         // Puntajes
         const list = keys();
@@ -363,5 +391,5 @@
     });
 
     App.views = App.views || {};
-    App.views.cards = { get mode() { return mode; }, toolbar, renderList, cardHTML, cardData, raceCardData, trendHTML, open, openRace, render };
+    App.views.cards = { get mode() { return mode; }, toolbar, renderList, cardHTML, cardData, raceCardData, trendHTML, titlesText, open, openRace, render };
 })(window.App = window.App || {});

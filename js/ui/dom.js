@@ -94,7 +94,7 @@
         wrap.dataset.modal = id;
         wrap.className = `modal fixed inset-0 z-50 flex ${center ? 'items-center p-4' : 'items-end sm:items-center sm:p-4'} justify-center bg-black/75 backdrop-blur-sm`;
         wrap.innerHTML = `
-            <div class="modal-panel w-full ${sizes[size] || sizes.md} bg-f1-card border border-f1-border ${center ? 'rounded-2xl max-w-sm' : 'rounded-t-3xl sm:rounded-2xl'} shadow-2xl max-h-[92vh] flex flex-col" role="dialog" aria-modal="true" aria-labelledby="${id}-title">
+            <div class="modal-panel w-full ${sizes[size] || sizes.md} bg-f1-card border border-f1-border ${center ? 'rounded-2xl max-w-sm' : 'rounded-t-3xl sm:rounded-2xl'} shadow-2xl modal-max-h flex flex-col" role="dialog" aria-modal="true" aria-labelledby="${id}-title">
                 <div class="flex items-center justify-between gap-3 px-5 pt-5 pb-3 border-b border-f1-border/60 shrink-0">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <span class="w-1.5 h-6 ${accent} rounded-full shrink-0"></span>

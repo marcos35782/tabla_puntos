@@ -113,3 +113,23 @@ test('Discord: en un canal tipo foro reintenta abriendo un hilo con título', as
         fs.rmSync(dir, { recursive: true, force: true });
     }
 });
+
+test('Discord: con ID de hilo comenta en esa publicación (sin abrir una nueva)', async () => {
+    const os = require('os');
+    const { send } = require('../scripts/discord.js');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dc-'));
+    fs.writeFileSync(path.join(dir, 'posts.json'), JSON.stringify([{ title: 't', content: 'x', files: [] }]));
+    const realFetch = global.fetch;
+    const urls = [];
+    global.fetch = async (url, opts) => { urls.push({ url, payload: JSON.parse(opts.body.get('payload_json')) }); return { ok: true, status: 200, text: async () => '' }; };
+    try {
+        await send(dir, 'https://discord.test/hook', '1234567890123');
+        assert.equal(urls.length, 1);
+        assert.equal(urls[0].url, 'https://discord.test/hook?thread_id=1234567890123');
+        assert.equal(urls[0].payload.thread_name, undefined);
+        await assert.rejects(send(dir, 'https://discord.test/hook', 'abc'), /solo números/);
+    } finally {
+        global.fetch = realFetch;
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
+});

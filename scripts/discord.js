@@ -167,10 +167,22 @@ async function prepare(siteDir, outDir) {
     console.log(`Discord: ${posts.length} aviso(s) preparado(s).`);
 }
 
-async function send(outDir, webhook = process.env.DISCORD_WEBHOOK_URL) {
+/**
+ * Hilo donde comentar (en un canal tipo foro): DISCORD_THREAD_ID o config/discord.json { "threadId": "..." }.
+ * Sin hilo, en un foro cada aviso abre una publicación nueva.
+ */
+function threadId() {
+    if (process.env.DISCORD_THREAD_ID) return process.env.DISCORD_THREAD_ID.trim();
+    const file = path.join(ROOT, 'config', 'discord.json');
+    try { return String(readJSON(file).threadId || '').trim(); } catch (e) { return ''; }
+}
+
+async function send(outDir, webhook = process.env.DISCORD_WEBHOOK_URL, thread = threadId()) {
     const file = path.join(outDir, 'posts.json');
     if (!fs.existsSync(file)) return console.log('Discord: no hay avisos para mandar.');
     if (!webhook) return console.log('Discord: falta el secreto DISCORD_WEBHOOK_URL; no se manda nada.');
+    if (thread && !/^\d{5,25}$/.test(thread)) throw new Error('El ID del hilo de Discord tiene que ser solo números.');
+    if (thread) webhook = `${webhook}${webhook.includes('?') ? '&' : '?'}thread_id=${thread}`;
     for (const post of readJSON(file)) {
         const attempt = extra => {
             const form = new FormData();

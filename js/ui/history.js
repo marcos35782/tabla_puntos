@@ -48,7 +48,7 @@
                     ${race.grid && race.grid[res.driverId] && !res.dnf ? `<span title="Largó ${race.grid[res.driverId]}º">${App.views.stats.gainBadge(race.grid[res.driverId] - res.position)}</span>` : ''}
                 </div>
                 ${res.bestLap ? `<span class="hidden sm:inline font-mono text-[11px] text-gray-500 ml-auto mr-3" title="Mejor vuelta">${formatLapTime(res.bestLap)}</span>` : ''}
-                ${res.dnf && res.laps !== undefined ? `<span class="font-mono text-[11px] text-red-400/70 ml-auto mr-3">${res.laps} v.</span>` : ''}
+                ${res.dnf && Number.isFinite(res.laps) ? `<span class="font-mono text-[11px] text-red-400/70 ml-auto mr-3">${res.laps} v.</span>` : ''}
                 <span class="font-mono font-bold shrink-0 ml-2 ${res.dnf ? 'text-red-400' : pts ? 'text-gray-200' : 'text-gray-500'}">+${pts}</span>
             </div>`;
         }).join('');
@@ -86,6 +86,7 @@
                 ${race.lapTimes && Object.keys(race.lapTimes).length ? `<button type="button" data-action="race-pace" data-id="${race.id}" class="btn btn-ghost btn-sm">${App.ui.icon('chart')} Ritmo de carrera</button>` : ''}
                 <button type="button" data-action="share-race" data-id="${race.id}" class="btn btn-ghost btn-sm">${App.ui.icon('upload')} Compartir</button>
             </div>
+            ${race.manual ? `<div class="text-[11px] text-gray-500">Resultado cargado a mano: sin tiempos ni estadísticas de esta carrera.</div>` : ''}
             ${absent.length ? `<div class="text-[11px] text-gray-500">No corrieron: ${absent.map(d => escapeHTML(d.name)).join(', ')}</div>` : ''}
         </article>`;
     }

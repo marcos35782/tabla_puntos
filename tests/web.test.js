@@ -17,7 +17,8 @@ test('la página usa los datos oficiales de Assetto Corsa (no los de demo)', () 
     assert.equal(App.store.isPipeline, true);
     assert.match(els['data-source-label'].textContent, /Resultados oficiales de Assetto Corsa/);
     assert.equal(String(els['races-count-badge'].textContent), String(OFFICIAL.races.length));
-    assert.equal(els['championship-title'].textContent, OFFICIAL.title);
+    assert.equal(els['championship-title'].textContent, OFFICIAL.title.split(' - ')[0]);
+    assert.match(els['season-subtitle'].textContent, /^TEMPORADA 2026 • /);
 });
 
 test('la tabla de la web coincide con el motor de puntos del build', () => {

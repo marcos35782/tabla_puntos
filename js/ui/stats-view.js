@@ -116,7 +116,7 @@
                     ? `<p class="text-xs text-gray-400">Campeonato de <strong class="text-white">${state.totalRounds} fechas</strong> • ${R === 0 ? 'terminado' : `quedan <strong class="text-white">${R}</strong>`}${(state.pendingRounds || []).length ? ' (incluye las pendientes)' : ''}</p>`
                     : `<label class="flex items-center gap-2 text-xs text-gray-300">Fechas que faltan
                         <input type="number" min="0" max="30" value="${R}" data-input="champ-remaining" class="input input-sm w-20 text-center font-mono"></label>`}
-                <span class="text-[11px] text-gray-500">Máximo por fecha: ${sc.maxPerRace} pts • quien gana le descuenta hasta ${sc.maxGain} al 2º</span>
+                ${R === 0 ? '' : `<span class="text-[11px] text-gray-500">Máximo por fecha: ${sc.maxPerRace} pts • quien gana le descuenta hasta ${sc.maxGain} al 2º</span>`}
             </div>
             <div id="champ-list" class="space-y-1.5">
                 ${visible.map(d => `

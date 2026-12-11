@@ -19,7 +19,13 @@
     }
 
     function renderHeader(state) {
-        App.ui.setText('championship-title', state.title);
+        // "CAMPEONATO X - TEMPORADA 2026": el nombre va grande y la temporada en la línea de arriba
+        const [champName, seasonName] = String(state.title || '').split(/\s+-\s+/);
+        App.ui.setText('championship-title', champName || state.title);
+        const finished = App.scoring.seasonFinished(state);
+        const badge = document.getElementById('live-badge');
+        if (badge) badge.classList.toggle('is-final', finished || !!state.testSeason);
+        App.ui.setText('live-badge-text', state.testSeason ? 'PRUEBA' : finished ? 'FINAL' : 'EN VIVO');
         document.title = `${state.title} • Clasificación en vivo`;
         const store = App.store;
         const label = {
@@ -30,7 +36,7 @@
         App.ui.setText('data-source-label', label);
         const dot = document.getElementById('data-source-dot');
         if (dot) dot.className = `w-2 h-2 rounded-full ${store.mode === 'official' ? 'bg-emerald-500' : store.mode === 'official-draft' ? 'bg-amber-400' : 'bg-sky-400'}`;
-        App.ui.setText('season-subtitle', `${state.testSeason ? '🧪 Prueba • ' : ''}${App.utils.plural(state.races.length, 'carrera')}${App.scoring.seasonFinished(state) ? ' • Terminada' : ''} • ${App.utils.plural(state.drivers.filter(d => d.active).length, 'piloto')}`);
+        App.ui.setText('season-subtitle', [seasonName, App.utils.plural(state.races.length, 'carrera'), App.utils.plural(state.drivers.filter(d => d.active).length, 'piloto')].filter(Boolean).join(' • '));
     }
 
     function render() {

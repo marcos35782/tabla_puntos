@@ -43,7 +43,7 @@ function previewInfo(t) {
     const rest = top.slice(1).map((d, i) => `${i + 2}º ${d.name} ${d.points}`).join(' · ');
     const description = `${finished ? '🏆 Campeón' : 'Líder'}: ${lead.name} con ${lead.points} pts${gap}${rest ? ` · ${rest}` : ''} — ${progress}.`;
     const drivers = new Map((t.drivers || []).map(d => [d.id, d]));
-    return { title, name, season, races, progress, description, top: top.map(d => ({ ...d, carImage: (drivers.get(d.id) || {}).carImage || null })) };
+    return { title, name, season, races, progress, description, finished, top: top.map(d => ({ ...d, carImage: (drivers.get(d.id) || {}).carImage || null })) };
 }
 
 function metaTags(info, version) {
@@ -111,7 +111,7 @@ h1 { font: 900 64px/1.02 'Titillium Web', sans-serif; text-transform: uppercase;
 <div class="stripe"></div>
 ${car}
 <div class="wrap">
-    <div class="kicker"><span class="live">EN VIVO</span>${esc(info.season || 'Clasificación')}</div>
+    <div class="kicker"><span class="live">${info.finished ? 'FINAL' : 'EN VIVO'}</span>${esc(info.season || 'Clasificación')}</div>
     <h1>${esc(info.name || info.title)}</h1>
     <div class="main"><div class="table">${rows}</div></div>
 </div>

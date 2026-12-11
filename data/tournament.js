@@ -66,7 +66,7 @@ window.TOURNAMENT_DATA = {
       "name": "Kiwi",
       "team": "McLaren",
       "color": "#2563eb",
-      "number": null,
+      "number": "25",
       "active": true,
       "licensePoints": 5,
       "adjustments": [],
@@ -80,7 +80,7 @@ window.TOURNAMENT_DATA = {
       "name": "Nauta",
       "team": "GPT",
       "color": "#dc2626",
-      "number": null,
+      "number": "67",
       "active": true,
       "licensePoints": 5,
       "adjustments": [],
@@ -108,7 +108,7 @@ window.TOURNAMENT_DATA = {
       "name": "Peluca",
       "team": "Privado",
       "color": "#10b981",
-      "number": null,
+      "number": "03",
       "active": true,
       "licensePoints": 5,
       "adjustments": [],
@@ -2188,5 +2188,5 @@ window.TOURNAMENT_DATA = {
     "racesPerRound": 1,
     "race2": null
   },
-  "generatedAt": "2026-12-11T15:48:18.503Z"
+  "generatedAt": "2026-12-11T15:50:33.304Z"
 };

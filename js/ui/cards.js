@@ -75,9 +75,9 @@
         return { d: { ...d }, s, r: best.rating, race, facts, gold: true };
     }
 
-    /** Última carrera disputada (por número de fecha). */
+    /** Última carrera disputada con datos de pista (las cargadas a mano no tienen piloto de la fecha). */
     function lastRace(state) {
-        return (state.races || []).slice().sort(App.scoring.raceOrder).pop() || null;
+        return (state.races || []).filter(r => !r.manual).sort(App.scoring.raceOrder).pop() || null;
     }
 
     const circuitShort = race => String(race.circuit || '').replace(/^GP de /i, '');

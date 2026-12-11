@@ -7,6 +7,8 @@ const path = require('path');
 const { parseSessionFilename, trackIdFrom, parseRace, findPole, qualifyingOrder, lapsPerDriver, contactsPerDriver, incidentsOf, mainCarModel } = require('./ac-parser');
 const { snapshotSeason } = require('../../js/core/scoring');
 
+const MANUAL_FILE = 'resultados.json';
+
 function readJson(file) {
     // Algunos archivos de AC pueden venir con BOM
     return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
@@ -59,7 +61,7 @@ function reversedGrid(classification, reverse) {
     return [...finished.slice(0, n).reverse(), ...finished.slice(n), ...dnf];
 }
 
-function buildTournament({ rawDir, championship, drivers, rawRoot, configDir }) {
+function buildTournament({ rawDir, championship, drivers, rawRoot, configDir, includeManual = true }) {
     const warnings = [];
     const guidToId = {};
     const driverList = drivers.map((raw) => {
@@ -80,7 +82,19 @@ function buildTournament({ rawDir, championship, drivers, rawRoot, configDir }) 
     // Temporada recién creada: la carpeta puede no existir todavía
     const events = (fs.existsSync(rawDir) ? fs.readdirSync(rawDir, { withFileTypes: true }) : [])
         .filter((d) => d.isDirectory())
-        .map((d) => ({ folder: d.name, ...loadEventFolder(path.join(rawDir, d.name)) }))
+        .map((d) => {
+            // Fecha cargada a mano (sin archivos del juego): <circuito>/resultados.json
+            const manualFile = path.join(rawDir, d.name, MANUAL_FILE);
+            if (fs.existsSync(manualFile)) {
+                if (!includeManual) return { folder: d.name, sessions: {}, firstKey: Infinity };
+                const manual = readJson(manualFile);
+                const [y, mo, day] = String(manual.date).split('-');
+                const [h, mi] = String(manual.time || '23:59').split(':');
+                const pad = (n) => String(Number(n)).padStart(2, '0');
+                return { folder: d.name, manual, sessions: {}, firstKey: Number(`${y}${pad(mo)}${pad(day)}${pad(h)}${pad(mi)}`) };
+            }
+            return { folder: d.name, ...loadEventFolder(path.join(rawDir, d.name)) };
+        })
         .filter((e) => e.firstKey !== Infinity)
         .sort((a, b) => a.firstKey - b.firstKey);
 
@@ -89,6 +103,44 @@ function buildTournament({ rawDir, championship, drivers, rawRoot, configDir }) 
 
     events.forEach((ev, idx) => {
         const round = idx + 1;
+        if (ev.manual) {
+            const m = ev.manual;
+            const known = new Set(driverList.map((d) => d.id));
+            m.results.forEach((r) => { if (!known.has(r.driverId)) warnings.push(`Ronda ${round} (${m.circuit}): piloto desconocido "${r.driverId}" en ${MANUAL_FILE}.`); });
+            races.push({
+                id: `r_${championship.season}_${String(round).padStart(2, '0')}_${m.trackId}`,
+                round,
+                circuit: m.circuit || championship.trackNames?.[m.trackId] || `GP de ${titleCase(ev.folder)}`,
+                trackId: m.trackId,
+                folder: ev.folder,
+                date: m.date,
+                manual: true,
+                raceLaps: null,
+                sourceFile: `${ev.folder}/${MANUAL_FILE}`,
+                fastestLapDriverId: m.fastestLapDriverId || '',
+                fastestLapTime: null,
+                poleDriverId: m.poleDriverId || '',
+                poleTime: null,
+                car: null,
+                grid: null,
+                qualiTimes: null,
+                lapTimes: {},
+                lapCuts: {},
+                contacts: null,
+                incidents: [],
+                flBonus: !!championship.fastestLapBonus,
+                poleBonus: !!championship.poleBonus,
+                results: m.results.map((r, i) => ({
+                    driverId: r.driverId,
+                    position: r.position || i + 1,
+                    dnf: !!r.dnf,
+                    laps: null,
+                    bestLap: null,
+                    totalTime: null,
+                })),
+            });
+            return;
+        }
         const anySession = Object.values(ev.sessions).flat()[0];
         const trackId = trackIdFrom(anySession.data.TrackName);
         const circuit = championship.trackNames?.[trackId] || `GP de ${titleCase(ev.folder)}`;

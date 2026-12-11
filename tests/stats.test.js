@@ -168,7 +168,7 @@ test('objetivos por puesto: con el título definido, el 2º puede quedar asegura
 
 test('cartas de piloto: puntajes con los datos reales de la temporada', () => {
     const stats = require('../js/core/stats.js');
-    const official = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'data', 'tournament.json'), 'utf8'));
+    const official = require('./helpers/browser').readOfficial();
     const r = stats.driverRatings(official);
     assert.deepEqual(
         Object.entries(r).sort((a, b) => b[1].overall - a[1].overall).map(([id, x]) => [id, x.overall]),
@@ -192,7 +192,7 @@ test('cartas de piloto: sin datos de toques ni grilla igual calcula con lo que h
 
 test('piloto de la fecha, cambio de la carta y logros con los datos reales', () => {
     const stats = require('../js/core/stats.js');
-    const official = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'data', 'tournament.json'), 'utf8'));
+    const official = require('./helpers/browser').readOfficial();
     const byRound = n => official.races.find(r => r.round === n).id;
     const potd = [1, 2, 3, 4, 5].map(n => { const x = stats.raceOfTheDay(official, byRound(n)); return [x.driverId, x.rating.overall]; });
     assert.deepEqual(potd, [['d_antsaws', 92], ['d_gaspar', 93], ['d_gaspar', 92], ['d_bagna', 90], ['d_antsaws', 91]]);

@@ -116,9 +116,21 @@ function loadPage({ tournament = null, localStorage = memoryStorage(), hash = ''
 /** HTML -> texto plano para hacer asserts legibles. */
 const strip = html => String(html).replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ').replace(/\s+/g, ' ').trim();
 
+/** Datos oficiales de control: las fechas con archivos del juego (sin las cargadas a mano),
+ *  así los casos de prueba no cambian cuando se agrega una fecha vieja. */
 function readOfficial() {
-    const src = fs.readFileSync(path.join(ROOT, 'data/tournament.js'), 'utf8');
-    return JSON.parse(src.slice(src.indexOf('{'), src.lastIndexOf('}') + 1));
+    const { buildTournament, readJson } = require('../../scripts/lib/build-tournament');
+    const championship = readJson(path.join(ROOT, 'config/championship.json'));
+    const t = buildTournament({
+        rawDir: path.join(ROOT, 'data/raw', championship.season),
+        championship,
+        drivers: readJson(path.join(ROOT, 'config/drivers.json')),
+        rawRoot: path.join(ROOT, 'data/raw'),
+        configDir: path.join(ROOT, 'config'),
+        includeManual: false,
+    });
+    t.generatedAt = '2026-12-04T00:00:00.000Z';
+    return JSON.parse(JSON.stringify(t));
 }
 
 module.exports = { loadPage, strip, memoryStorage, readOfficial, ROOT };

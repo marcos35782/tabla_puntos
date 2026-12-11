@@ -40,8 +40,11 @@ async function published() {
 
 /** Fechas que están en los resultados nuevos y no en los publicados. */
 function newRaces(current, live) {
-    const known = new Set((live.races || []).map(r => r.id));
-    const fresh = (current.races || []).filter(r => !known.has(r.id)).sort(scoring.raceOrder);
+    // Se compara por circuito (no por id): si se intercala una fecha vieja, las demás se renumeran
+    const key = r => `${r.folder || r.trackId}|${r.heat || 1}`;
+    const known = new Set((live.races || []).map(key));
+    // Las fechas cargadas a mano son carreras viejas: no se anuncian
+    const fresh = (current.races || []).filter(r => !r.manual && !known.has(key(r))).sort(scoring.raceOrder);
     // Se avisa por fecha: las dos carreras de una fecha van en el mismo mensaje
     const rounds = [...new Set(fresh.map(r => r.round))].slice(-MAX_POSTS);
     return fresh.filter(r => rounds.includes(r.round));

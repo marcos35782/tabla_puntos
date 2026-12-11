@@ -476,7 +476,9 @@
      */
     function ratingTrend(state) {
         const races = chronological(state);
-        const lastRound = races.length ? races[races.length - 1].round : null;
+        // La última fecha con datos de pista (una cargada a mano no cambia las cartas)
+        const measured = races.filter(r => !r.manual);
+        const lastRound = measured.length ? measured[measured.length - 1].round : null;
         const before_ = races.filter(r => r.round !== lastRound);
         if (!before_.length) return {};
         const now = driverRatings({ ...state, races });

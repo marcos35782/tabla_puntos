@@ -16,7 +16,10 @@ const championship = readJson(path.join(ROOT, 'config/championship.json'));
 const drivers = readJson(path.join(ROOT, 'config/drivers.json'));
 const RAW = path.join(ROOT, 'data/raw', championship.season);
 
-const tournament = buildTournament({ rawDir: RAW, championship, drivers, rawRoot: path.join(ROOT, 'data/raw'), configDir: path.join(ROOT, 'config') });
+const BUILD = { rawDir: RAW, championship, drivers, rawRoot: path.join(ROOT, 'data/raw'), configDir: path.join(ROOT, 'config') };
+// Casos de control: solo las fechas con archivos del juego (las cargadas a mano se prueban aparte)
+const tournament = buildTournament({ ...BUILD, includeManual: false });
+const full = buildTournament(BUILD);
 const nameOf = (id) => tournament.drivers.find((d) => d.id === id).name;
 const raceByRound = (n) => tournament.races.find((r) => r.round === n);
 
@@ -45,6 +48,7 @@ test('extrae el id de pista del TrackName de CSP', () => {
 test('todos los JSON crudos se leen sin errores y tienen la estructura esperada', () => {
     for (const folder of fs.readdirSync(RAW)) {
         for (const file of fs.readdirSync(path.join(RAW, folder))) {
+            if (file === 'resultados.json') continue; // fecha cargada a mano
             const meta = parseSessionFilename(file);
             assert.ok(meta, `nombre inesperado: ${folder}/${file}`);
             const data = readJson(path.join(RAW, folder, file));
@@ -168,7 +172,7 @@ test('data/tournament.js está actualizado (correr "node scripts/build.js" si fa
     const src = fs.readFileSync(path.join(ROOT, 'data/tournament.js'), 'utf8');
     const published = JSON.parse(src.slice(src.indexOf('{'), src.lastIndexOf('}') + 1));
     delete published.generatedAt;
-    assert.deepEqual(published, JSON.parse(JSON.stringify(tournament)));
+    assert.deepEqual(published, JSON.parse(JSON.stringify(full)));
 });
 
 // ---------------------------------------------------------------------------
@@ -197,7 +201,7 @@ test('temporada archivada: usa los pilotos guardados al cerrarla y queda en el S
     assert.equal(t.pastSeasons.length, 1);
     const past = t.pastSeasons[0];
     assert.equal(past.title, 'Temporada 1');
-    assert.equal(past.races.length, 5);
+    assert.equal(past.races.length, 8);
     assert.equal(past.standings[0].name, 'Gaspar'); // Antsaws pierde 100 por la sanción guardada
 });
 
@@ -341,4 +345,41 @@ test('dos carreras por fecha con archivos reales del servidor (prueba en Nürbur
     const table = calculateStandings(t);
     assert.deepEqual(table.slice(0, 5).map(d => [d.name, d.points]),
         [['Gaspar', 50], ['Antsaws', 39], ['Kiwi', 27], ['Bagna', 25], ['Nauta', 22]]);
+});
+
+test('fecha cargada a mano (resultados.json) entra en orden y suma puntos', () => {
+    const os = require('os');
+    const fs = require('fs');
+    const path = require('path');
+    const { buildTournament } = require('../scripts/lib/build-tournament');
+    const { computeRacePoints } = require('../js/core/scoring');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'manual-'));
+    fs.mkdirSync(path.join(dir, 'okayama'));
+    fs.writeFileSync(path.join(dir, 'okayama', 'resultados.json'), JSON.stringify({
+        date: '2026-12-03', time: '01:30', trackId: 'okayama', circuit: 'GP de Okayama',
+        poleDriverId: 'a', fastestLapDriverId: 'b',
+        results: [{ driverId: 'b' }, { driverId: 'a' }, { driverId: 'c', dnf: true }],
+    }));
+    const t = buildTournament({
+        rawDir: dir,
+        championship: { season: 's1', pointsSystem: [25, 18, 15], fastestLapBonus: true, poleBonus: true },
+        drivers: ['a', 'b', 'c'].map((id) => ({ id, guids: [id], name: id })),
+    });
+    assert.equal(t.races.length, 1);
+    const r = t.races[0];
+    assert.equal(r.manual, true);
+    assert.equal(r.round, 1);
+    assert.deepEqual(JSON.parse(JSON.stringify(computeRacePoints(r, [25, 18, 15]))), { b: 26, a: 19, c: 0 });
+    assert.deepEqual(t.warnings, []);
+});
+
+test('temporada 1: las 3 fechas cargadas a mano (Lime Rock, Okayama, Summit Point) entran en orden', () => {
+    const manual = full.races.filter((r) => r.manual);
+    assert.deepEqual(manual.map((r) => `${r.round}.${r.circuit}`), ['3.GP de Lime Rock Park', '7.GP de Okayama', '8.GP de Summit Point Main']);
+    const pts = (r) => Object.entries(computeRacePoints(r, championship.pointsSystem)).map(([id, p]) => `${nameOf(id)}:${p}`);
+    assert.deepEqual(pts(manual[0]), ['Antsaws:27', 'Gaspar:18', 'Bagna:15', 'MarKE:12', 'Kiwi:10', 'Nauta:0']);
+    assert.deepEqual(pts(manual[1]), ['Bagna:26', 'Antsaws:19', 'Gaspar:15', 'Kiwi:12', 'MarKE:10', 'Peluca:8', 'Nauta:6']);
+    assert.deepEqual(pts(manual[2]), ['Bagna:26', 'MarKE:19', 'Gaspar:15', 'Antsaws:12', 'Kiwi:10', 'Peluca:8', 'Nauta:6']);
+    assert.deepEqual(calculateStandings(full).map((d) => `${d.name}:${d.points}`),
+        ['Antsaws:167', 'Gaspar:141', 'Bagna:122', 'MarKE:117', 'Kiwi:89', 'Nauta:44', 'Peluca:32']);
 });

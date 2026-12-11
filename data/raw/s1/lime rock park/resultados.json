@@ -1,0 +1,17 @@
+{
+  "nota": "Cargada a mano (no quedaron los archivos del juego).",
+  "date": "2026-12-01",
+  "time": "04:30",
+  "trackId": "rt_lime_rock_park",
+  "circuit": "GP de Lime Rock Park",
+  "poleDriverId": "d_antsaws",
+  "fastestLapDriverId": "d_antsaws",
+  "results": [
+    { "driverId": "d_antsaws" },
+    { "driverId": "d_gaspar" },
+    { "driverId": "d_bagna" },
+    { "driverId": "d_marke" },
+    { "driverId": "d_kiwi" },
+    { "driverId": "d_nauta", "dnf": true }
+  ]
+}

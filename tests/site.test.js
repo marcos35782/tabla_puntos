@@ -133,3 +133,13 @@ test('Discord: con ID de hilo comenta en esa publicación (sin abrir una nueva)'
         fs.rmSync(dir, { recursive: true, force: true });
     }
 });
+
+test('Discord: no anuncia fechas cargadas a mano ni las renumeradas', () => {
+    const { newRaces } = require('../scripts/discord.js');
+    const live = { races: [{ id: 'r_s1_03_vir', round: 3, folder: 'vir', results: [] }] };
+    const current = { races: [
+        { id: 'r_s1_03_lime', round: 3, folder: 'lime', manual: true, results: [] },
+        { id: 'r_s1_04_vir', round: 4, folder: 'vir', results: [] },
+    ] };
+    assert.deepEqual(newRaces(current, live), []);
+});

@@ -1,0 +1,18 @@
+{
+  "nota": "Cargada a mano (no quedaron los archivos del juego).",
+  "date": "2026-12-04",
+  "time": "00:30",
+  "trackId": "summit_point_main",
+  "circuit": "GP de Summit Point Main",
+  "poleDriverId": "d_bagna",
+  "fastestLapDriverId": "d_marke",
+  "results": [
+    { "driverId": "d_bagna" },
+    { "driverId": "d_marke" },
+    { "driverId": "d_gaspar" },
+    { "driverId": "d_antsaws" },
+    { "driverId": "d_kiwi" },
+    { "driverId": "d_peluca" },
+    { "driverId": "d_nauta" }
+  ]
+}

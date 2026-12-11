@@ -161,7 +161,7 @@ async function prepare(siteDir, outDir) {
             savePNG(images.table, path.join(outDir, f));
             files.push(f);
         }
-        return { content: message(current, race), files };
+        return { title: `🏁 Resultados · ${race.circuit} (fecha ${race.round})`, content: message(current, race), files };
     });
     fs.writeFileSync(path.join(outDir, 'posts.json'), JSON.stringify(posts, null, 2));
     console.log(`Discord: ${posts.length} aviso(s) preparado(s).`);
@@ -172,11 +172,23 @@ async function send(outDir, webhook = process.env.DISCORD_WEBHOOK_URL) {
     if (!fs.existsSync(file)) return console.log('Discord: no hay avisos para mandar.');
     if (!webhook) return console.log('Discord: falta el secreto DISCORD_WEBHOOK_URL; no se manda nada.');
     for (const post of readJSON(file)) {
-        const form = new FormData();
-        form.append('payload_json', JSON.stringify({ content: post.content, allowed_mentions: { parse: [] } }));
-        post.files.forEach((f, i) => form.append(`files[${i}]`, new Blob([fs.readFileSync(path.join(outDir, f))], { type: 'image/png' }), f));
-        const res = await fetch(webhook, { method: 'POST', body: form });
-        if (!res.ok) throw new Error(`Discord respondió ${res.status}: ${await res.text()}`);
+        const attempt = extra => {
+            const form = new FormData();
+            form.append('payload_json', JSON.stringify({ content: post.content, allowed_mentions: { parse: [] }, ...extra }));
+            post.files.forEach((f, i) => form.append(`files[${i}]`, new Blob([fs.readFileSync(path.join(outDir, f))], { type: 'image/png' }), f));
+            return fetch(webhook, { method: 'POST', body: form });
+        };
+        let res = await attempt({});
+        if (!res.ok) {
+            const text = await res.text();
+            // Canal tipo foro: cada aviso abre su propio hilo con título
+            if (res.status === 400 && /220001|thread_name/.test(text)) {
+                res = await attempt({ thread_name: (post.title || 'Resultados').slice(0, 100) });
+                if (!res.ok) throw new Error(`Discord respondió ${res.status}: ${await res.text()}`);
+            } else {
+                throw new Error(`Discord respondió ${res.status}: ${text}`);
+            }
+        }
         console.log('Discord: aviso enviado.');
     }
 }

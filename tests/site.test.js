@@ -88,3 +88,28 @@ test('Discord: sin webhook configurado no manda nada', async () => {
         fs.rmSync(dir, { recursive: true, force: true });
     }
 });
+
+test('Discord: en un canal tipo foro reintenta abriendo un hilo con título', async () => {
+    const os = require('os');
+    const { send } = require('../scripts/discord.js');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dc-'));
+    fs.writeFileSync(path.join(dir, 'posts.json'), JSON.stringify([{ title: '🏁 Resultados · GP de Prueba (fecha 1)', content: 'x', files: [] }]));
+    const realFetch = global.fetch;
+    const bodies = [];
+    global.fetch = async (url, opts) => {
+        const payload = JSON.parse(opts.body.get('payload_json'));
+        bodies.push(payload);
+        if (!payload.thread_name) {
+            return { ok: false, status: 400, text: async () => '{"message": "Webhooks posted to forum channels must have a thread_name or thread_id", "code": 220001}' };
+        }
+        return { ok: true, status: 200, text: async () => '' };
+    };
+    try {
+        await send(dir, 'https://discord.test/hook');
+        assert.equal(bodies.length, 2);
+        assert.equal(bodies[1].thread_name, '🏁 Resultados · GP de Prueba (fecha 1)');
+    } finally {
+        global.fetch = realFetch;
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
+});

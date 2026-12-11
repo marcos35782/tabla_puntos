@@ -207,7 +207,7 @@ test('cartas de piloto: botón en la Parrilla y en la ficha', () => {
     assert.match(html, /^\s*<button type="button" data-action="card-open-race" data-race="[^"]+" class="pcard pcard-gold/);
     assert.match(strip(html), /Tsukuba 91 Piloto de la fecha .*Antsaws 1º · Pole · V\. rápida · 2 toques/);
     assert.match(strip(html), /87 ▼2 5º Bagna/);
-    assert.match(strip(html), /71 ▲2 7º Peluca/);
+    assert.match(strip(html), /71 ▲2 7º 03 Peluca/);
 });
 
 test('ficha y carreras: logros y piloto de la fecha', () => {

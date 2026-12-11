@@ -321,3 +321,24 @@ test('temporada 1 sin cambios: con una carrera por fecha no hay Carrera 1/2', ()
     assert.ok(tournament.races.every(r => !r.heat && !r.gridType && !r.pointsSystem));
     assert.equal(tournament.rules.racesPerRound, 1);
 });
+
+test('dos carreras por fecha con archivos reales del servidor (prueba en Nürburgring)', () => {
+    const dir = path.join(__dirname, 'fixtures', 'dos-carreras');
+    const champ = { ...championship, racesPerRound: 2, race2: {}, archivedSeasons: [] };
+    const t = buildTournament({ rawDir: dir, championship: champ, drivers });
+    const name = id => t.drivers.find(d => d.id === id).name;
+    const gridOf = r => Object.entries(r.grid).sort((a, b) => a[1] - b[1]).map(([id]) => name(id));
+    assert.deepEqual(t.warnings, []);
+    const [c1, c2] = t.races;
+    assert.deepEqual([c1.heat, c2.heat, c2.gridType], [1, 2, 'reversed']);
+    assert.deepEqual(gridOf(c1), ['Antsaws', 'Gaspar', 'Kiwi', 'Nauta', 'Bagna']);
+    assert.deepEqual(c1.results.map(r => name(r.driverId)), ['Gaspar', 'Antsaws', 'Kiwi', 'Nauta', 'Bagna']);
+    // Carrera 2: la llegada de la 1 al revés (Bagna, último en la 1, larga primero y cierra 1ª vuelta adelante)
+    assert.deepEqual(gridOf(c2), ['Bagna', 'Nauta', 'Kiwi', 'Antsaws', 'Gaspar']);
+    assert.deepEqual(c2.results.map(r => name(r.driverId)), ['Gaspar', 'Antsaws', 'Bagna', 'Kiwi', 'Nauta']);
+    assert.equal(name(c1.poleDriverId), 'Antsaws');
+    assert.equal(c2.poleDriverId, '');
+    const table = calculateStandings(t);
+    assert.deepEqual(table.slice(0, 5).map(d => [d.name, d.points]),
+        [['Gaspar', 50], ['Antsaws', 39], ['Kiwi', 27], ['Bagna', 25], ['Nauta', 22]]);
+});

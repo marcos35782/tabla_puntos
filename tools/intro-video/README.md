@@ -28,7 +28,8 @@ Para revisar cuadros sueltos antes de renderizar todo: `python3 tools/intro-vide
 
 - Hecho: el piloto ilustrado aparece al lado de su auto, y los circuitos pasan rápido (un corte por corchea).
 - Hecho: más lento (circuitos 0,75 s, pilotos 3 s con poles y vueltas rápidas), escena de la grilla con los 7
-  autos y sonidos de motor, cambios y frenadas. Los tiempos están en `render.py` (`CIRC_STEP`, `DRV`) y
+  autos y sonidos de motor, cambios y frenadas (los motores quedaron apagados para el próximo video:
+  `ENGINE_SOUNDS = False` en `music.py`). Los tiempos están en `render.py` (`CIRC_STEP`, `DRV`) y
   `music.py` los toma de ahí (`render.py times`).
 - Agregar el trazado de cada circuito a esos cortes con los `outline.png` de Assetto Corsa.
 - Fechas, autos y pistas nuevas. Si cambia la cantidad de pilotos, ajustar los tiempos en

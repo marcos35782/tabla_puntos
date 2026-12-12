@@ -62,8 +62,13 @@ def stab(notes,d=0.35,gain=0.18):
     return lp(s,3500)*np.exp(-t*7)*gain/len(notes)
 
 # --- sonidos de auto (sintetizados: motor de 4 cilindros, cambios, frenadas)
+# Apagados a pedido de MarKE para el próximo video; poner True para volver a usarlos.
+ENGINE_SOUNDS = False
+
 def engine(rpm, gain=1.0):
     """rpm: arreglo por muestra. 4 cilindros = 2 explosiones por vuelta."""
+    if not ENGINE_SOUNDS:
+        return np.zeros(len(rpm))
     f=rpm/60*2; ph=2*np.pi*np.cumsum(f)/SR
     s=np.zeros(len(rpm))
     for h,a in ((1,1.0),(2,0.55),(3,0.35),(4,0.22),(6,0.12)):
@@ -91,7 +96,10 @@ def passby(d=1.3, rpm=7000, gain=1.0):
     amp=1/(1+x**2*0.6)
     return engine(np.full(len(t),rpm)*dop,gain)*amp
 def screech(d=0.7, gain=0.5):
-    t=t_(d); n=bp(rng.standard_normal(len(t)),2200,4200)
+    t=t_(d)
+    if not ENGINE_SOUNDS:
+        return np.zeros(len(t))
+    n=bp(rng.standard_normal(len(t)),2200,4200)
     tone=np.sin(2*np.pi*(2900+120*np.sin(2*np.pi*9*t))*t)*0.4
     e=np.minimum(1,t/0.04)*np.exp(-t*2.2)
     return (n*0.6+tone)*e*gain

@@ -1,8 +1,9 @@
 # Video de presentación (estilo F1)
 
 Arma la intro del campeonato con los datos reales de `data/tournament.json`:
-luces de largada → temporada → circuitos de pasada → un piloto por vez, con su auto (del último al primero) → clasificación → cierre.
-1920×1080, 30 fps, ~32 s, con música original generada por código (sin derechos de autor).
+luces de largada → temporada → circuitos (0,75 s c/u) → un piloto por vez, 3 s, con su auto y sus datos
+(del último al primero) → clasificación → la grilla completa → cierre.
+1920×1080, 30 fps, ~49 s, con música original y sonidos de motor generados por código (sin derechos de autor).
 
 Esta carpeta **no se publica** en la página: es solo para armar el video.
 
@@ -20,16 +21,15 @@ Para revisar cuadros sueltos antes de renderizar todo: `python3 tools/intro-vide
 ## Archivos
 
 - `prepare.py`: datos de los pilotos y sus ilustraciones (las dibuja la propia página).
-- `music.py`: la música, sincronizada con los cortes (120 BPM; golpes en 4 s, en cada piloto y en el cierre).
+- `music.py`: la música y los motores, sincronizados con los cortes (120 BPM).
 - `render.py`: las escenas, cuadro por cuadro. Cada escena se codifica por separado y después se unen.
 
 ## Pendiente para la temporada 2
 
 - Hecho: el piloto ilustrado aparece al lado de su auto, y los circuitos pasan rápido (un corte por corchea).
-- Hacerlo más lento para que se lean los detalles (pedido de MarKE): circuitos ~0,6–0,8 s cada uno en vez
-  de 0,25 s, y cada piloto ~3 s en vez de 2 s para leer nombre, equipo, puntos, victorias y carta.
-  Agregar a la ficha de cada piloto las poles y vueltas rápidas. Ajustar `SCENES` y los golpes de `music.py`
-  (el video pasaría a ~45 s).
+- Hecho: más lento (circuitos 0,75 s, pilotos 3 s con poles y vueltas rápidas), escena de la grilla con los 7
+  autos y sonidos de motor, cambios y frenadas. Los tiempos están en `render.py` (`CIRC_STEP`, `DRV`) y
+  `music.py` los toma de ahí (`render.py times`).
 - Agregar el trazado de cada circuito a esos cortes con los `outline.png` de Assetto Corsa.
 - Fechas, autos y pistas nuevas. Si cambia la cantidad de pilotos, ajustar los tiempos en
   `render.py` (`SCENES`) y en `music.py` (golpes y subida final).

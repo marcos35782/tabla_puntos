@@ -19,7 +19,9 @@ const s = sc.calculateStandings(t), r = st.driverRatings(t);
 const drivers = s.filter(d => d.points > 0 || d.racesCount > 0).map(d => {
   const dr = t.drivers.find(x => x.id === d.id);
   return { id: d.id, name: d.name, team: d.team, color: dr.color, number: dr.number || '', car: dr.carImage || null,
-           pos: d.position, pts: d.points, wins: d.wins, ovr: r[d.id] ? r[d.id].overall : null };
+           pos: d.position, pts: d.points, wins: d.wins, ovr: r[d.id] ? r[d.id].overall : null,
+           poles: t.races.filter(x => x.poleDriverId === d.id).length,
+           fls: t.races.filter(x => x.fastestLapDriverId === d.id).length };
 });
 const races = t.races.slice().sort((a, b) => a.round - b.round);
 process.stdout.write(JSON.stringify({ title: t.title, races: races.length,

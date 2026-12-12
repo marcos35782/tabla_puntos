@@ -1,4 +1,4 @@
-"""Intro del Campeonato de Villa Elite, estilo presentación de F1. 1920x1080, 30 fps, ~32 s."""
+"""Intro del Campeonato de Villa Elite, estilo presentación de F1. 1920x1080, 30 fps, ~49 s."""
 import json, math, os, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -165,7 +165,7 @@ def scene_lights(t):
 
 
 def scene_season(t):
-    """4–6 s: temporada y números."""
+    """4–7 s: temporada y números."""
     t0 = t - 4.0
     img = base()
     d = ImageDraw.Draw(img)
@@ -188,10 +188,10 @@ def scene_season(t):
 
 
 def scene_circuits(t):
-    """6–8 s: los circuitos de pasada, un corte por corchea (0,25 s cada uno)."""
-    t0 = t - 6.0
+    """7–13 s: los circuitos de pasada (0,75 s cada uno, para que se lean)."""
+    t0 = t - T_CIRC
     cs = DATA['circuits']
-    step = 2.0 / len(cs)
+    step = CIRC_STEP
     i = min(len(cs) - 1, int(t0 / step))
     k = (t0 - i * step) / step
     c = cs[i]
@@ -202,16 +202,16 @@ def scene_circuits(t):
     if not dark:
         img.paste(RED, [0, 0, W, H])
     d = ImageDraw.Draw(img)
-    x = int(-300 + k * 500)
+    x = int(-300 + k * 400)
     d.polygon([(x + 900, 0), (x + 1500, 0), (x + 1100, H), (x + 500, H)], fill=(0, 0, 0) if not dark else (30, 32, 40))
     speed_lines(img, t, (255, 255, 255), alpha=40, speed=4200, seed=i + 3)
     d = ImageDraw.Draw(img)
     name = c['circuit'].replace('GP de ', '').upper()
-    z = 1.08 - 0.08 * ease_out(k)
+    z = 1.06 - 0.06 * ease_out(k)
     size = int(200 * z)
     while size > 90 and d.textlength(name, font=font(ANTON, size)) > W - 260:
         size -= 6
-    text(d, (W // 2 + int(40 * (1 - k)), H // 2 + 30), name, font(ANTON, size), (255, 255, 255), 'mm', spacing=4)
+    text(d, (W // 2 + int(40 * (1 - ease_out(clamp(k * 3)))), H // 2 + 30), name, font(ANTON, size), (255, 255, 255), 'mm', spacing=4)
     y, m, dd = c['date'].split('-')
     meses = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC']
     text(d, (W // 2, H // 2 - 150), f"FECHA {c['round']}  ·  {int(dd)} {meses[int(m) - 1]}", font(FIRA, 44),
@@ -220,7 +220,7 @@ def scene_circuits(t):
     for j in range(len(cs)):
         cx = W // 2 - (len(cs) - 1) * 30 + j * 60
         d.rectangle([cx - 22, 900, cx + 22, 908], fill=(255, 255, 255) if j <= i else (90, 90, 96))
-    img = flash(img, (1 - clamp(k / 0.35)) * 0.35)
+    img = flash(img, (1 - clamp(k / 0.2)) * 0.35)
     return finish(img)
 
 
@@ -239,7 +239,7 @@ def driver_visual(dr):
 
 
 def scene_driver(t, dr, t_start):
-    """2 s por piloto: banda de color, posición gigante, nombre, auto."""
+    """3 s por piloto: banda de color, posición gigante, nombre, auto, piloto y datos."""
     t0 = t - t_start
     c = hexrgb(dr['color'])
     img = base()
@@ -250,7 +250,7 @@ def scene_driver(t, dr, t_start):
     img = Image.composite(grad, img, mask)
     d = ImageDraw.Draw(img)
     # banda diagonal de color que barre
-    k = ease_out(prog(t0, 0, 0.3))
+    k = ease_out(prog(t0, 0, 0.4))
     x = int(-900 + k * 1700)
     d.polygon([(x, 0), (x + 420, 0), (x + 120, H), (x - 300, H)], fill=tuple(int(v * 0.75) for v in c))
     d.polygon([(x + 460, 0), (x + 500, 0), (x + 200, H), (x + 160, H)], fill=c)
@@ -274,11 +274,11 @@ def scene_driver(t, dr, t_start):
         sh = sh.filter(ImageFilter.GaussianBlur(18))
         img.paste(sh, (x, floor - 38), sh)
     if car:
-        e = ease_out(prog(t0, 0.08, 0.55))
+        e = ease_out(prog(t0, 0.08, 0.7))
         cx = int(W + 100 - e * (W + 100 - 1150)) + drift
         shadow_under(cx, car.width)
         img.paste(car, (cx, floor - car.height + 18), car)
-    ef = ease_out(prog(t0, 0.25, 0.7))
+    ef = ease_out(prog(t0, 0.4, 0.9))
     if ef > 0:
         fx = (950 if car else 1300) + int((1 - ef) * 120) + drift
         fy = floor - fig.height + int((1 - ef) * 40)
@@ -297,7 +297,7 @@ def scene_driver(t, dr, t_start):
     nf = font(ANTON, size)
     text(d, (tx - 6, ny + 30), dr['name'].upper(), nf, (255, 255, 255), 'ls')
     nw = d.textlength(dr['name'].upper(), font=nf)
-    d.rectangle([tx, ny + 55, tx + int(nw * ease_out(prog(t0, 0.3, 0.7))), ny + 67], fill=c)
+    d.rectangle([tx, ny + 55, tx + int(nw * ease_out(prog(t0, 0.3, 0.8))), ny + 67], fill=c)
     text(d, (tx, ny + 130), dr['team'] or 'Privado', font(FIRAB, 56), (220, 220, 225), 'ls')
     if dr['number']:
         nb = font(ANTON, 80)
@@ -306,28 +306,39 @@ def scene_driver(t, dr, t_start):
         d.rounded_rectangle([bx, ny - 150, bx + bw, ny - 40], 16, fill=c, outline=(255, 255, 255), width=4)
         dark = sum(c) / 3 > 150
         text(d, (bx + bw / 2, ny - 95), dr['number'], nb, (20, 20, 20) if dark else (255, 255, 255), 'mm')
-    # chips de datos
-    a = ease_out(prog(t0, 0.45, 0.8))
-    chips = [f"{dr['pts']} PTS", f"{dr['wins']} {'VICTORIA' if dr['wins'] == 1 else 'VICTORIAS'}", f"CARTA {dr['ovr']}"]
-    cx = tx
-    for i, ch in enumerate(chips):
-        f = font(FIRA, 40)
-        w = d.textlength(ch, font=f) + 56
-        yy = ny + 200 + int((1 - a) * 40)
-        fill = (0, 0, 0) if i < 2 else (245, 176, 65)
-        d.rounded_rectangle([cx, yy, cx + w, yy + 76], 14, fill=fill if i == 2 else (16, 17, 22), outline=(255, 255, 255) if i < 2 else None, width=2)
-        text(d, (cx + w / 2, yy + 39), ch, f, (255, 255, 255) if i < 2 else (26, 20, 6), 'mm')
-        cx += w + 18
+    # chips de datos, de a uno, en dos filas
+    plural = lambda n, a, b: f"{n} {a if n == 1 else b}"
+    rows = [[f"{dr['pts']} PTS", plural(dr['wins'], 'VICTORIA', 'VICTORIAS'), f"CARTA {dr['ovr']}"],
+            [plural(dr['poles'], 'POLE', 'POLES'), plural(dr['fls'], 'VUELTA RÁPIDA', 'VUELTAS RÁPIDAS')]]
+    f = font(FIRA, 40)
+    n = 0
+    for r, row in enumerate(rows):
+        cx = tx
+        for ch in row:
+            a = ease_out(prog(t0, 0.55 + n * 0.18, 0.85 + n * 0.18))
+            n += 1
+            w = d.textlength(ch, font=f) + 56
+            if a > 0:
+                gold = ch.startswith('CARTA')
+                yy = ny + 190 + r * 92 + int((1 - a) * 40)
+                lay = Image.new('RGBA', (int(w) + 4, 80), (0, 0, 0, 0))
+                ld = ImageDraw.Draw(lay)
+                ld.rounded_rectangle([1, 1, w, 77], 14, fill=(245, 176, 65) if gold else (16, 17, 22),
+                                     outline=None if gold else (255, 255, 255), width=2)
+                ld.text((w / 2, 40), ch, font=f, fill=(26, 20, 6) if gold else (255, 255, 255), anchor='mm')
+                lay.putalpha(lay.getchannel('A').point(lambda p: int(p * a)))
+                img.paste(lay, (int(cx), yy), lay)
+            cx += w + 18
     # golpe de entrada y salida
     img = flash(img, (1 - prog(t0, 0, 0.12)) * 0.9)
-    if t0 > 1.85:
-        img = flash(img, prog(t0, 1.85, 2.0) * 0.7)
+    if t0 > DRV - 0.15:
+        img = flash(img, prog(t0, DRV - 0.15, DRV) * 0.7)
     return finish(img)
 
 
 def scene_standings(t):
-    """22–26 s: clasificación completa."""
-    t0 = t - 22.0
+    """Clasificación completa (5 s)."""
+    t0 = t - T_STAND
     img = base()
     d = ImageDraw.Draw(img)
     speed_lines(img, t, RED, alpha=40)
@@ -339,7 +350,7 @@ def scene_standings(t):
     top = 300
     maxp = rows[0]['pts']
     for i, dr in enumerate(rows):
-        a = ease_out(prog(t0, 0.15 + i * 0.12, 0.55 + i * 0.12))
+        a = ease_out(prog(t0, 0.15 + i * 0.2, 0.6 + i * 0.2))
         y = top + i * 104
         x = 140 + int((1 - a) * -900)
         c = hexrgb(dr['color'])
@@ -350,19 +361,86 @@ def scene_standings(t):
         d.rectangle([x + 110, y + 16, x + 122, y + 72], fill=c)
         text(d, (x + 150, y + 47), dr['name'].upper(), font(ANTON, 58), (255, 255, 255), 'lm')
         text(d, (x + 560, y + 47), dr['team'] or 'Privado', font(FIRAB, 34), (160, 160, 168), 'lm')
-        bw = int(640 * dr['pts'] / maxp * ease_out(prog(t0, 0.5 + i * 0.12, 1.2 + i * 0.12)))
+        bw = int(640 * dr['pts'] / maxp * ease_out(prog(t0, 0.5 + i * 0.2, 1.3 + i * 0.2)))
         d.rounded_rectangle([x + 820, y + 34, x + 820 + max(bw, 12), y + 54], 10, fill=c)
         text(d, (x + 1600, y + 47), f"{dr['pts']}", font(ANTON, 60), (255, 255, 255), 'rm')
     img = flash(img, (1 - prog(t0, 0, 0.15)) * 0.8)
     # subida hacia el final
-    if t0 > 3.6:
-        img = flash(img, prog(t0, 3.6, 4.0))
+    if t0 > 4.7:
+        img = flash(img, prog(t0, 4.7, 5.0) * 0.6)
+    return finish(img)
+
+
+GRID_CACHE = {}
+
+
+def grid_visual(dr, car_w):
+    k = (dr['id'], car_w)
+    if k not in GRID_CACHE:
+        fig, car = driver_visual(dr)
+        car = car.resize((car_w, round(car.height * car_w / car.width)), Image.LANCZOS)
+        fh = int(fig.height * car_w / 760 * 0.95)
+        fig = fig.resize((round(fig.width * fh / fig.height), fh), Image.LANCZOS)
+        GRID_CACHE[k] = (fig, car)
+    return GRID_CACHE[k]
+
+
+def scene_grid(t):
+    """La grilla completa: los 7 autos alineados con su piloto al lado (4 s)."""
+    t0 = t - T_GRID
+    img = base()
+    d = ImageDraw.Draw(img)
+    # piso con líneas de grilla en perspectiva
+    for i in range(9):
+        y = 500 + i * i * 7
+        d.line([(0, y), (W, y)], fill=(28, 30, 38), width=2)
+    speed_lines(img, t, RED, alpha=30, speed=700)
+    d = ImageDraw.Draw(img)
+    a = ease_out(prog(t0, 0, 0.4))
+    text(d, (W // 2, 100), 'LA GRILLA', font(ANTON, int(120 * (0.85 + 0.15 * a))), (255, 255, 255), 'mm', spacing=8)
+    text(d, (W // 2, 172), 'TODOS LISTOS PARA LA LARGADA', font(FIRA, 34), tuple(int(v * a + 11 * (1 - a)) for v in (170, 170, 178)), 'mm', spacing=6)
+    rows = DATA['drivers']
+    back = rows[3:]          # 4º en adelante, atrás y más chicos
+    front = [rows[1], rows[0], rows[2]] if len(rows) >= 3 else rows[:3]
+    def place(group, car_w, floor, delay0, gap):
+        vis = [grid_visual(dr, car_w) for dr in group]
+        widths = [f.width * 0.7 + c.width for f, c in vis]
+        total = sum(widths) + gap * (len(group) - 1)
+        x = (W - total) / 2
+        for i, (dr, (fig, car), w) in enumerate(zip(group, vis, widths)):
+            e = ease_out(prog(t0, delay0 + i * 0.15, delay0 + 0.5 + i * 0.15))
+            if e <= 0:
+                x += w + gap
+                continue
+            dy = int((1 - e) * 120)
+            cx = int(x + fig.width * 0.7)
+            sh = Image.new('RGBA', (car.width, 40), (0, 0, 0, 0))
+            ImageDraw.Draw(sh).ellipse([20, 0, car.width - 20, 40], fill=(0, 0, 0, 160))
+            sh = sh.filter(ImageFilter.GaussianBlur(12))
+            img.paste(sh, (cx, floor - 26 + dy), sh)
+            c2 = car.copy(); c2.putalpha(c2.getchannel('A').point(lambda p: int(p * e)))
+            img.paste(c2, (cx, floor - car.height + 12 + dy), c2)
+            f2 = fig.copy(); f2.putalpha(f2.getchannel('A').point(lambda p: int(p * e)))
+            img.paste(f2, (int(x), floor - fig.height + dy), f2)
+            dd = ImageDraw.Draw(img)
+            col = hexrgb(dr['color'])
+            label = f"P{dr['pos']}  {dr['name'].upper()}"
+            lf = font(ANTON, 40 if car_w > 400 else 32)
+            lx = cx + car.width / 2
+            lw = dd.textlength(label, font=lf) + 30
+            dd.rounded_rectangle([lx - lw / 2, floor + 24 + dy, lx + lw / 2, floor + 24 + (58 if car_w > 400 else 48) + dy], 10,
+                                 fill=(16, 17, 22), outline=col, width=3)
+            text(dd, (lx, floor + 24 + (29 if car_w > 400 else 24) + dy), label, lf, (255, 255, 255), 'mm')
+            x += w + gap
+    place(back, 310, 480, 0.3, 50)
+    place(front, 450, 930, 1.0, 60)
+    img = flash(img, (1 - prog(t0, 0, 0.2)) * 0.7)
     return finish(img)
 
 
 def scene_end(t):
-    """26–32 s: cierre."""
-    t0 = t - 26.0
+    """Cierre (6 s)."""
+    t0 = t - T_END
     img = base()
     d = ImageDraw.Draw(img)
     speed_lines(img, t, RED, alpha=50, speed=1200)
@@ -400,13 +478,23 @@ def scene_end(t):
     return finish(img)
 
 
-ORDER = list(reversed(DATA['drivers']))   # del 7º al 1º
-SCENES = [('s01_lights', 0.0, 4.0, scene_lights), ('s02_season', 4.0, 6.0, scene_season),
-          ('s03_circuits', 6.0, 8.0, scene_circuits)]
+ORDER = list(reversed(DATA['drivers']))   # del último al primero
+CIRC_STEP = 0.75                           # cada circuito en pantalla
+DRV = 3.0                                  # cada piloto en pantalla
+T_CIRC = 7.0
+T_DRV = T_CIRC + CIRC_STEP * len(DATA['circuits'])
+T_STAND = T_DRV + DRV * len(ORDER)
+T_GRID = T_STAND + 5.0
+T_END = T_GRID + 4.0
+T_TOTAL = T_END + 6.0
+SCENES = [('s01_lights', 0.0, 4.0, scene_lights), ('s02_season', 4.0, T_CIRC, scene_season),
+          ('s03_circuits', T_CIRC, T_DRV, scene_circuits)]
 for i, dr in enumerate(ORDER):
-    st = 8.0 + i * 2.0
-    SCENES.append((f's{4 + i:02d}_{dr["id"]}', st, st + 2.0, (lambda t, dr=dr, st=st: scene_driver(t, dr, st))))
-SCENES += [('s11_standings', 22.0, 26.0, scene_standings), ('s12_end', 26.0, 32.0, scene_end)]
+    st = T_DRV + i * DRV
+    SCENES.append((f's{4 + i:02d}_{dr["id"]}', st, st + DRV, (lambda t, dr=dr, st=st: scene_driver(t, dr, st))))
+n = 4 + len(ORDER)
+SCENES += [(f's{n:02d}_standings', T_STAND, T_GRID, scene_standings), (f's{n + 1:02d}_grid', T_GRID, T_END, scene_grid),
+           (f's{n + 2:02d}_end', T_END, T_TOTAL, scene_end)]
 
 
 def frame_at(t):
@@ -435,6 +523,9 @@ if __name__ == '__main__':
     if sys.argv[1] == 'stills':
         for t in map(float, sys.argv[2:]):
             frame_at(t).save(f'{BUILD}still_{t:05.2f}.jpg', quality=90)
+    elif sys.argv[1] == 'times':
+        print(json.dumps({'circ': T_CIRC, 'step': CIRC_STEP, 'n_circ': len(DATA['circuits']), 'drv': T_DRV, 'drv_len': DRV,
+                          'n_drv': len(ORDER), 'stand': T_STAND, 'grid': T_GRID, 'end': T_END, 'total': T_TOTAL}))
     elif sys.argv[1] == 'scene':
         for name, a, b, fn in SCENES:
             if name in sys.argv[2:] or 'all' in sys.argv[2:]:

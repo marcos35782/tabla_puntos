@@ -241,6 +241,68 @@
         return w ? w.driverId : null;
     }
 
+    /**
+     * Calculadora de posiciones: para cada puesto en el que puede terminar `meId` en la próxima carrera,
+     * en qué puestos tiene que terminar `rivalId` para que `meId` quede adelante en la tabla.
+     * Arma una carrera hipotética y recalcula la tabla, así usa los puntos y el desempate reales
+     * (puntos > victorias > 2º, 3º… > vueltas rápidas). No cuenta pole, vuelta rápida ni remontada.
+     */
+    function positionScenarios(state, meId, rivalId) {
+        const standings = calculateStandings(state);
+        const me = standings.find(d => d.id === meId), rival = standings.find(d => d.id === rivalId);
+        if (!me || !rival || meId === rivalId) return null;
+        const field = (state.drivers || []).filter(d => d.active !== false).map(d => d.id);
+        [meId, rivalId].forEach(id => { if (!field.includes(id)) field.push(id); });
+        const N = field.length;
+        const races = racesInOrder(state);
+        const last = races[races.length - 1];
+        const rulesCfg = state.rules || {};
+        const two = Number(rulesCfg.racesPerRound) === 2;
+        const nextHeat = two && last && (last.heat || 1) === 1 ? 2 : 1;
+        const nextRound = last ? (nextHeat === 2 ? last.round : last.round + 1) : 1;
+        const race2 = rulesCfg.race2 || {};
+        const points = nextHeat === 2 && Array.isArray(race2.pointsSystem) ? race2.pointsSystem : null;
+        const finishBonus = !!(rulesCfg.finishBonus || (last && last.finishBonus));
+        const others = field.filter(id => id !== meId && id !== rivalId);
+        function ahead(myPos, rivalPos) {          // rivalPos === N: abandona
+            const slots = new Array(N).fill(null);
+            slots[myPos] = meId;
+            if (rivalPos < N) slots[rivalPos] = rivalId;
+            const rest = others.slice();
+            for (let i = 0; i < N; i++) if (!slots[i] && rest.length) slots[i] = rest.shift();
+            const results = slots.filter(Boolean).map((driverId, i) => ({ driverId, position: i + 1, dnf: false }));
+            if (rivalPos >= N) results.push({ driverId: rivalId, position: N, dnf: true });
+            results.forEach(r => { if (r.driverId !== rivalId || rivalPos < N) r.position = slots.indexOf(r.driverId) + 1; });
+            const race = { id: '__calc', round: nextRound, heat: nextHeat, date: '9999-12-31', results,
+                flBonus: false, poleBonus: false, finishBonus, ...(points ? { pointsSystem: points } : {}) };
+            const after = calculateStandings({ ...state, races: [...(state.races || []), race] });
+            return after.findIndex(d => d.id === meId) < after.findIndex(d => d.id === rivalId);
+        }
+        const rows = [];
+        for (let i = 0; i < N; i++) {
+            const opts = [];
+            for (let j = 0; j <= N; j++) if (j !== i) opts.push(j);
+            const ok = opts.filter(j => ahead(i, j));
+            const pts = (points || state.pointsSystem || [])[i] || 0;
+            let status, from = null, tieAt = null;
+            if (ok.length === opts.length) status = 'always';
+            else if (!ok.length) status = 'never';
+            else {
+                status = 'depends'; from = Math.min(...ok);
+                // un puesto mejor que 'from' en el que empatan en puntos pero gana el rival por desempate
+                const mine = me.points + pts + (finishBonus ? 1 : 0);
+                for (const j of opts) {
+                    if (j >= from) break;
+                    const rp = rival.points + (((points || state.pointsSystem || [])[j]) || 0) + (finishBonus ? 1 : 0);
+                    if (rp === mine) { tieAt = j; break; }
+                }
+            }
+            rows.push({ position: i + 1, status, rivalFrom: from === null ? null : (from >= N ? 'dnf' : from + 1), tieAt: tieAt === null ? null : tieAt + 1 });
+        }
+        return { me: { id: me.id, name: me.name, points: me.points }, rival: { id: rival.id, name: rival.name, points: rival.points },
+            gap: me.points - rival.points, field: N, nextHeat, twoRaces: two, rows };
+    }
+
     /** Temporada terminada: ya se corrieron todas las fechas configuradas (totalRounds). */
     function seasonFinished(state) {
         const total = Number(state && state.totalRounds) || 0;
@@ -271,6 +333,6 @@
 
     return {
         RULES, adjustmentTotal, computeRacePoints, compareDrivers, calculateStandings,
-        calculateConstructors, driverRaceLog, raceWinnerId, racesInOrder, raceOrder, raceLabel, snapshotSeason, seasonFinished, comebackWinners
+        calculateConstructors, driverRaceLog, raceWinnerId, racesInOrder, raceOrder, raceLabel, snapshotSeason, seasonFinished, comebackWinners, positionScenarios
     };
 });

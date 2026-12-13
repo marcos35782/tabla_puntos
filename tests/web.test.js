@@ -293,3 +293,13 @@ test('temporada terminada: el inicio dice Campeón en vez de Líder', () => {
     assert.equal(els['kpi-leader-label'].textContent, 'Campeón');
     assert.match(strip(els['podium'].innerHTML), /Campeón/);
 });
+
+test('calculadora de posiciones: botón con la temporada en juego y ventana con vos contra el de adelante', () => {
+    const { App, els } = loadPage({ tournament: OFFICIAL });
+    assert.match(els['share-last'].innerHTML, /Calculadora de posiciones/);
+    const body = strip(App.views.calculator.body(App.store.state));
+    assert.match(body, /Quiero pasar a/);
+    assert.match(body, /Salís 1º/);
+    const fin = loadPage({ tournament: { ...OFFICIAL, totalRounds: 5 } });
+    assert.doesNotMatch(fin.els['share-last'].innerHTML, /Calculadora de posiciones/);
+});

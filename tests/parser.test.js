@@ -399,3 +399,14 @@ test('bonus de terminar y de mejor remontada (sistema de la temporada de prueba)
     assert.deepEqual(pts(t.races[1]), ['Gaspar:17', 'Antsaws:14', 'Bagna:11', 'Kiwi:9', 'Nauta:8']);
     assert.equal(t.rules.comebackBonus, true);
 });
+
+test('calculadora de posiciones: antes de la última fecha, MarKE contra Bagna', () => {
+    const { positionScenarios } = require('../js/core/scoring');
+    const before = { ...full, races: full.races.filter((r) => r.round <= 7) };
+    const res = positionScenarios(before, 'd_marke', 'd_bagna');
+    assert.equal(res.gap, 2);
+    const t = res.rows.map((r) => `${r.position}:${r.status}:${r.rivalFrom ?? '-'}:${r.tieAt ?? '-'}`);
+    // Saliendo 5º (108) empatan si Bagna sale 4º (108) y gana él por victorias: hace falta que salga 6º o peor
+    assert.deepEqual(t, ['1:always:-:-', '2:depends:3:-', '3:depends:4:-', '4:depends:5:-', '5:depends:6:4', '6:depends:7:5', '7:depends:dnf:6']);
+    assert.equal(positionScenarios(before, 'd_marke', 'd_marke'), null);
+});

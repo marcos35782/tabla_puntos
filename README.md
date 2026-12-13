@@ -4,6 +4,10 @@ Sitio estático que publica la clasificación del campeonato. Los resultados sal
 archivos JSON del servidor de Assetto Corsa: posiciones, DNF, pole, vuelta rápida y tiempos.
 Cada push a `main` recalcula todo, corre los tests y publica en GitHub Pages.
 
+## Calculadora de posiciones
+
+En la Clasificación, mientras la temporada está en juego, el botón **Calculadora de posiciones** dice, para cada puesto en el que podés terminar la próxima carrera, dónde tiene que terminar un rival para que lo pases (con los puntos y el desempate reales: victorias, después 2º puestos…). Arranca con tu piloto de "Soy yo" contra el que tenés adelante. Las cuentas están en `App.scoring.positionScenarios`.
+
 ## Qué muestra la página
 
 - **Clasificación** de pilotos y constructores, con podio y flechas de posición.

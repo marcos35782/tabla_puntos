@@ -78,5 +78,75 @@
         startLights();
     }
 
-    App.fx = { start, afterRender, countUp };
+    /**
+     * Fuegos artificiales en un canvas: cohetes que suben y explotan en chispas.
+     * Corren `seconds` segundos; tocar el cartel lanza otra tanda.
+     */
+    function fireworks(canvas, { color = '#e10600', seconds = 7 } = {}) {
+        if (!canvas || reduce() || !canvas.getContext) return;
+        const ctx = canvas.getContext('2d');
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const palette = ['#f5c518', '#ffffff', '#ff3b30', '#ff9f0a', color];
+        let rockets = [], sparks = [], until = 0, raf = 0, last = 0;
+        function size() {
+            const r = canvas.getBoundingClientRect();
+            canvas.width = Math.max(1, r.width * dpr); canvas.height = Math.max(1, r.height * dpr);
+        }
+        function launch() {
+            const W = canvas.width, H = canvas.height;
+            rockets.push({ x: W * (0.1 + Math.random() * 0.8), y: H, vx: (Math.random() - 0.5) * 0.6 * dpr,
+                vy: -(H / 52) * (0.85 + Math.random() * 0.3), top: H * (0.12 + Math.random() * 0.35),
+                c: palette[Math.floor(Math.random() * palette.length)] });
+        }
+        function burst(x, y, c) {
+            const n = 34 + Math.floor(Math.random() * 18);
+            for (let i = 0; i < n; i++) {
+                const a = (i / n) * Math.PI * 2, sp = (1.2 + Math.random() * 2.2) * dpr;
+                sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, c: Math.random() < 0.25 ? '#ffffff' : c });
+            }
+        }
+        function frame(t) {
+            if (!canvas.isConnected) return;
+            raf = requestAnimationFrame(frame);
+            if (document.hidden) return;
+            const dt = Math.min(2, (t - (last || t)) / 16.7); last = t;
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.globalCompositeOperation = 'lighter';
+            if (t < until && Math.random() < 0.06 * dt) launch();
+            rockets = rockets.filter(r => {
+                r.x += r.vx * dt; r.y += r.vy * dt; r.vy += 0.05 * dpr * dt;
+                ctx.fillStyle = r.c; ctx.fillRect(r.x - dpr, r.y, 2 * dpr, 6 * dpr);
+                if (r.y <= r.top || r.vy >= 0) { burst(r.x, r.y, r.c); return false; }
+                return true;
+            });
+            sparks = sparks.filter(p => {
+                p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 0.035 * dpr * dt; p.vx *= 0.985; p.life -= 0.016 * dt;
+                if (p.life <= 0) return false;
+                ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 1.6 * dpr, 0, Math.PI * 2); ctx.fill();
+                ctx.globalAlpha = 1;
+                return true;
+            });
+            if (t >= until && !rockets.length && !sparks.length) { cancelAnimationFrame(raf); raf = 0; ctx.clearRect(0, 0, canvas.width, canvas.height); }
+        }
+        function go(sec) {
+            size();
+            until = performanceNow() + sec * 1000;
+            for (let i = 0; i < 3; i++) setTimeout(launch, i * 180);
+            if (!raf) { last = 0; raf = requestAnimationFrame(frame); }
+        }
+        canvas._fireworks = go;
+        const delay = document.getElementById('start-lights') ? 1700 : 300;
+        setTimeout(() => go(seconds), delay);
+    }
+    const performanceNow = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+    // Tocar el cartel del campeón: otra tanda de fuegos
+    if (App.ui && App.ui.on) App.ui.on('champ-celebrate', el => {
+        const c = el.querySelector && el.querySelector('.champ-fx');
+        if (c && c._fireworks) c._fireworks(3);
+    });
+
+    App.fx = { start, afterRender, countUp, fireworks };
 })(window.App = window.App || {});

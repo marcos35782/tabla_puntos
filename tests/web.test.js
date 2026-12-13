@@ -303,3 +303,12 @@ test('calculadora de posiciones: botón con la temporada en juego y ventana con 
     const fin = loadPage({ tournament: { ...OFFICIAL, totalRounds: 5 } });
     assert.doesNotMatch(fin.els['share-last'].innerHTML, /Calculadora de posiciones/);
 });
+
+test('temporada terminada: cartel del campeón arriba de la clasificación', () => {
+    const fin = loadPage({ tournament: { ...OFFICIAL, totalRounds: 5 } });
+    const html = fin.els['champion-banner'].innerHTML;
+    assert.match(strip(html), /Campeón · TEMPORADA 2026/i);
+    assert.match(strip(html), /Antsaws/);
+    const live = loadPage({ tournament: OFFICIAL });
+    assert.equal(live.els['champion-banner'].innerHTML, '');
+});

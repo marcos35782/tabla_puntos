@@ -78,6 +78,49 @@
         </button>`;
     }
 
+    // ------------------------------------------------------------------
+    // Cartel del campeón (cuando termina la temporada)
+    // ------------------------------------------------------------------
+    let championKey = null;
+    function renderChampion(state, standings) {
+        const el = document.getElementById('champion-banner');
+        if (!el) return;
+        const champ = standings[0];
+        if (!state.races.length || !champ || !App.scoring.seasonFinished(state)) {
+            el.innerHTML = ''; championKey = null; return;
+        }
+        const second = standings[1];
+        const key = `${champ.id}|${champ.points}|${state.title}`;
+        if (key === championKey && el.innerHTML) return;      // ya está: no reiniciar los fuegos
+        championKey = key;
+        const driver = (state.drivers || []).find(d => d.id === champ.id) || champ;
+        const car = App.views.garage && App.views.garage.carImageOf(driver);
+        const season = String(state.title || '').split(/\s+-\s+/)[1] || 'la temporada';
+        const color = safeColor(champ.color);
+        const stat = (v, l) => `<div class="champ-stat"><span>${v}</span><small>${l}</small></div>`;
+        el.innerHTML = `
+        <section class="champ-banner" style="--team:${color};--team-glow:${hexToRgba(color, 0.45)}" data-action="champ-celebrate" aria-label="Campeón de ${escapeHTML(season)}: ${escapeHTML(champ.name)}">
+            <canvas class="champ-fx" aria-hidden="true"></canvas>
+            <div class="champ-body">
+                <div class="champ-kicker">🏆 Campeón · ${escapeHTML(season)}</div>
+                <div class="champ-name font-racing">${escapeHTML(champ.name)}</div>
+                <div class="champ-team">${C.carNumber(champ, 'sm')}<span>${escapeHTML(champ.team || 'Privado')}</span></div>
+                <div class="champ-stats">
+                    ${stat(champ.points, 'puntos')}
+                    ${stat(champ.wins, champ.wins === 1 ? 'victoria' : 'victorias')}
+                    ${stat(champ.podiums, champ.podiums === 1 ? 'podio' : 'podios')}
+                    ${second ? stat(`+${champ.points - second.points}`, `sobre ${escapeHTML(second.name)}`) : ''}
+                </div>
+                <div class="champ-actions">
+                    <button type="button" data-action="card-open" data-id="${champ.id}" class="btn btn-sm champ-btn">Ver su carta</button>
+                    <button type="button" data-action="open-driver" data-id="${champ.id}" class="btn btn-ghost btn-sm">Ficha</button>
+                </div>
+            </div>
+            ${car ? `<img class="champ-car" src="${escapeHTML(car)}" alt="" loading="lazy">` : ''}
+        </section>`;
+        if (App.fx && App.fx.fireworks) App.fx.fireworks(el.querySelector('.champ-fx'), { color, seconds: 7 });
+    }
+
     function renderPodium(state, standings) {
         const el = document.getElementById('podium');
         if (!el) return;
@@ -117,6 +160,7 @@
                         <div class="flex items-center gap-1.5">
                             <span class="font-bold text-white text-sm sm:text-base leading-tight truncate">${escapeHTML(d.name)}</span>
                             ${C.carNumber(d, 'sm')}
+                            ${d.position === 1 && hasRaces && App.scoring.seasonFinished(App.store.state) ? '<span class="champ-crown" title="Campeón">🏆</span>' : ''}
                             ${App.me.is(d.id) ? App.me.tag() : ''}
                             ${!d.active ? '<span class="chip chip-gray">Retirado</span>' : ''}
                         </div>
@@ -229,6 +273,7 @@
                </div>`
             : '');
         renderKPIs(state, derived.standings);
+        renderChampion(state, derived.standings);
         renderPodium(state, derived.standings);
         document.querySelectorAll('[data-action="standings-mode"]').forEach(btn => {
             btn.classList.toggle('seg-active', btn.dataset.mode === tableMode);

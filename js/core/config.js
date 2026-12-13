@@ -18,7 +18,7 @@
         RACE_FORM_KEY: 'villa_elite_race_form_draft',
 
         // SHA-256 de '1234'. No se muestra en ningún lado de la interfaz.
-        DEFAULT_PIN_HASH: '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4',
+        DEFAULT_PIN_HASH: '14489024d7d6561839e128c811774b69288993c34d4082d2388a779accb586c5',
         // PIN del comisario (sha256): solo ve los incidentes y propone sanciones
         STEWARD_PIN_HASH: '03c2a994769ff0874689aaccf98d08af6dbdc6811ce0091760a2fdd43e1e6c55',
 

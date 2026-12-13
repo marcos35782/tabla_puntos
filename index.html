@@ -139,12 +139,10 @@
         <!-- Vista 1: Clasificación -->
         <section id="view-standings" class="space-y-4" role="tabpanel">
             <div id="podium" class="hidden"></div>
-            <div class="flex items-center justify-between gap-2">
-                <div class="seg" role="group" aria-label="Tipo de tabla">
-                    <button type="button" data-action="standings-mode" data-mode="drivers" class="seg-btn">Pilotos</button>
-                    <button type="button" data-action="standings-mode" data-mode="constructors" class="seg-btn">Constructores</button>
-                </div>
-                <div id="share-last"></div>
+            <div id="share-last"></div>
+            <div class="seg" role="group" aria-label="Tipo de tabla">
+                <button type="button" data-action="standings-mode" data-mode="drivers" class="seg-btn">Pilotos</button>
+                <button type="button" data-action="standings-mode" data-mode="constructors" class="seg-btn">Constructores</button>
             </div>
             <div id="standings-content"></div>
         </section>

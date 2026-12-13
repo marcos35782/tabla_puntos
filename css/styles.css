@@ -537,3 +537,15 @@ button:hover > .garage { transform: translateY(-2px); border-color: var(--team);
 .calc-ok { background: rgba(34,197,94,.15); color: #6ee7a0; }
 .calc-dep { background: rgba(250,204,21,.14); color: #facc15; }
 .calc-no { background: rgba(239,68,68,.15); color: #f59393; }
+
+/* Acciones de la Clasificación: fila de botones iguales */
+.action-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .5rem; }
+.action-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; padding: .6rem .4rem;
+    border-radius: .85rem; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03); color: #d1d5db;
+    font-size: 12px; font-weight: 600; line-height: 1.15; text-align: center; transition: background .15s, border-color .15s, color .15s; }
+.action-tile:hover { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.16); color: #fff; }
+.action-tile svg { color: #9ca3af; }
+@media (min-width: 640px) {
+    .action-row { grid-auto-columns: max-content; justify-content: end; }
+    .action-tile { flex-direction: row; gap: .45rem; padding: .5rem .9rem; font-size: 13px; }
+}

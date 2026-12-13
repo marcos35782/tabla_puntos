@@ -220,11 +220,12 @@
 
     function render(state, derived) {
         const last = state.races[state.races.length - 1];
+        const calc = App.views.calculator && App.views.calculator.available(state);
         App.ui.setHTML('share-last', last
-            ? `<div class="flex flex-wrap gap-2">
-                <button type="button" data-action="share-standings" class="btn btn-ghost btn-sm">${App.ui.icon('table')} Compartir tabla</button>
-                <button type="button" data-action="share-race" data-id="${last.id}" class="btn btn-ghost btn-sm">${App.ui.icon('upload')} Compartir última fecha</button>
-                ${App.views.calculator && App.views.calculator.available(state) ? `<button type="button" data-action="calc-open" class="btn btn-ghost btn-sm">${App.ui.icon('calc')} Calculadora de posiciones</button>` : ''}
+            ? `<div class="action-row">
+                <button type="button" data-action="share-standings" class="action-tile">${App.ui.icon('table', 'w-5 h-5')}<span>Compartir tabla</span></button>
+                <button type="button" data-action="share-race" data-id="${last.id}" class="action-tile">${App.ui.icon('upload', 'w-5 h-5')}<span>Última fecha</span></button>
+                ${calc ? `<button type="button" data-action="calc-open" class="action-tile" aria-label="Calculadora de posiciones">${App.ui.icon('calc', 'w-5 h-5')}<span>Calculadora</span></button>` : ''}
                </div>`
             : '');
         renderKPIs(state, derived.standings);

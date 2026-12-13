@@ -70,7 +70,7 @@
                 <div class="flex items-center gap-1.5 mb-1">${C.carNumber(d, 'sm')}<span class="text-[10px] sm:text-xs text-gray-400 truncate">${escapeHTML(d.team || 'Privado')}</span></div>
                 <div class="font-racing text-base sm:text-2xl font-black text-white uppercase leading-tight truncate">${escapeHTML(d.name)}</div>
                 <div class="mt-1.5 sm:mt-2 flex items-baseline gap-1">
-                    <span class="font-racing text-2xl sm:text-4xl font-black text-white">${d.points}</span>
+                    <span class="font-racing text-2xl sm:text-4xl font-black text-white" data-count="${d.points}">${d.points}</span>
                     <span class="text-[10px] sm:text-xs font-bold text-gray-400">PTS</span>
                 </div>
                 <div class="text-[10px] sm:text-xs text-gray-400 mt-0.5">${place === 1 ? (App.scoring.seasonFinished(App.store.state) ? 'Campeón' : 'Líder') : `-${d.gap} del ${App.scoring.seasonFinished(App.store.state) ? 'campeón' : 'líder'}`}</div>
@@ -126,7 +126,7 @@
             </td>
             <td class="py-3 px-2 sm:px-4 text-right">
                 <div class="inline-flex flex-col items-end gap-0.5">
-                    <span class="font-racing text-lg sm:text-xl font-black text-white leading-none">${d.points}</span>
+                    <span class="font-racing text-lg sm:text-xl font-black text-white leading-none" data-count="${d.points}">${d.points}</span>
                     ${C.adjustmentChip(d.adjustmentPoints, d.adjustments)}
                 </div>
             </td>

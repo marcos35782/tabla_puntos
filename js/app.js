@@ -129,9 +129,11 @@
             goToTab(tabFromHash(), { updateHash: false });
         });
         App.ui.setText('app-version', `v${cfg.APP_VERSION}`);
+        if (App.fx) App.fx.start();
         render();
         goToTab(tabFromHash(), { updateHash: false });
         document.documentElement.classList.add('app-ready');
+        if (App.fx) App.fx.afterRender();
         if (App.updates) App.updates.start();
         if (App.nav) App.nav.start();
         if (App.steward) App.steward.start();

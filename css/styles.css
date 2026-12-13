@@ -549,3 +549,39 @@ button:hover > .garage { transform: translateY(-2px); border-color: var(--team);
     .action-row { grid-auto-columns: max-content; justify-content: end; }
     .action-tile { flex-direction: row; gap: .45rem; padding: .5rem .9rem; font-size: 13px; }
 }
+
+/* ---------- Detalles animados (fx.js) ---------- */
+#bg-fx { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+#bg-fx span { position: absolute; left: 0; height: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, transparent, rgba(225, 6, 32, .55), transparent);
+    animation: fx-speed linear infinite; will-change: transform; }
+#bg-fx.paused span { animation-play-state: paused; }
+@keyframes fx-speed { from { transform: translateX(-30vw) skewX(-20deg); } to { transform: translateX(115vw) skewX(-20deg); } }
+
+#start-lights { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
+    background: rgba(8, 9, 12, .94); transition: opacity .4s ease; }
+#start-lights.go { opacity: 0; pointer-events: none; }
+.sl-row { display: flex; gap: clamp(8px, 2.5vw, 18px); padding: 14px 18px; border-radius: 16px; background: #15161c; border: 1px solid #262833; }
+.sl-light { width: clamp(30px, 9vw, 54px); height: clamp(30px, 9vw, 54px); border-radius: 50%; background: #2a0b0e;
+    border: 3px solid #0b0b0e; transition: background .08s, box-shadow .08s; }
+.sl-light.on { background: #ff1f2d; box-shadow: 0 0 24px rgba(255, 31, 45, .8), inset 0 0 8px rgba(255, 255, 255, .3); }
+
+/* Podio que sube de a uno: 3º, 2º y 1º */
+.fx-intro #podium .podium-card { opacity: 0; transform: translateY(26px); }
+.fx-go #podium .podium-card { animation: fx-rise .55s cubic-bezier(.2, .8, .2, 1) forwards; }
+.fx-go #podium .podium-3 { animation-delay: .05s; }
+.fx-go #podium .podium-2 { animation-delay: .25s; }
+.fx-go #podium .podium-1 { animation-delay: .45s; }
+@keyframes fx-rise { to { opacity: 1; transform: none; } }
+
+/* Brillo que cruza las cartas al pasar el dedo o el mouse */
+.pcard::after { content: ''; position: absolute; inset: -40% -60%; pointer-events: none; opacity: 0;
+    background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, .28) 50%, transparent 58%);
+    transform: translateX(-60%); }
+.pcard:hover::after, .pcard:focus-visible::after, .pcard:active::after { animation: fx-shine .75s ease forwards; }
+@keyframes fx-shine { 0% { opacity: 1; transform: translateX(-60%); } 100% { opacity: 1; transform: translateX(60%); } }
+
+@media (prefers-reduced-motion: reduce) {
+    #bg-fx, #start-lights { display: none; }
+    .pcard:hover::after { animation: none; }
+}

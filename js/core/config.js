@@ -19,6 +19,11 @@
 
         // SHA-256 de '1234'. No se muestra en ningún lado de la interfaz.
         DEFAULT_PIN_HASH: '14489024d7d6561839e128c811774b69288993c34d4082d2388a779accb586c5',
+        // Admins con nombre (el nombre queda en el registro de cambios). PIN guardado como sha256.
+        ADMINS: [
+            { name: 'MarKE', pinHash: '14489024d7d6561839e128c811774b69288993c34d4082d2388a779accb586c5' },
+            { name: 'Brian', pinHash: 'b46d520961c06e7460fd256b5c28664e2a3b64e3617fd88f1fd4e262894039ed' }
+        ],
         // PIN del comisario (sha256): solo ve los incidentes y propone sanciones
         STEWARD_PIN_HASH: '03c2a994769ff0874689aaccf98d08af6dbdc6811ce0091760a2fdd43e1e6c55',
 

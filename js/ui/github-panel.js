@@ -31,7 +31,20 @@
     function client() {
         // La temporada de prueba se arma aparte: desde su página no se sube nada al repo
         if (App.store.state.testSeason) throw new Error('Esta es la temporada de prueba: los cambios no se guardan. Pasale los archivos al admin.');
-        return App.github.createClient({ repo: cfg.GITHUB_REPO, branch: cfg.GITHUB_BRANCH, token: readToken() });
+        const c = App.github.createClient({ repo: cfg.GITHUB_REPO, branch: cfg.GITHUB_BRANCH, token: readToken() });
+        // Cada cambio queda firmado con el admin que lo hizo (se ve en el registro de cambios)
+        const sign = msg => (App.admin && App.admin.who ? `${msg}\n\nHecho por: ${App.admin.who}` : msg);
+        return { ...c,
+            commitFiles: (files, msg, opts) => c.commitFiles(files, sign(msg), opts),
+            revertCommit: (sha, msg) => c.revertCommit(sha, sign(msg)) };
+    }
+
+    /** Quién hizo un cambio: el admin firmado, o si lo hizo Claude/GitHub, eso. */
+    function whoDid(c) {
+        const m = /\nHecho por: (.+)\s*$/m.exec(c.message || '');
+        if (m) return m[1].trim();
+        if (/Co-Authored-By: Claude|^Claude$/m.test(c.message || '') || c.author === 'Claude') return 'Claude (actualización de la página)';
+        return c.author || '—';
     }
 
     function rerender() { App.app.render(); }
@@ -624,7 +637,7 @@
             <div class="flex items-center gap-2 text-xs bg-f1-bg/70 rounded-lg px-3 py-2">
                 <div class="min-w-0 flex-1">
                     <div class="text-gray-200 truncate" title="${escapeHTML(title)}">${escapeHTML(title)}</div>
-                    <div class="text-gray-500">${escapeHTML(when)}${canUndo ? '' : ' · cambio de la página (no se deshace desde acá)'}</div>
+                    <div class="text-gray-500"><span class="log-who">${escapeHTML(whoDid(c))}</span> · ${escapeHTML(when)}</div>
                 </div>
                 ${canUndo ? `<button type="button" data-action="gh-undo" data-sha="${c.sha}" data-title="${escapeHTML(title)}" class="btn btn-ghost btn-sm shrink-0" ${busy ? 'disabled' : ''}>Deshacer</button>` : ''}
             </div>`;
@@ -632,10 +645,10 @@
         return `
         <div class="card-inset p-4 space-y-3 lg:col-span-2">
             <div class="flex items-center justify-between gap-2">
-                <h3 class="section-title">Últimas publicaciones</h3>
+                <h3 class="section-title">Registro de cambios</h3>
                 <button type="button" data-action="gh-history" class="btn btn-ghost btn-sm">${history ? 'Actualizar' : 'Ver'}</button>
             </div>
-            <p class="text-xs text-gray-400">Si se subió algo mal, deshacelo acá: la página vuelve a como estaba antes de esa publicación.</p>
+            <p class="text-xs text-gray-400">Quién cambió qué y cuándo. Lo que se publicó desde el panel se puede deshacer: la página vuelve a como estaba antes.</p>
             ${historyError ? `<div class="banner banner-red text-xs">${escapeHTML(historyError)}</div>` : ''}
             ${history ? (rows || '<p class="text-xs text-gray-500">No hay publicaciones.</p>') : ''}
         </div>`;
@@ -643,7 +656,7 @@
 
     ui.on('gh-history', async () => {
         historyError = '';
-        const list = await run('Leyendo las publicaciones', () => client().listCommits(8));
+        const list = await run('Leyendo las publicaciones', () => client().listCommits(25));
         if (list) history = list;
         rerender();
     });

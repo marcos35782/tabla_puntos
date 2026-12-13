@@ -312,3 +312,13 @@ test('temporada terminada: cartel del campeón arriba de la clasificación', () 
     const live = loadPage({ tournament: OFFICIAL });
     assert.equal(live.els['champion-banner'].innerHTML, '');
 });
+
+test('admins con nombre: cada PIN entra con su nombre y los cambios quedan firmados', () => {
+    const { App } = loadPage({ tournament: OFFICIAL });
+    const cfg = App.config;
+    assert.ok(cfg.ADMINS.length >= 2);
+    assert.equal(cfg.ADMINS.map((a) => a.name).join(','), 'MarKE,Brian');
+    assert.equal(App.sha256('35782'), cfg.ADMINS[0].pinHash);
+    assert.equal(App.sha256('91359'), cfg.ADMINS[1].pinHash);
+    assert.ok(!cfg.ADMINS.some((a) => a.pinHash === App.sha256('1234')));
+});

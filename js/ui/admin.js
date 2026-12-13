@@ -38,20 +38,34 @@
     // ------------------------------------------------------------------
     // Sesión
     // ------------------------------------------------------------------
+    /** Admins con nombre: los de config, más el PIN cambiado en este navegador (queda a nombre de MarKE). */
+    function admins() {
+        const list = (cfg.ADMINS || []).slice();
+        const local = settings().pinHash;
+        if (local && !list.some(a => a.pinHash === local)) list.push({ name: (list[0] && list[0].name) || 'Admin', pinHash: local });
+        if (!list.length) list.push({ name: 'Admin', pinHash: cfg.DEFAULT_PIN_HASH });
+        return list;
+    }
+    let adminName = '';
     function restoreSession() {
         try {
-            const v = sessionStorage.getItem(cfg.SESSION_KEY);
-            isAdmin = v === settings().pinHash;
+            const v = sessionStorage.getItem(cfg.SESSION_KEY) || '';
+            const m = /^admin:(.+)$/.exec(v);
+            const who = m && admins().find(a => a.pinHash === m[1]);
+            isAdmin = !!who;
+            adminName = who ? who.name : '';
             isSteward = !isAdmin && !!cfg.STEWARD_PIN_HASH && v === `steward:${cfg.STEWARD_PIN_HASH}`;
         } catch (e) { isAdmin = false; isSteward = false; }
     }
 
     /** role: 'admin', 'steward' o null (salir). */
-    function setRole(role) {
+    function setRole(role, name) {
         isAdmin = role === 'admin';
+        adminName = isAdmin ? (name || adminName || (admins()[0] || {}).name || 'Admin') : '';
         isSteward = role === 'steward';
         try {
-            if (isAdmin) sessionStorage.setItem(cfg.SESSION_KEY, settings().pinHash);
+            const who = admins().find(a => a.name === adminName);
+            if (isAdmin && who) sessionStorage.setItem(cfg.SESSION_KEY, `admin:${who.pinHash}`);
             else if (isSteward) sessionStorage.setItem(cfg.SESSION_KEY, `steward:${cfg.STEWARD_PIN_HASH}`);
             else sessionStorage.removeItem(cfg.SESSION_KEY);
         } catch (e) { /* ignorar */ }
@@ -102,18 +116,25 @@
     /** Qué rol abre el PIN: 'admin', 'steward' o null. */
     function pinRole(pin) {
         const h = App.sha256(String(pin).trim());
-        if (h === settings().pinHash) return 'admin';
+        if (admins().some(a => a.pinHash === h)) return 'admin';
         if (cfg.STEWARD_PIN_HASH && h === cfg.STEWARD_PIN_HASH) return 'steward';
         return null;
     }
     const pinMatches = pin => !!pinRole(pin);
 
-    function enterAdmin(role = 'admin') {
+    /** Nombre del admin del PIN (para el registro de cambios). */
+    function adminOfPin(pin) {
+        const h = App.sha256(String(pin).trim());
+        const a = admins().find(x => x.pinHash === h);
+        return a ? a.name : '';
+    }
+
+    function enterAdmin(role = 'admin', name = '') {
         failedAttempts = 0;
         App.ui.closeModal('pin');
-        setRole(role);
+        setRole(role, name);
         if (role === 'steward') section = 'steward';
-        App.ui.toast(role === 'steward' ? 'Modo Comisario: revisá los incidentes de cada carrera.' : 'Modo Admin activado.', 'success');
+        App.ui.toast(role === 'steward' ? 'Modo Comisario: revisá los incidentes de cada carrera.' : `Modo Admin activado. Hola, ${adminName}.`, 'success');
         if (App.steward) App.steward.afterLogin();
         const panel = document.getElementById('admin-panel');
         if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -123,7 +144,7 @@
     App.ui.onInput('pin-live', el => {
         pinError('');
         try {
-            if (el.value.trim().length >= 4 && Date.now() >= lockedUntil && pinMatches(el.value)) enterAdmin(pinRole(el.value));
+            if (el.value.trim().length >= 4 && Date.now() >= lockedUntil && pinMatches(el.value)) enterAdmin(pinRole(el.value), adminOfPin(el.value));
         } catch (e) {
             pinError(`Error: ${e.message}`);
         }
@@ -133,7 +154,7 @@
         try {
             const now = Date.now();
             if (now < lockedUntil) return pinError(`Demasiados intentos. Esperá ${Math.ceil((lockedUntil - now) / 1000)} s.`);
-            if (pinMatches(form.pin.value)) return enterAdmin(pinRole(form.pin.value));
+            if (pinMatches(form.pin.value)) return enterAdmin(pinRole(form.pin.value), adminOfPin(form.pin.value));
             failedAttempts += 1;
             if (failedAttempts >= 5) {
                 lockedUntil = now + 30000;
@@ -859,6 +880,7 @@
     App.admin = {
         get isAdmin() { return isAdmin; },
         get isSteward() { return isSteward; },
+        get who() { return isAdmin ? adminName : (isSteward ? 'Comisario' : ''); },
         openPinModal: () => openPinModal(),
         settings, restoreSession, render, showSection, openDriversConfigModal
     };

@@ -299,7 +299,7 @@ test('dos carreras por fecha: Carrera 1 con la grilla de la clasificación y Car
 test('dos carreras por fecha: invertir solo los N primeros', () => {
     const { reversedGrid } = require('../scripts/lib/build-tournament');
     const cls = ['a', 'b', 'c', 'd', 'e'].map((guid, i) => ({ guid, dnf: guid === 'e' }));
-    assert.deepEqual(reversedGrid(cls, 'all'), ['d', 'c', 'b', 'a', 'e']);
+    assert.deepEqual(reversedGrid(cls, 'all'), ['e', 'd', 'c', 'b', 'a']);
     assert.deepEqual(reversedGrid(cls, 3), ['c', 'b', 'a', 'd', 'e']);
 });
 

@@ -58,7 +58,7 @@
             <h3 class="rules-h">Formato: dos carreras por fecha</h3>
             <ul>
                 <li><strong class="text-white">Carrera 1:</strong> larga según la clasificación.</li>
-                <li><strong class="text-white">Carrera 2:</strong> grilla invertida según cómo terminó la Carrera 1${r.race2 && r.race2.reverseGrid !== 'all' ? ` (se invierten los ${r.race2.reverseGrid} primeros)` : ' (el ganador larga último)'}; los que abandonaron largan atrás.</li>
+                <li><strong class="text-white">Carrera 2:</strong> grilla invertida según cómo terminó la Carrera 1${r.race2 && r.race2.reverseGrid !== 'all' ? ` (se invierten los ${r.race2.reverseGrid} primeros)` : ' (el ganador larga último y los que abandonaron largan adelante)'}.</li>
                 ${r.race2 && r.race2.pointsSystem ? `<li>Puntos de la Carrera 2: ${r.race2.pointsSystem.map((p, i) => `${i + 1}º ${p}`).join(' · ')}.</li>` : '<li>Las dos carreras dan los mismos puntos.</li>'}
                 <li>La pole suma solo en la Carrera 1${r.race2 && r.race2.fastestLapBonus === false ? '; la vuelta rápida también' : '; la vuelta rápida suma en las dos'}.</li>
             </ul>` : ''}

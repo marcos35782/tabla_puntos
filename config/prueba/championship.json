@@ -2,7 +2,18 @@
   "title": "CAMPEONATO DE VILLA ELITE - TEMPORADA 2",
   "season": "prueba",
   "testSeason": true,
-  "pointsSystem": [15, 12, 10, 8, 7, 6, 5, 4, 3, 2],
+  "pointsSystem": [
+    15,
+    12,
+    10,
+    8,
+    7,
+    6,
+    5,
+    4,
+    3,
+    2
+  ],
   "fastestLapBonus": true,
   "poleBonus": true,
   "finishBonus": true,
@@ -14,7 +25,8 @@
     "reverseGrid": "all"
   },
   "trackNames": {
-    "ks_nurburgring": "GP de Nürburgring"
+    "ks_nurburgring": "GP de Nürburgring",
+    "okayama": "GP de Okayama"
   },
   "archivedSeasons": []
 }

@@ -55,10 +55,12 @@ function normalizeDriverConfig(d) {
  * Los que abandonaron en la Carrera 1 largan atrás, en el orden en que quedaron.
  */
 function reversedGrid(classification, reverse) {
-    const finished = classification.filter((c) => !c.dnf).map((c) => c.guid);
-    const dnf = classification.filter((c) => c.dnf).map((c) => c.guid);
-    const n = Number(reverse) > 0 ? Math.min(Number(reverse), finished.length) : finished.length;
-    return [...finished.slice(0, n).reverse(), ...finished.slice(n), ...dnf];
+    // Como el server de Assetto Corsa: se invierte el orden de llegada completo (los que abandonaron
+    // quedan últimos en el resultado, así que con la grilla invertida entera largan adelante).
+    // Comprobado con la pretemporada de Nürburgring: Kiwi abandonó la Carrera 1 y largó 1º la Carrera 2.
+    const order = [...classification.filter((c) => !c.dnf), ...classification.filter((c) => c.dnf)].map((c) => c.guid);
+    const n = Number(reverse) > 0 ? Math.min(Number(reverse), order.length) : order.length;
+    return [...order.slice(0, n).reverse(), ...order.slice(n)];
 }
 
 function buildTournament({ rawDir, championship, drivers, rawRoot, configDir, includeManual = true }) {

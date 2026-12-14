@@ -717,7 +717,7 @@
         return `
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             ${App.ghPanel.connectionCard()}
-            ${connected ? App.ghPanel.historyCard() : ''}
+            ${App.ghPanel.historyCard()}
             <div class="card-inset p-4 space-y-3 lg:col-span-2 ${dirty ? 'border-amber-500/50' : ''}">
                 <h3 class="section-title">Guardar cambios de pilotos</h3>
                 <p class="text-xs text-gray-300 leading-relaxed">

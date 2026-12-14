@@ -639,7 +639,7 @@
                     <div class="text-gray-200 truncate" title="${escapeHTML(title)}">${escapeHTML(title)}</div>
                     <div class="text-gray-500"><span class="log-who">${escapeHTML(whoDid(c))}</span> · ${escapeHTML(when)}</div>
                 </div>
-                ${canUndo ? `<button type="button" data-action="gh-undo" data-sha="${c.sha}" data-title="${escapeHTML(title)}" class="btn btn-ghost btn-sm shrink-0" ${busy ? 'disabled' : ''}>Deshacer</button>` : ''}
+                ${canUndo && isConnected() ? `<button type="button" data-action="gh-undo" data-sha="${c.sha}" data-title="${escapeHTML(title)}" class="btn btn-ghost btn-sm shrink-0" ${busy ? 'disabled' : ''}>Deshacer</button>` : ''}
             </div>`;
         }).join('');
         return `
@@ -648,7 +648,7 @@
                 <h3 class="section-title">Registro de cambios</h3>
                 <button type="button" data-action="gh-history" class="btn btn-ghost btn-sm">${history ? 'Actualizar' : 'Ver'}</button>
             </div>
-            <p class="text-xs text-gray-400">Quién cambió qué y cuándo. Lo que se publicó desde el panel se puede deshacer: la página vuelve a como estaba antes.</p>
+            <p class="text-xs text-gray-400">Quién cambió qué y cuándo. ${isConnected() ? 'Lo que se publicó desde el panel se puede deshacer: la página vuelve a como estaba antes.' : 'Para deshacer un cambio hay que conectar GitHub en este navegador.'}</p>
             ${historyError ? `<div class="banner banner-red text-xs">${escapeHTML(historyError)}</div>` : ''}
             ${history ? (rows || '<p class="text-xs text-gray-500">No hay publicaciones.</p>') : ''}
         </div>`;
@@ -656,7 +656,8 @@
 
     ui.on('gh-history', async () => {
         historyError = '';
-        const list = await run('Leyendo las publicaciones', () => client().listCommits(25));
+        const reader = isConnected() ? client() : App.github.createClient({ repo: cfg.GITHUB_REPO, branch: cfg.GITHUB_BRANCH, token: '' });
+        const list = await run('Leyendo el registro', () => reader.listCommits(25));
         if (list) history = list;
         rerender();
     });

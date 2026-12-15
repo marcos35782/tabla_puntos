@@ -322,3 +322,17 @@ test('admins con nombre: cada PIN entra con su nombre y los cambios quedan firma
     assert.equal(App.sha256('91359'), cfg.ADMINS[1].pinHash);
     assert.ok(!cfg.ADMINS.some((a) => a.pinHash === App.sha256('1234')));
 });
+
+test('números de auto: no se puede repetir uno ocupado (al agregar ni al editar)', async () => {
+    const { App } = loadPage({ tournament: OFFICIAL });
+    const st = App.store.state;
+    const owner = st.drivers.find(d => d.active !== false && d.number);
+    const other = st.drivers.find(d => d.active !== false && d.id !== owner.id);
+    let r = App.store.addDriver({ name: 'Nuevo Test', number: String(Number(owner.number)) });
+    assert.equal(r.ok, false); assert.match(r.error, /ocupado: lo usa/); assert.match(r.error, new RegExp(owner.name));
+    r = App.store.updateDriver(other.id, { number: owner.number });
+    assert.equal(r.ok, false); assert.match(r.error, /Elegí otro número/);
+    assert.equal(App.store.numberOwner('999'), null);
+    assert.equal(App.store.addDriver({ name: 'Nuevo Test', number: '999' }).ok, true);
+    assert.equal(App.store.updateDriver(owner.id, { number: owner.number }).ok, true);  // su propio número no cuenta
+});

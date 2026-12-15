@@ -63,6 +63,17 @@
         return /^\d{1,3}$/.test(s) ? s : null;
     }
 
+    /** Piloto activo que ya usa ese número (09 y 9 cuentan como el mismo). */
+    function numberOwner(s, number, exceptId) {
+        const n = carNumber(number);
+        if (n === null) return null;
+        return s.drivers.find(d => d.active !== false && d.id !== exceptId && carNumber(d.number) !== null && Number(d.number) === Number(n)) || null;
+    }
+    function checkNumberFree(s, number, exceptId) {
+        const owner = numberOwner(s, number, exceptId);
+        if (owner) fail(`El número ${carNumber(number)} está ocupado: lo usa ${owner.name}. Elegí otro número.`);
+    }
+
     function normalizeDriver(d) {
         const { bonusPoints, bonusNote, ...rest } = d;
         const out = {
@@ -353,6 +364,8 @@
             const cleanGuid = String(guid || '').trim();
             if (cleanGuid && !/^\d{5,25}$/.test(cleanGuid)) fail('El Steam GUID son solo números (ej: 7656119...).');
             if (cleanGuid && s.drivers.some(d => (d.guids || []).includes(cleanGuid))) fail('Ese Steam GUID ya está asignado a otro piloto.');
+            if (String(number ?? '').trim() && carNumber(number) === null) fail('El número del auto tiene que ser de 1 a 3 cifras (ej: 09).');
+            checkNumberFree(s, number, null);
             const driver = normalizeDriver({ id: utils.uid('d'), guids: cleanGuid ? [cleanGuid] : [], name: clean, team, color, number, adjustments: [] });
             const pts = Number(initialPoints) || 0;
             if (pts !== 0) driver.adjustments.push({ id: utils.uid('adj'), points: pts, note: note || 'Puntos iniciales', date: utils.todayISO() });
@@ -372,6 +385,7 @@
             if (patch.color !== undefined) d.color = utils.safeColor(patch.color, d.color);
             if (patch.number !== undefined) {
                 if (String(patch.number).trim() && carNumber(patch.number) === null) fail('El número del auto tiene que ser de 1 a 3 cifras (ej: 09).');
+                checkNumberFree(s, patch.number, d.id);
                 d.number = carNumber(patch.number);
             }
         });
@@ -379,7 +393,12 @@
 
     /** Retirar: deja de aparecer en la parrilla pero conserva su historial. */
     function setDriverActive(driverId, active) {
-        return commit(s => { findDriver(s, driverId).active = !!active; });
+        return commit(s => {
+            const d = findDriver(s, driverId);
+            // Al volver de retirado, su número no puede estar tomado por otro
+            if (active && !d.active) checkNumberFree(s, d.number, d.id);
+            d.active = !!active;
+        });
     }
 
     /** Borrado definitivo: solo si no tiene carreras (para no romper el historial). */
@@ -589,7 +608,7 @@
         driverHasRaces: id => driverHasRaces(state, id),
         // acciones
         saveRace, deleteRace, moveRace,
-        addDriver, updateDriver, setDriverActive, deleteDriver, moveDriver, setCarImage,
+        addDriver, updateDriver, numberOwner: (n, exceptId) => numberOwner(state, n, exceptId), setDriverActive, deleteDriver, moveDriver, setCarImage,
         addAdjustment, removeAdjustment, changeLicense,
         setTitle, setRulesText, setPointsSystem, startNewSeason, deletePastSeason,
         importState, resetDemo, exportJSON, exportTournamentJS, exportDriversConfig, markDraftCommitted, discardDraft, restoreStaleDraft,

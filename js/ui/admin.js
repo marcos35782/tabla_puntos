@@ -413,12 +413,36 @@
         return `<datalist id="teams-list">${teams.map(t => `<option value="${escapeHTML(t)}">`).join('')}</datalist>`;
     }
 
+    /** Números que ya usan los pilotos activos, para elegir uno libre. */
+    function numbersTaken(exceptId) {
+        const used = App.store.state.drivers.filter(x => x.active !== false && x.id !== exceptId && x.number !== null && x.number !== undefined && x.number !== '')
+            .sort((a, b) => Number(a.number) - Number(b.number)).map(x => `${escapeHTML(x.number)} (${escapeHTML(x.name)})`);
+        return used.length ? `Números ocupados: ${used.join(', ')}` : 'Elegí el número del auto (1 a 3 cifras).';
+    }
+
+    App.ui.onInput('car-number', el => {
+        const hint = el.closest('form') && el.closest('form').querySelector('.num-hint');
+        if (!hint) return;
+        const v = el.value.trim();
+        const owner = v ? App.store.numberOwner(v, el.dataset.id || null) : null;
+        if (owner) {
+            hint.innerHTML = `⚠️ El ${escapeHTML(v)} está ocupado: lo usa <b>${escapeHTML(owner.name)}</b>. Elegí otro número.`;
+            hint.className = 'num-hint col-span-12 text-[11px] text-red-400 font-semibold';
+            el.setCustomValidity(`El número ${v} está ocupado (lo usa ${owner.name}). Elegí otro.`);
+        } else {
+            hint.innerHTML = v && /^\d{1,3}$/.test(v) ? `✓ El ${escapeHTML(v)} está libre.` : numbersTaken(el.dataset.id || null);
+            hint.className = `num-hint col-span-12 text-[11px] ${v && /^\d{1,3}$/.test(v) ? 'text-emerald-400' : 'text-gray-500'}`;
+            el.setCustomValidity('');
+        }
+    });
+
     function driverEditForm(d) {
         return `
         <form data-submit="driver-edit" data-id="${d.id}" class="space-y-2.5">
             <div class="grid grid-cols-12 gap-2">
                 <input name="name" value="${escapeHTML(d.name)}" required placeholder="Nombre" class="input col-span-7">
-                <input name="number" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" value="${d.number ?? ''}" placeholder="Nº" class="input col-span-5">
+                <input name="number" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" value="${d.number ?? ''}" placeholder="Nº *" required title="Número del auto (1 a 3 cifras)" data-input="car-number" data-id="${d.id}" class="input col-span-5">
+                <p class="num-hint col-span-12 text-[11px] text-gray-500">${numbersTaken(d.id)}</p>
                 <input name="team" list="teams-list" value="${escapeHTML(d.team)}" placeholder="Escudería" class="input col-span-12">
             </div>
             ${colorPicker('color', d.color)}
@@ -516,7 +540,8 @@
                 <h3 class="font-racing text-base font-bold uppercase text-white flex items-center gap-2"><span class="w-1.5 h-5 bg-emerald-500 rounded-full"></span>Nuevo piloto</h3>
                 <div class="grid grid-cols-12 gap-2">
                     <input name="name" required placeholder="Nombre / Nick *" class="input col-span-8">
-                    <input name="number" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" placeholder="Nº" class="input col-span-4">
+                    <input name="number" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" placeholder="Nº *" required title="Número del auto (1 a 3 cifras)" data-input="car-number" class="input col-span-4">
+                    <p class="num-hint col-span-12 text-[11px] text-gray-500">${numbersTaken(null)}</p>
                     <input name="team" list="teams-list" placeholder="Escudería" class="input col-span-12">
                     ${App.store.isPipeline ? '<input name="guid" inputmode="numeric" placeholder="Steam GUID (7656119…)" class="input input-sm col-span-12 font-mono">' : ''}
                 </div>
@@ -550,8 +575,10 @@
     App.ui.on('driver-edit-cancel', () => { editingDriverId = null; render(App.store.state); });
     App.ui.onSubmit('driver-edit', form => {
         const data = Object.fromEntries(new FormData(form));
+        const prev = editingDriverId;
         editingDriverId = null;
-        App.ui.report(App.store.updateDriver(form.dataset.id, data), 'Piloto actualizado.');
+        // Si hay un error (ej: número ocupado) el formulario queda abierto para corregir
+        if (!App.ui.report(App.store.updateDriver(form.dataset.id, data), 'Piloto actualizado.')) editingDriverId = prev;
     });
 
     App.ui.on('driver-move', el => App.store.moveDriver(el.dataset.id, Number(el.dataset.delta)));

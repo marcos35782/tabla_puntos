@@ -234,10 +234,10 @@ window.TOURNAMENT_DATA = {
           "x": 356.8,
           "z": 715.8,
           "lap": 1,
-          "lapTo": 2,
+          "lapTo": 1,
           "sure": false,
           "from": 0,
-          "to": 385747,
+          "to": 188513,
           "drivers": [
             "d_nauta",
             "d_kiwi"
@@ -252,10 +252,10 @@ window.TOURNAMENT_DATA = {
           "x": -83,
           "z": 508.5,
           "lap": 1,
-          "lapTo": 2,
+          "lapTo": 1,
           "sure": false,
           "from": 0,
-          "to": 385747,
+          "to": 188513,
           "drivers": [
             "d_nauta",
             "d_kiwi"
@@ -270,10 +270,10 @@ window.TOURNAMENT_DATA = {
           "x": 163.4,
           "z": -347.2,
           "lap": 1,
-          "lapTo": 2,
+          "lapTo": 1,
           "sure": false,
           "from": 0,
-          "to": 385747,
+          "to": 188513,
           "drivers": [
             "d_nauta",
             "d_kiwi"
@@ -356,10 +356,10 @@ window.TOURNAMENT_DATA = {
           "order": 8,
           "x": -12.7,
           "z": -627.3,
-          "lap": 2,
+          "lap": 9,
           "lapTo": 10,
           "sure": false,
-          "from": 168027,
+          "from": 1293581,
           "to": 1614211,
           "drivers": [
             "d_nauta",
@@ -374,10 +374,10 @@ window.TOURNAMENT_DATA = {
           "order": 9,
           "x": -413.9,
           "z": -334.5,
-          "lap": 2,
+          "lap": 9,
           "lapTo": 10,
           "sure": false,
-          "from": 175967,
+          "from": 1325732,
           "to": 1582775,
           "drivers": [
             "d_nauta",
@@ -593,11 +593,11 @@ window.TOURNAMENT_DATA = {
           "order": 1,
           "x": -162.1,
           "z": -300.4,
-          "lap": 8,
-          "lapTo": 8,
-          "sure": true,
-          "from": 632153,
-          "to": 778912,
+          "lap": 1,
+          "lapTo": 1,
+          "sure": false,
+          "from": 0,
+          "to": 98366,
           "drivers": [
             "d_kiwi",
             "d_nauta"
@@ -611,11 +611,11 @@ window.TOURNAMENT_DATA = {
           "order": 2,
           "x": -20.9,
           "z": -127.4,
-          "lap": 8,
-          "lapTo": 8,
-          "sure": true,
-          "from": 617301,
-          "to": 709145,
+          "lap": 1,
+          "lapTo": 3,
+          "sure": false,
+          "from": 0,
+          "to": 269052,
           "drivers": [
             "d_antsaws",
             "d_marke"
@@ -629,11 +629,11 @@ window.TOURNAMENT_DATA = {
           "order": 3,
           "x": 3.1,
           "z": -154.3,
-          "lap": 8,
-          "lapTo": 8,
+          "lap": 7,
+          "lapTo": 7,
           "sure": true,
-          "from": 613220,
-          "to": 709145,
+          "from": 525312,
+          "to": 617301,
           "drivers": [
             "d_gaspar",
             "d_marke"
@@ -647,11 +647,11 @@ window.TOURNAMENT_DATA = {
           "order": 4,
           "x": -118.8,
           "z": -383.9,
-          "lap": 8,
-          "lapTo": 8,
+          "lap": 7,
+          "lapTo": 7,
           "sure": true,
-          "from": 613220,
-          "to": 709145,
+          "from": 525312,
+          "to": 617301,
           "drivers": [
             "d_marke",
             "d_gaspar"
@@ -977,11 +977,11 @@ window.TOURNAMENT_DATA = {
           "order": 6,
           "x": 306.6,
           "z": -924.4,
-          "lap": 2,
-          "lapTo": 2,
+          "lap": 1,
+          "lapTo": 1,
           "sure": true,
-          "from": 116027,
-          "to": 231384,
+          "from": 0,
+          "to": 124005,
           "drivers": [
             "d_gaspar",
             "d_antsaws"
@@ -2323,5 +2323,5 @@ window.TOURNAMENT_DATA = {
       "margin": 20
     }
   },
-  "generatedAt": "2026-12-15T22:49:14.950Z"
+  "generatedAt": "2026-12-15T23:12:05.266Z"
 };

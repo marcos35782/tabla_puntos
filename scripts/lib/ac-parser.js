@@ -218,7 +218,20 @@ function estimateIncidentLaps(session, incidents) {
         loss[g] = times.map((t, i) => Math.max(0, t / median - 1 - (i === 0 ? 0.12 : 0.01)));
     }
     const weight = inc => Math.log2(2 + inc.speed / 10);
-    const score = (inc, lap) => inc.guids.reduce((s, g) => s + ((loss[g] || [])[lap] || 0), 0) * weight(inc);
+    // Tiempo acumulado al final de cada vuelta: para chocarse, dos autos tienen que andar cerca en la pista
+    const cum = {};
+    for (const g of guids) { let t = 0; cum[g] = laps[g].map(l => (t += l.LapTime)); }
+    const at = (g, i) => (i < 0 ? 0 : (cum[g] || [])[i]);
+    const CLOSE = 2500;   // ms
+    const close = (inc, lap) => {
+        if (inc.kind === 'wall' || inc.kind === 'walls' || inc.guids.length < 2) return true;
+        const [a, b] = inc.guids;
+        if (!cum[a] || !cum[b] || at(a, lap) == null || at(b, lap) == null) return true;
+        // Cerca al empezar esa vuelta (en la largada están todos juntos). Si al empezar la vuelta
+        // estaban lejos, uno tendría que perder todo ese tiempo antes del toque: se descarta.
+        return lap === 0 || Math.abs(at(a, lap - 1) - at(b, lap - 1)) <= CLOSE;
+    };
+    const score = (inc, lap) => inc.guids.reduce((s, g) => s + ((loss[g] || [])[lap] || 0), 0) * weight(inc) + (close(inc, lap) ? 0 : -1);
     const n = incidents.length;
     const dp = Array.from({ length: n }, () => new Array(nLaps).fill(-Infinity));
     const back = Array.from({ length: n }, () => new Array(nLaps).fill(0));
@@ -235,7 +248,7 @@ function estimateIncidentLaps(session, incidents) {
     const chosen = new Array(n);
     for (let k = n - 1; k >= 0; k--) { chosen[k] = lap; lap = back[k][lap]; }
     // Seguro solo si algún involucrado perdió al menos 3% en esa vuelta; si no, rango entre los vecinos seguros
-    const sure = incidents.map((inc, k) => inc.guids.some(g => ((loss[g] || [])[chosen[k]] || 0) >= 0.03));
+    const sure = incidents.map((inc, k) => close(inc, chosen[k]) && inc.guids.some(g => ((loss[g] || [])[chosen[k]] || 0) >= 0.03));
     const start = Math.min(...guids.map(g => laps[g][0].Timestamp - laps[g][0].LapTime));
     const lapStart = (L, list) => Math.min(...list.map(g => (L === 0 ? start : (laps[g][L - 1] || laps[g][laps[g].length - 1]).Timestamp)));
     const lapEnd = (L, list) => Math.max(...list.map(g => (laps[g][L] || laps[g][laps[g].length - 1]).Timestamp));
@@ -245,6 +258,9 @@ function estimateIncidentLaps(session, incidents) {
             lo = 0; hi = nLaps - 1;
             for (let j = k - 1; j >= 0; j--) if (sure[j]) { lo = chosen[j]; break; }
             for (let j = k + 1; j < n; j++) if (sure[j]) { hi = chosen[j]; break; }
+            // Y entre esas, solo las vueltas en que los dos andaban cerca
+            const ok = []; for (let L = lo; L <= hi; L++) if (close(inc, L)) ok.push(L);
+            if (ok.length) { lo = ok[0]; hi = ok[ok.length - 1]; }
         }
         const own = inc.guids.filter(g => laps[g] && laps[g].length);
         if (!own.length) return { lap: lo + 1, lapTo: hi + 1, sure: sure[k], from: null, to: null };

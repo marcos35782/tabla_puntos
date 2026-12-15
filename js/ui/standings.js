@@ -90,7 +90,7 @@
             el.innerHTML = ''; championKey = null; return;
         }
         const second = standings[1];
-        const key = `${champ.id}|${champ.points}|${state.title}`;
+        const key = `${champ.id}|${champ.points}|${state.title}|${(App.me && App.me.id) || ''}`;
         if (key === championKey && el.innerHTML) return;      // ya está: no reiniciar los fuegos
         championKey = key;
         const driver = (state.drivers || []).find(d => d.id === champ.id) || champ;
@@ -117,7 +117,9 @@
                 </div>
             </div>
             ${car ? `<img class="champ-car" src="${escapeHTML(car)}" alt="" loading="lazy">` : ''}
-        </section>`;
+        </section>
+        ${App.me && App.me.id && standings.some(x => x.id === App.me.id) ? `<button type="button" data-action="wrapped-open" data-id="${escapeHTML(App.me.id)}" class="wrapped-strip">
+            <span>🎬</span><span class="flex-1 text-left"><b>Tu ${escapeHTML(season.toLowerCase())} está lista</b><small>Mirá tu resumen y compartilo en historias</small></span><span class="wrapped-go">Ver</span></button>` : ''}`;
         if (App.fx && App.fx.fireworks) App.fx.fireworks(el.querySelector('.champ-fx'), { color, seconds: 7 });
     }
 

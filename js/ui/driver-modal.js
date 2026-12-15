@@ -111,6 +111,7 @@
                     <span class="pcard-mini-ovr">${App.stats.driverRatings(state)[d.id].overall}</span>
                     ${App.views.cards.trendHTML(App.stats.ratingTrend(state)[d.id])} Ver su carta de piloto
                 </button>` : ''}
+                ${App.views.wrapped && App.views.wrapped.available(state) ? `<button type="button" data-action="wrapped-open" data-id="${d.id}" class="btn w-full wrapped-btn">🎬 ${App.me.is(d.id) ? 'Mi temporada' : 'Su temporada'}: el resumen para compartir</button>` : ''}
                 <div class="driver-hero hidden" style="--team:${color};--team-glow:${hexToRgba(color, 0.3)}">
                     <div class="flex items-center gap-3">
                         ${C.carNumber(d, 'lg') || C.teamStripe(color, 'w-1.5 h-12')}

@@ -4,6 +4,10 @@ Sitio estático que publica la clasificación del campeonato. Los resultados sal
 archivos JSON del servidor de Assetto Corsa: posiciones, DNF, pole, vuelta rápida y tiempos.
 Cada push a `main` recalcula todo, corre los tests y publica en GitHub Pages.
 
+## Resumen de temporada
+
+Con la temporada terminada, cada piloto tiene su resumen en tarjetas tipo historias (ficha del piloto → "Su temporada", y en el inicio si elegiste "Soy yo"): puesto, mejor carrera, rival, víctima favorita, regularidad, carta, y una imagen 1080x1920 para compartir. Los datos salen de `App.stats.seasonWrapped`; las tarjetas, de `js/ui/wrapped.js`.
+
 ## Calculadora de posiciones
 
 En la Clasificación, mientras la temporada está en juego, el botón **Calculadora de posiciones** dice, para cada puesto en el que podés terminar la próxima carrera, dónde tiene que terminar un rival para que lo pases (con los puntos y el desempate reales: victorias, después 2º puestos…). Arranca con tu piloto de "Soy yo" contra el que tenés adelante. Las cuentas están en `App.scoring.positionScenarios`.

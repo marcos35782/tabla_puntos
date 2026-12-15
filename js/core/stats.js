@@ -558,8 +558,85 @@
         return out;
     }
 
+    // ------------------------------------------------------------------
+    // Resumen de temporada (estilo "Wrapped") de un piloto
+    // ------------------------------------------------------------------
+    /**
+     * Todo lo que cuentan las tarjetas del resumen. `scoring` es App.scoring (para la tabla).
+     * Devuelve null si el piloto no corrió en la temporada.
+     */
+    function seasonWrapped(state, driverId, scoring) {
+        const races = chronological(state);
+        const mine = races.map(r => ({ race: r, res: (r.results || []).find(x => x.driverId === driverId) })).filter(x => x.res);
+        if (!mine.length) return null;
+        const standings = scoring.calculateStandings(state);
+        const me = standings.find(d => d.id === driverId);
+        if (!me) return null;
+        const idx = standings.indexOf(me);
+        const pointsOf = r => (scoring.computeRacePoints(r, state.pointsSystem) || {})[driverId] || 0;
+        const label = r => (scoring.raceLabel ? scoring.raceLabel(r) : r.circuit);
+
+        // Mejor carrera: más puntos; a igualdad, mejor puesto y más reciente
+        const scored = mine.map(x => ({ ...x, pts: pointsOf(x.race) }));
+        const best = scored.slice().sort((a, b) => (b.pts - a.pts) || ((a.res.dnf ? 99 : a.res.position) - (b.res.dnf ? 99 : b.res.position)) || (races.indexOf(b.race) - races.indexOf(a.race)))[0];
+
+        // Cruces contra cada rival y cuántas veces terminaron pegados
+        const versus = {};
+        for (const { race, res } of mine) {
+            const fin = (race.results || []).filter(x => !x.dnf).sort((a, b) => a.position - b.position);
+            const i = fin.findIndex(x => x.driverId === driverId);
+            for (const o of race.results || []) {
+                if (o.driverId === driverId) continue;
+                const v = versus[o.driverId] = versus[o.driverId] || { won: 0, lost: 0, adjacent: 0 };
+                const a = res.dnf ? 99 : res.position, b = o.dnf ? 99 : o.position;
+                if (a < b) v.won += 1; else if (b < a) v.lost += 1;
+            }
+            if (i >= 0) [fin[i - 1], fin[i + 1]].forEach(o => { if (o) versus[o.driverId].adjacent += 1; });
+        }
+        const nameOf = id => (standings.find(d => d.id === id) || {}).name || id;
+        const pts = id => (standings.find(d => d.id === id) || {}).points || 0;
+        const list = Object.entries(versus).map(([id, v]) => ({ id, name: nameOf(id), ...v, meetings: v.won + v.lost, gap: pts(id) - me.points }));
+        // Rival: con quien más peleó (terminaron pegados), y a igualdad el más cercano en la tabla
+        const rival = list.filter(v => v.meetings >= 2).sort((a, b) => (b.adjacent - a.adjacent) || (Math.abs(a.gap) - Math.abs(b.gap)))[0] || null;
+        // Víctima: al que más le ganó (al menos 3 cruces y ganando la mayoría), distinto del rival
+        const victim = list.filter(v => v.meetings >= 3 && v.won > v.lost && (!rival || v.id !== rival.id))
+            .sort((a, b) => ((b.won - b.lost) - (a.won - a.lost)) || (b.won - a.won))[0] || null;
+        const second = victim ? list.filter(v => v.meetings >= 3 && v.won > v.lost && v.id !== victim.id && (!rival || v.id !== rival.id))
+            .sort((a, b) => ((b.won - b.lost) - (a.won - a.lost)))[0] || null : null;
+
+        const finished = mine.filter(x => !x.res.dnf);
+        const finishes = finished.map(x => x.res.position);
+        const bestLap = mine.filter(x => validTime(x.res.bestLap)).sort((a, b) => a.res.bestLap - b.res.bestLap)[0];
+        const ratings = driverRatings(state)[driverId] || null;
+        const podiumRaces = finished.filter(x => x.res.position <= 3).map(x => ({ circuit: x.race.circuit, label: label(x.race), position: x.res.position }));
+        const winRaces = finished.filter(x => x.res.position === 1).map(x => x.race.circuit);
+        const poleRaces = mine.filter(x => x.race.poleDriverId === driverId).map(x => x.race.circuit);
+        const debut = races[0] && mine[0].race !== races[0] ? { circuit: mine[0].race.circuit, label: label(mine[0].race), position: mine[0].res.position, dnf: !!mine[0].res.dnf } : null;
+        const rounds = new Set(races.map(r => r.round)).size;
+        const myRounds = new Set(mine.map(x => x.race.round)).size;
+        const ahead = standings[idx - 1] || null;
+        const podiumGap = idx >= 3 ? standings[2].points - me.points : null;
+        return {
+            id: driverId, name: me.name, team: me.team, color: me.color, number: me.number || '',
+            season: String(state.title || '').split(/\s+-\s+/)[1] || 'Temporada',
+            position: me.position, points: me.points, wins: me.wins || 0, podiums: me.podiums || 0,
+            poles: poleRaces.length, fastestLaps: mine.filter(x => x.race.fastestLapDriverId === driverId).length,
+            champion: idx === 0, ahead: ahead ? { name: ahead.name, gap: ahead.points - me.points } : null,
+            lead: idx === 0 && standings[1] ? { name: standings[1].name, gap: me.points - standings[1].points } : null,
+            podiumGap, races: mine.length, rounds, myRounds,
+            finished: finished.length, dnfs: mine.length - finished.length,
+            worst: finishes.length ? Math.max(...finishes) : null, avgFinish: finishes.length ? finishes.reduce((s, x) => s + x, 0) / finishes.length : null,
+            laps: mine.every(x => Number.isFinite(x.res.laps)) ? mine.reduce((s, x) => s + x.res.laps, 0) : null,
+            scoredEvery: scored.every(x => x.pts > 0),
+            best: best ? { circuit: best.race.circuit, label: label(best.race), position: best.res.position, dnf: !!best.res.dnf, points: best.pts, fastestLap: best.race.fastestLapDriverId === driverId, pole: best.race.poleDriverId === driverId } : null,
+            rival, victim, victim2: second,
+            bestLap: bestLap ? { time: bestLap.res.bestLap, circuit: bestLap.race.circuit } : null,
+            ratings, podiumRaces, winRaces, poleRaces, debut
+        };
+    }
+
     return {
-        prettyCar, allRaces, trackRecords, recordRaceIds, raceGains, comebacks, headToHead, racePace,
+        seasonWrapped, prettyCar, allRaces, trackRecords, recordRaceIds, raceGains, comebacks, headToHead, racePace,
         championScenarios, resultsForPoints, positionGoals, driverRatings, RATING_KEYS,
         raceOfTheDay, ratingTrend, achievements, ACHIEVEMENTS, championships
     };

@@ -214,3 +214,25 @@ test('cambio de la carta: un debutante en la última fecha sale como nuevo', () 
     assert.equal(typeof trend.a, 'number');
     assert.deepEqual(stats.ratingTrend({ races: [race(1, ['a'])] }), {});
 });
+
+test('resumen de temporada: MarKE (rival Bagna, víctima Nauta) y Bagna con debut', () => {
+    const S = require('../js/core/scoring');
+    const St = require('../js/core/stats');
+    const { buildTournament, readJson } = require('../scripts/lib/build-tournament');
+    const path = require('path');
+    const ROOT = path.join(__dirname, '..');
+    const championship = readJson(path.join(ROOT, 'config/championship.json'));
+    const t = buildTournament({ rawDir: path.join(ROOT, 'data/raw', championship.season), championship,
+        drivers: readJson(path.join(ROOT, 'config/drivers.json')), rawRoot: path.join(ROOT, 'data/raw'), configDir: path.join(ROOT, 'config') });
+    const w = St.seasonWrapped(t, 'd_marke', S);
+    assert.equal(w.position, 4); assert.equal(w.points, 117); assert.equal(w.podiums, 4);
+    assert.equal(w.rival.name, 'Bagna'); assert.equal(`${w.rival.won}-${w.rival.lost}`, '1-5');
+    assert.equal(w.victim.name, 'Nauta'); assert.equal(`${w.victim.won}-${w.victim.lost}`, '7-0');
+    assert.equal(w.best.circuit, 'GP de Summit Point Main'); assert.equal(w.best.points, 19);
+    assert.equal(`${w.finished}/${w.races}`, '8/8'); assert.equal(w.worst, 5); assert.equal(w.debut, null);
+    assert.equal(w.laps, null);   // hay fechas cargadas a mano, sin vueltas
+    const b = St.seasonWrapped(t, 'd_bagna', S);
+    assert.equal(b.debut.circuit, 'GP de Lime Rock Park');
+    assert.ok(St.seasonWrapped(t, 'd_antsaws', S).champion);
+    assert.equal(St.seasonWrapped(t, 'nadie', S), null);
+});

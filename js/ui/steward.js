@@ -50,6 +50,8 @@
         return `<div class="stw-when stw-when-vague" title="Ningún involucrado perdió tiempo claro: se acota por los incidentes de antes y de después">🕒 Entre la vuelta ${inc.lap} y la ${inc.lapTo}${mins}</div>`;
     }
 
+    const hasMap = race => !!(App.views.crashMap && App.views.crashMap.available(state(), race));
+
     function incidentHTML(race, inc, idx, total) {
         const { title, sub, tag } = describe(inc);
         const sev = inc.speed >= REVIEW ? 'stw-red' : inc.speed >= LIGHT ? 'stw-amber' : 'stw-gray';
@@ -61,6 +63,7 @@
                 ${sub ? `<div class="text-xs text-gray-400 mt-0.5">${escapeHTML(sub)}</div>` : ''}
                 ${whenHTML(inc)}
                 <div class="text-[11px] text-gray-500 mt-0.5">Incidente ${inc.order} de ${total}</div>
+                ${hasMap(race) && Number.isFinite(inc.x) ? `<button type="button" data-action="crash-map-open" data-id="${race.id}" data-idx="${idx}" class="stw-maplink">📍 Ver en el mapa</button>` : ''}
             </div>
             ${inc.speed >= LIGHT ? `<button type="button" data-action="stw-sanction" data-race="${race.id}" data-idx="${idx}" class="btn btn-ghost btn-sm shrink-0">Sanción…</button>` : ''}
         </div>`;
@@ -103,6 +106,8 @@
                 <div class="stw-kpi"><b>${wall}</b><span>contra el muro</span></div>
                 <div class="stw-kpi"><b class="${review.length ? 'text-red-400' : 'text-emerald-400'}">${review.length}</b><span>para revisar</span></div>
             </div>
+            ${hasMap(race) ? `<button type="button" data-action="crash-map-open" data-id="${race.id}" class="btn btn-ghost btn-sm w-full">💥 Ver todos los choques en el mapa</button>`
+                : '<p class="text-[11px] text-gray-500">Este circuito todavía no tiene mapa: se agrega con su map.png y map.ini de Assetto Corsa.</p>'}
             ${review.length ? `
             <div>
                 <h4 class="section-label">Para revisar (${REVIEW} km/h o más)</h4>

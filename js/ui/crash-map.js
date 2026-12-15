@@ -109,13 +109,14 @@
         if (box && race) box.innerHTML = body(state, race, current.sel);
     }
 
-    function open(raceId) {
+    function open(raceId, idx) {
         const state = App.store.state;
         const race = state.races.find(r => r.id === raceId);
         if (!available(state, race)) return;
         // Arranca mostrando el choque más fuerte
         const strongest = points(race).sort((a, b) => b.inc.speed - a.inc.speed)[0];
-        current = { raceId, sel: strongest ? strongest.idx : null };
+        const pick = Number.isFinite(idx) && points(race).some(p => p.idx === idx) ? idx : (strongest ? strongest.idx : null);
+        current = { raceId, sel: pick };
         App.ui.openModal({
             id: 'crash-map', size: 'md', accent: 'bg-red-500',
             title: `Choques · ${App.scoring.raceLabel ? App.scoring.raceLabel(race) : race.circuit}`,
@@ -124,7 +125,7 @@
         });
     }
 
-    App.ui.on('crash-map-open', el => open(el.dataset.id));
+    App.ui.on('crash-map-open', el => open(el.dataset.id, el.dataset.idx !== undefined ? Number(el.dataset.idx) : undefined));
     App.ui.on('crash-pick', el => {
         if (!current) return;
         current.sel = Number(el.dataset.idx);

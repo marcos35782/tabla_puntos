@@ -1,0 +1,136 @@
+/**
+ * Mapa de choques: los incidentes de una carrera marcados sobre el dibujo del circuito.
+ * El dibujo y su escala salen de Assetto Corsa (assets/tracks/<pista>/map.png + map.ini),
+ * y la posición de cada choque viene en el archivo de resultados del servidor.
+ */
+(function (App) {
+    'use strict';
+    const { escapeHTML, safeColor } = App.utils;
+
+    const KIND = {
+        car: { color: '#ef4444', label: 'Auto contra auto' },
+        multi: { color: '#ef4444', label: 'Choque múltiple' },
+        wall: { color: '#f59e0b', label: 'Contra el muro' },
+        walls: { color: '#f59e0b', label: 'Contra el muro (varios golpes)' }
+    };
+
+    let current = null;   // { raceId, sel }
+
+    function mapOf(state, race) {
+        return race && state.trackMaps && state.trackMaps[race.trackId] || null;
+    }
+
+    function points(race) {
+        return (race.incidents || []).map((inc, idx) => ({ inc, idx })).filter(p => Number.isFinite(p.inc.x) && Number.isFinite(p.inc.z));
+    }
+
+    function available(state, race) {
+        return !!(mapOf(state, race) && points(race).length);
+    }
+
+    function lapText(inc) {
+        if (!inc.lap) return '';
+        const l = inc.lapTo && inc.lapTo !== inc.lap ? `vueltas ${inc.lap}–${inc.lapTo}` : `vuelta ${inc.lap}`;
+        return inc.sure ? l : `${l} (aprox.)`;
+    }
+
+    function who(state, inc) {
+        const name = id => {
+            const d = state.drivers.find(x => x.id === id);
+            return d ? d.name : id;
+        };
+        const names = (inc.drivers || []).map(name);
+        if (inc.kind === 'wall' || inc.kind === 'walls') return names.join(', ');
+        if (names.length === 2) return `${names[0]} y ${names[1]}`;
+        return names.slice(0, -1).join(', ') + ' y ' + names[names.length - 1];
+    }
+
+    function radius(inc) {
+        return Math.max(10, Math.min(24, 8 + inc.speed * 0.5));
+    }
+
+    function detailHTML(state, race, p) {
+        if (!p) return '<p class="text-xs text-gray-400 text-center">Tocá un punto para ver quiénes chocaron.</p>';
+        const inc = p.inc, k = KIND[inc.kind] || KIND.car;
+        const dots = (inc.drivers || []).map(id => {
+            const d = state.drivers.find(x => x.id === id) || {};
+            return `<span class="inline-block w-1.5 h-4 rounded-sm align-middle" style="background:${safeColor(d.color)}"></span>`;
+        }).join('');
+        return `
+        <div class="crash-detail" style="--k:${k.color}">
+            <div class="flex items-center gap-2 min-w-0">${dots}<b class="truncate">${escapeHTML(who(state, inc))}</b></div>
+            <div class="text-xs text-gray-300 mt-1">${k.label} · <b>${inc.speed} km/h</b>${lapText(inc) ? ` · ${lapText(inc)}` : ''}${inc.contacts > 1 ? ` · ${inc.contacts} golpes` : ''}</div>
+            <div class="text-[11px] text-gray-500 mt-0.5">Incidente ${inc.order} de ${race.incidents.length}</div>
+        </div>`;
+    }
+
+    function svgHTML(map, list, sel) {
+        const W = map.width, H = map.height;
+        const pos = inc => ({ x: (inc.x + map.xOffset) / map.scale, y: (inc.z + map.zOffset) / map.scale });
+        // Los más fuertes arriba (se dibujan al final) y el elegido encima de todos
+        const ordered = list.slice().sort((a, b) => (a.idx === sel) - (b.idx === sel) || a.inc.speed - b.inc.speed);
+        return `
+        <svg class="crash-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa del circuito con los choques">
+            <image href="${escapeHTML(map.img)}" x="0" y="0" width="${W}" height="${H}" class="crash-track"/>
+            ${ordered.map(p => {
+                const { x, y } = pos(p.inc), k = KIND[p.inc.kind] || KIND.car, r = radius(p.inc), on = p.idx === sel;
+                return `<g class="crash-pt ${on ? 'is-on' : ''}" data-action="crash-pick" data-idx="${p.idx}" style="--k:${k.color}">
+                    <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r * 2.2).toFixed(1)}" class="crash-halo"/>
+                    <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" class="crash-dot"/>
+                    <text x="${x.toFixed(1)}" y="${(y + 4.5).toFixed(1)}" text-anchor="middle" class="crash-num">${p.inc.order}</text>
+                </g>`;
+            }).join('')}
+        </svg>`;
+    }
+
+    function body(state, race, sel) {
+        const map = mapOf(state, race);
+        const list = points(race);
+        const car = list.filter(p => p.inc.kind === 'car' || p.inc.kind === 'multi').length;
+        const wall = list.length - car;
+        const chosen = list.find(p => p.idx === sel) || null;
+        return `
+        <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-gray-300">
+                <span class="flex items-center gap-1.5 whitespace-nowrap"><i class="crash-key" style="--k:#ef4444"></i>${car} entre autos</span>
+                <span class="flex items-center gap-1.5 whitespace-nowrap"><i class="crash-key" style="--k:#f59e0b"></i>${wall} contra el muro</span>
+                <span class="text-gray-500 whitespace-nowrap">Más grande = más fuerte</span>
+            </div>
+            <div class="crash-wrap">${svgHTML(map, list, sel)}</div>
+            <div id="crash-detail">${detailHTML(state, race, chosen)}</div>
+            <p class="text-[11px] text-gray-500 text-center">El número es el orden en que pasaron. La vuelta es una estimación: el servidor no anota la hora de los choques.</p>
+        </div>`;
+    }
+
+    function render() {
+        const state = App.store.state;
+        const race = state.races.find(r => r.id === current.raceId);
+        const box = document.querySelector('[data-modal="crash-map"] .crash-root');
+        if (box && race) box.innerHTML = body(state, race, current.sel);
+    }
+
+    function open(raceId) {
+        const state = App.store.state;
+        const race = state.races.find(r => r.id === raceId);
+        if (!available(state, race)) return;
+        // Arranca mostrando el choque más fuerte
+        const strongest = points(race).sort((a, b) => b.inc.speed - a.inc.speed)[0];
+        current = { raceId, sel: strongest ? strongest.idx : null };
+        App.ui.openModal({
+            id: 'crash-map', size: 'md', accent: 'bg-red-500',
+            title: `Choques · ${App.scoring.raceLabel ? App.scoring.raceLabel(race) : race.circuit}`,
+            body: `<div class="crash-root">${body(state, race, current.sel)}</div>`,
+            onClose: () => { current = null; }
+        });
+    }
+
+    App.ui.on('crash-map-open', el => open(el.dataset.id));
+    App.ui.on('crash-pick', el => {
+        if (!current) return;
+        current.sel = Number(el.dataset.idx);
+        render();
+    });
+
+    App.views = App.views || {};
+    App.views.crashMap = { open, available, body };
+})(window.App = window.App || {});

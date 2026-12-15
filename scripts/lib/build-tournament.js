@@ -63,7 +63,7 @@ function reversedGrid(classification, reverse) {
     return [...order.slice(0, n).reverse(), ...order.slice(n)];
 }
 
-function buildTournament({ rawDir, championship, drivers, rawRoot, configDir, includeManual = true }) {
+function buildTournament({ rawDir, championship, drivers, rawRoot, configDir, includeManual = true, tracksDir }) {
     const warnings = [];
     const guidToId = {};
     const driverList = drivers.map((raw) => {
@@ -303,7 +303,32 @@ function buildTournament({ rawDir, championship, drivers, rawRoot, configDir, in
         warnings,
         pastSeasons,
         rules,
+        trackMaps: loadTrackMaps(tracksDir === undefined ? path.join(__dirname, '..', '..', 'assets', 'tracks') : tracksDir, races.map(r => r.trackId)),
     };
 }
 
-module.exports = { reversedGrid, buildTournament, loadEventFolder, readJson, normalizeDriverConfig };
+/**
+ * Mapas de circuito: assets/tracks/<trackId>/map.png + map.ini (los dos salen de la carpeta
+ * del circuito en Assetto Corsa: content/tracks/<pista>/map.png y data/map.ini).
+ * Devuelve { [trackId]: { img, width, height, xOffset, zOffset, scale, margin } }.
+ */
+function loadTrackMaps(tracksDir, trackIds) {
+    const out = {};
+    if (!tracksDir || !fs.existsSync(tracksDir)) return out;
+    for (const id of new Set(trackIds)) {
+        const dir = path.join(tracksDir, id);
+        const ini = path.join(dir, 'map.ini');
+        if (!fs.existsSync(ini) || !fs.existsSync(path.join(dir, 'map.png'))) continue;
+        const v = {};
+        for (const line of fs.readFileSync(ini, 'utf8').split(/\r?\n/)) {
+            const m = line.match(/^\s*([A-Z_]+)\s*=\s*([-\d.]+)/);
+            if (m) v[m[1]] = Number(m[2]);
+        }
+        if (![v.WIDTH, v.HEIGHT, v.X_OFFSET, v.Z_OFFSET].every(Number.isFinite)) continue;
+        out[id] = { img: `assets/tracks/${id}/map.png`, width: v.WIDTH, height: v.HEIGHT, xOffset: v.X_OFFSET, zOffset: v.Z_OFFSET,
+            scale: v.SCALE_FACTOR || 1, margin: v.MARGIN || 0 };
+    }
+    return out;
+}
+
+module.exports = { loadTrackMaps, reversedGrid, buildTournament, loadEventFolder, readJson, normalizeDriverConfig };

@@ -84,6 +84,7 @@
             <div class="space-y-1">${rows}</div>
             <div class="flex flex-wrap gap-2">
                 ${race.lapTimes && Object.keys(race.lapTimes).length ? `<button type="button" data-action="race-pace" data-id="${race.id}" class="btn btn-ghost btn-sm">${App.ui.icon('chart')} Ritmo de carrera</button>` : ''}
+                ${App.views.crashMap && App.views.crashMap.available(state, race) ? `<button type="button" data-action="crash-map-open" data-id="${race.id}" class="btn btn-ghost btn-sm">💥 Choques en el mapa</button>` : ''}
                 <button type="button" data-action="share-race" data-id="${race.id}" class="btn btn-ghost btn-sm">${App.ui.icon('upload')} Compartir</button>
             </div>
             ${race.manual ? `<div class="text-[11px] text-gray-500">Resultado cargado a mano: sin tiempos ni estadísticas de esta carrera.</div>` : ''}

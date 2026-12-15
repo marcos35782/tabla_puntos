@@ -4,6 +4,10 @@ Sitio estático que publica la clasificación del campeonato. Los resultados sal
 archivos JSON del servidor de Assetto Corsa: posiciones, DNF, pole, vuelta rápida y tiempos.
 Cada push a `main` recalcula todo, corre los tests y publica en GitHub Pages.
 
+## Mapa de choques
+
+Cada carrera con archivos del servidor muestra "💥 Choques en el mapa" si el circuito tiene su dibujo en `assets/tracks/<pista>/` (`map.png` + `map.ini`, sacados de `assettocorsa/content/tracks/<pista>/map.png` y `data/map.ini`; en pistas con variantes, de la carpeta de la variante). El nombre de la carpeta es el `trackId` de la carrera (ej: `magione`, `rt_oulton_park`, `summit_point_main`).
+
 ## Resumen de temporada
 
 Con la temporada terminada, cada piloto tiene su resumen en tarjetas tipo historias (ficha del piloto → "Su temporada", y en el inicio si elegiste "Soy yo"): puesto, mejor carrera, rival, víctima favorita, regularidad, carta, y una imagen 1080x1920 para compartir. Los datos salen de `App.stats.seasonWrapped`; las tarjetas, de `js/ui/wrapped.js`.

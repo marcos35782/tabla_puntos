@@ -187,7 +187,9 @@ function incidentsOf(session) {
         speed: Math.round(Math.max(...g.map(h => h.speed))),
         contacts: g.length,
         walls: g.filter(h => h.kind === 'wall').length,
-        order: n + 1
+        order: n + 1,
+        // Lugar del golpe más fuerte (coordenadas del mundo de AC, para el mapa del circuito)
+        ...(() => { const h = g.slice().sort((a, b) => b.speed - a.speed)[0]; return h.pos && (h.pos.X || h.pos.Z) ? { x: Math.round(h.pos.X * 10) / 10, z: Math.round(h.pos.Z * 10) / 10 } : {}; })()
     }));
     estimateIncidentLaps(session, out).forEach((est, k) => { if (est) Object.assign(out[k], est); });
     return out;

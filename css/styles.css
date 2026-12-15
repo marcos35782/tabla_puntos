@@ -673,3 +673,18 @@ button:hover > .garage { transform: translateY(-2px); border-color: var(--team);
 @media (min-width: 640px) { .award-card { flex-direction: row; align-items: center; gap: .75rem; } }
 .award-medal { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 9999px; display: grid; place-items: center; font-size: 1.1rem;
     background: radial-gradient(circle at 35% 30%, #fde68a, #ca8a04); }
+
+/* ---------- Mapa de choques ---------- */
+.crash-wrap { background: radial-gradient(circle at 50% 40%, #1d2130, #0d0f15); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 10px; }
+.crash-svg { display: block; width: 100%; max-height: 58dvh; margin: 0 auto; }
+.crash-track { opacity: .92; }
+.crash-pt { cursor: pointer; }
+.crash-dot { fill: var(--k); stroke: #fff; stroke-width: 2; }
+.crash-halo { fill: var(--k); opacity: .16; }
+.crash-num { font: 800 13px Inter, sans-serif; fill: #fff; pointer-events: none; }
+.crash-pt.is-on .crash-dot { stroke: #fde047; stroke-width: 3.5; }
+.crash-pt.is-on .crash-halo { opacity: .35; }
+@media (prefers-reduced-motion: no-preference) { .crash-pt.is-on .crash-halo { animation: crash-pulse 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; } }
+@keyframes crash-pulse { 50% { opacity: .1; transform: scale(1.25); } }
+.crash-key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--k); }
+.crash-detail { border-left: 3px solid var(--k); background: rgba(255,255,255,.04); border-radius: 10px; padding: 8px 12px; }

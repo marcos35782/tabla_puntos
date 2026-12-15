@@ -149,3 +149,20 @@ test('temporada terminada: la vista previa muestra al campeón', () => {
     assert.match(previewInfo(t).description, /^🏆 Campeón: Antsaws con 109 pts .* — Temporada terminada\.$/);
     assert.equal(require('../js/core/scoring').seasonFinished({ ...OFFICIAL, totalRounds: 6 }), false);
 });
+
+test('mapa de choques: carga el map.ini y cada incidente trae su lugar', () => {
+    const path = require('path');
+    const { loadTrackMaps } = require('../scripts/lib/build-tournament');
+    const maps = loadTrackMaps(path.join(__dirname, '..', 'assets', 'tracks'), ['magione', 'no_existe']);
+    assert.deepEqual(Object.keys(maps), ['magione']);
+    assert.equal(maps.magione.xOffset, 187.289);
+    assert.equal(maps.magione.img, 'assets/tracks/magione/map.png');
+    const { incidentsOf } = require('../scripts/lib/ac-parser');
+    const fs = require('fs');
+    const data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/raw/s1/magione/2026_12_1_3_55_RACE.json'), 'utf8'));
+    const inc = incidentsOf(data);
+    assert.equal(inc.length, 4);
+    assert.ok(inc.every(i => Number.isFinite(i.x) && Number.isFinite(i.z)));
+    // cae adentro del dibujo
+    assert.ok(inc.every(i => i.x + 187.289 > 0 && i.x + 187.289 < 343 && i.z + 444.422 > 0 && i.z + 444.422 < 862));
+});

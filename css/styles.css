@@ -605,10 +605,10 @@ button:hover > .garage { transform: translateY(-2px); border-color: var(--team);
 .champ-actions { display: flex; gap: 8px; margin-top: 14px; }
 .champ-btn { background: #f5c518; color: #1d1600; border-color: #f5c518; font-weight: 800; }
 .champ-btn:hover { background: #ffd84a; }
-.champ-car { position: absolute; z-index: 2; right: -6%; bottom: 6px; width: 58%; max-width: 420px; pointer-events: none;
+.champ-car { position: absolute; z-index: 2; right: 4%; top: 50%; transform: translateY(-50%); width: 42%; max-width: 380px; pointer-events: none;
     filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .6)); }
 .champ-crown { font-size: 13px; line-height: 1; }
-@media (max-width: 420px) { .champ-body { max-width: 70%; } .champ-car { width: 52%; right: -10%; bottom: 46px; opacity: .9; } }
+@media (max-width: 640px) { .champ-body { max-width: 64%; } .champ-car { width: 44%; right: 2%; top: auto; bottom: 10px; transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
     .champ-banner { animation: champ-in .7s cubic-bezier(.2, .8, .2, 1) both; }
     .champ-name { animation: champ-shine 4s ease-in-out infinite; background-size: 100% 220%; }

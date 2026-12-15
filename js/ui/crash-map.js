@@ -31,6 +31,7 @@
     function lapText(inc) {
         if (!inc.lap) return '';
         const l = inc.lapTo && inc.lapTo !== inc.lap ? `vueltas ${inc.lap}–${inc.lapTo}` : `vuelta ${inc.lap}`;
+        if (inc.exact) return inc.from != null ? `${l} · minuto ${Math.floor(inc.from / 60000)}:${String(Math.floor(inc.from / 1000) % 60).padStart(2, '0')}` : l;
         return inc.sure ? l : `${l} (aprox.)`;
     }
 
@@ -98,7 +99,7 @@
             </div>
             <div class="crash-wrap">${svgHTML(map, list, sel, action)}</div>
             <div class="crash-detail-box">${detailHTML(state, race, chosen)}</div>
-            <p class="text-[11px] text-gray-500 text-center">El número es el orden en que pasaron. La vuelta es una estimación: el servidor no anota la hora de los choques.</p>
+            <p class="text-[11px] text-gray-500 text-center">El número es el orden en que pasaron. ${list.some(p => p.inc.exact) ? 'Vuelta y minuto exactos (plugin de choques).' : 'La vuelta es una estimación: el servidor no anota la hora de los choques.'}</p>
         </div>`;
     }
 

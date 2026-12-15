@@ -1,0 +1,46 @@
+PLUGIN DE CHOQUES - CAMPEONATO DE VILLA ELITE
+==============================================
+
+Qué hace
+--------
+Anota cada choque de la carrera con la vuelta y el minuto exactos. El archivo de
+resultados del servidor trae los choques pero sin la hora, y por eso la página
+tenía que adivinar la vuelta. Con este plugin, la vuelta y el minuto son exactos.
+
+No toca el juego ni cambia nada para los que corren. Si un día no está abierto,
+la carrera anda igual y la página vuelve a estimar como antes.
+
+
+Se configura UNA SOLA VEZ (elegí la opción que corresponda)
+-----------------------------------------------------------
+
+OPCIÓN A - Si usás Kissmyrank (recomendado si ya lo tenés andando)
+  En el config.json de Kissmyrank, buscá "udp_relay_to" y dejalo así:
+
+      "udp_relay_to": ["127.0.0.1:12100"],
+
+  Kissmyrank sigue funcionando igual y le pasa una copia de los datos a este plugin.
+
+OPCIÓN B - Sin otro plugin
+  En la configuración del servidor (Content Manager > el servidor > opciones de
+  plugin UDP, o directo en cfg/server_cfg.ini), poné:
+
+      UDP_PLUGIN_ADDRESS=127.0.0.1:12100
+      UDP_PLUGIN_LOCAL_PORT=12101
+
+
+Cada carrera
+------------
+1. Abrí choques.exe ANTES de arrancar el servidor (o antes de la práctica).
+   Si Windows avisa "Windows protegió su PC": "Más información" > "Ejecutar de todas formas".
+2. Dejá la ventana abierta. Vas a ver aparecer las vueltas y los choques.
+3. Al terminar cada carrera aparece:
+      [GUARDADO] choques\2026_12_20_22_15_RACE_CHOQUES.json
+   El nombre es el mismo que el del resultado del servidor, con _CHOQUES al final.
+4. Subí ese archivo junto con los de la fecha (QUALIFY, RACE...) en Admin > Subir fecha,
+   arrastrándolo igual que los otros.
+
+Si se abre con la carrera ya empezada, igual sirve: la página corrige las vueltas.
+Si la ventana dice que el puerto está ocupado, es que ya hay otro plugin de choques
+abierto (cerralo) o que otro programa usa el 12100 (se puede cambiar con: choques.exe -puerto 12200,
+y poner ese mismo puerto en la configuración de arriba).

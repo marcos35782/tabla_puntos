@@ -43,6 +43,7 @@
     /** Dónde buscarlo en la repetición: vuelta estimada y minutos de carrera. */
     function whenHTML(inc) {
         if (!inc.lap) return '';
+        if (inc.exact) return `<div class="stw-when">🕒 Vuelta ${inc.lap}${inc.from != null ? ` · minuto ${clock(inc.from)}` : ''} <span class="stw-exact">exacto</span></div>`;
         const mins = inc.from != null && inc.to != null ? ` · minuto ${clock(inc.from)} a ${clock(inc.to)}` : '';
         if (inc.sure || inc.lap === inc.lapTo) {
             return `<div class="stw-when">🕒 Vuelta ${inc.lap}${mins}</div>`;
@@ -141,7 +142,7 @@
                         </tr>`).join('')}</tbody>
                 </table>
             </div>` : ''}
-            <p class="text-[11px] text-gray-500">El servidor no anota la hora de los choques: la vuelta es una estimación según el orden de los
+            <p class="text-[11px] text-gray-500">${race.incidents.some(i => i.exact) ? 'Vuelta y minuto exactos: esta carrera tiene el archivo del plugin de choques. ' : ''}Sin el plugin de choques, la vuelta es una estimación según el orden de los
             incidentes y el tiempo que perdieron los involucrados. Los minutos cuentan desde la largada, para buscarlo en la repetición.
             Choques seguidos en el mismo lugar se agrupan como un solo incidente.</p>
         </div>

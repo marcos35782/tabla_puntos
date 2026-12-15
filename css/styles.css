@@ -699,3 +699,4 @@ button:hover > .garage { transform: translateY(-2px); border-color: var(--team);
     .stw-layout.has-map .stw-map { grid-area: map; position: sticky; top: 120px; }
 }
 @media (max-width: 1023px) { .stw-map .crash-svg { max-height: 46dvh; } }
+.stw-exact { margin-left: 4px; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; padding: 1px 5px; border-radius: 4px; background: rgba(16,185,129,.2); color: #6ee7b7; }

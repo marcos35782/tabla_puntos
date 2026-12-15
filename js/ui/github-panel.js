@@ -209,6 +209,7 @@
     // Subir una fecha (JSON de Assetto Corsa)
     // ------------------------------------------------------------------
     const SESSION_RE = /^(\d{4})_(\d{1,2})_(\d{1,2})_(\d{1,2})_(\d{1,2})_([A-Z]+)\.json$/i;
+    const PLUGIN_RE = /^(\d{4})_(\d{1,2})_(\d{1,2})_(\d{1,2})_(\d{1,2})_RACE_CHOQUES\.json$/i;
 
     function trackIdFrom(trackName) {
         const parts = String(trackName || '').split('/').filter(Boolean);
@@ -218,6 +219,21 @@
     async function readUpload(file) {
         const buf = new Uint8Array(await file.arrayBuffer());
         const item = { name: file.name, base64: App.github.bytesToBase64(buf), meta: null, trackId: '', drivers: 0, error: '', check: null };
+        // Archivo del plugin de choques (ej: 2026_12_20_22_15_RACE_CHOQUES.json): hace exacta la vuelta de cada choque
+        const pc = PLUGIN_RE.exec(file.name);
+        if (pc) {
+            const pad = n => String(n).padStart(2, '0');
+            item.meta = { type: 'CHOQUES', date: `${pc[1]}-${pad(pc[2])}-${pad(pc[3])}`, time: `${pad(pc[4])}:${pad(pc[5])}` };
+            try {
+                const json = JSON.parse(new TextDecoder().decode(buf).replace(/^\uFEFF/, ''));
+                if (!Array.isArray(json.collisions)) item.error = 'No es un archivo del plugin de choques.';
+                item.trackId = json.track ? trackIdFrom(json.track) : '';
+                item.collisions = (json.collisions || []).length;
+            } catch (e) {
+                item.error = 'No es un JSON válido.';
+            }
+            return item;
+        }
         const m = SESSION_RE.exec(file.name);
         if (!m) {
             item.error = 'El nombre no tiene el formato de Assetto Corsa (AAAA_M_D_H_m_TIPO.json).';
@@ -339,7 +355,7 @@
             <div class="flex items-center justify-between gap-2 text-xs bg-f1-bg/70 rounded-lg px-3 py-2">
                 <div class="min-w-0">
                     <div class="font-mono text-gray-200 truncate">${escapeHTML(f.name)}</div>
-                    <div class="${f.error ? 'text-red-400' : 'text-gray-500'}">${f.error ? escapeHTML(f.error) : `${f.meta.type} • ${formatDate(f.meta.date)} ${f.meta.time} • ${escapeHTML(f.trackId)} • ${plural(f.drivers, 'piloto')}`}</div>
+                    <div class="${f.error ? 'text-red-400' : 'text-gray-500'}">${f.error ? escapeHTML(f.error) : f.meta.type === 'CHOQUES' ? `💥 Choques del plugin • ${formatDate(f.meta.date)} ${f.meta.time} • ${f.collisions} ${f.collisions === 1 ? 'choque' : 'choques'}` : `${f.meta.type} • ${formatDate(f.meta.date)} ${f.meta.time} • ${escapeHTML(f.trackId)} • ${plural(f.drivers, 'piloto')}`}</div>
                 </div>
                 <button type="button" data-action="gh-upload-remove" data-name="${escapeHTML(f.name)}" class="text-gray-500 hover:text-red-400 shrink-0" aria-label="Quitar">✕</button>
             </div>`).join('');
@@ -351,7 +367,7 @@
                 <input type="file" accept=".json,application/json" multiple data-change="gh-upload-files" class="hidden">
                 ${ui.icon('upload', 'w-7 h-7')}
                 <span class="text-sm font-semibold text-white">Arrastrá acá los JSON de la fecha</span>
-                <span class="text-xs text-gray-400">o tocá para elegirlos (QUALIFY y RACE; el de PRACTICE es opcional)</span>
+                <span class="text-xs text-gray-400">o tocá para elegirlos (QUALIFY y RACE; el de PRACTICE y el de choques son opcionales)</span>
             </label>
             ${uploadFiles.length ? `
             <form data-submit="gh-upload" class="space-y-3">

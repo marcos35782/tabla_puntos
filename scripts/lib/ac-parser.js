@@ -151,7 +151,7 @@ function contactsPerDriver(session) {
  * - Golpes seguidos en el mismo lugar (a menos de 15 m) se agrupan en un incidente múltiple.
  * - speed es el golpe más fuerte del incidente, en km/h. El servidor no dice en qué vuelta fue.
  */
-function incidentsOf(session) {
+function incidentsOf(session, plugin) {
     const events = session.Events || [];
     const used = new Set();
     const hits = [];
@@ -192,7 +192,66 @@ function incidentsOf(session) {
         ...(() => { const h = g.slice().sort((a, b) => b.speed - a.speed)[0]; return h.pos && (h.pos.X || h.pos.Z) ? { x: Math.round(h.pos.X * 10) / 10, z: Math.round(h.pos.Z * 10) / 10 } : {}; })()
     }));
     estimateIncidentLaps(session, out).forEach((est, k) => { if (est) Object.assign(out[k], est); });
+    // Con el archivo del plugin de choques, la vuelta y el minuto son exactos
+    const exact = plugin ? exactTimes(session, plugin) : null;
+    if (exact) {
+        groups.forEach((g, n) => {
+            const h = g.slice().sort((a, b) => b.speed - a.speed).find(x => exact.byEvent[x.i]) || g.find(x => exact.byEvent[x.i]);
+            const e = h && exact.byEvent[h.i];
+            if (!e) return;
+            Object.assign(out[n], { lap: e.lap, lapTo: e.lap, sure: true, exact: true, from: e.ms, to: e.ms });
+        });
+    }
     return out;
+}
+
+/**
+ * Hora y vuelta exactas de cada choque, con el archivo <resultado>_CHOQUES.json del plugin.
+ * Cada choque del plugin se empareja con el evento del resultado (mismo orden, mismos autos).
+ * La vuelta se corrige con las vueltas del resultado (por si el plugin se abrió con la carrera empezada):
+ * cada vuelta del plugin se busca por su tiempo exacto en las vueltas de ese auto.
+ * Devuelve { byEvent: { [índice del evento]: { lap, ms } } } o null si no encaja.
+ */
+function exactTimes(session, plugin) {
+    const events = session.Events || [];
+    const cols = (plugin && plugin.collisions) || [];
+    if (!events.length || !cols.length) return null;
+    // Vueltas del resultado por auto, en orden
+    const resLaps = {};
+    for (const l of session.Laps || []) (resLaps[l.CarId] = resLaps[l.CarId] || []).push(l.LapTime);
+    // Corrección de la vuelta por auto: (vuelta real) - (vuelta contada por el plugin)
+    const offset = {};
+    const votes = {};
+    for (const l of plugin.laps || []) {
+        const list = resLaps[l.carId] || [];
+        const idx = list.findIndex((t, k) => t === l.lapTime && (k + 1) - l.lap >= 0);
+        if (idx < 0) continue;
+        const d = (idx + 1) - l.lap;
+        const v = votes[l.carId] = votes[l.carId] || {};
+        v[d] = (v[d] || 0) + 1;
+    }
+    for (const [car, v] of Object.entries(votes)) offset[car] = Number(Object.entries(v).sort((a, b) => b[1] - a[1])[0][0]);
+    // Largada: hora de cada vuelta terminada menos todo lo que ese auto llevaba corrido
+    const starts = (plugin.laps || []).filter(l => offset[l.carId] !== undefined).map(l => {
+        const n = l.lap + offset[l.carId];
+        return l.ms - (resLaps[l.carId] || []).slice(0, n).reduce((a, b) => a + b, 0);
+    });
+    const start = starts.length ? Math.min(...starts) : null;
+    const byEvent = {};
+    let j = 0, matched = 0;
+    events.forEach((ev, i) => {
+        const type = ev.Type === 'COLLISION_WITH_CAR' ? 'car' : ev.Type === 'COLLISION_WITH_ENV' ? 'env' : null;
+        if (!type) return;
+        for (let k = j; k < Math.min(cols.length, j + 12); k++) {
+            const c = cols[k];
+            if (c.type !== type || c.carId !== ev.CarId || (type === 'car' && c.otherCarId !== ev.OtherCarId)) continue;
+            byEvent[i] = { lap: Math.max(1, c.lap + (offset[c.carId] || 0)), ms: start !== null ? Math.max(0, c.ms - start) : null };
+            j = k + 1; matched++;
+            break;
+        }
+    });
+    // Si casi nada coincide, el archivo es de otra carrera
+    return matched >= Math.max(1, Math.ceil(events.filter(e => /^COLLISION/.test(e.Type)).length * 0.6)) ? { byEvent } : null;
 }
 
 /**
@@ -285,5 +344,5 @@ function mainCarModel(session) {
 
 module.exports = {
     INVALID_LAP, parseSessionFilename, trackIdFrom, parseRace, findFastestLap, findPole,
-    qualifyingOrder, lapsPerDriver, contactsPerDriver, incidentsOf, estimateIncidentLaps, mainCarModel,
+    qualifyingOrder, lapsPerDriver, contactsPerDriver, incidentsOf, estimateIncidentLaps, exactTimes, mainCarModel,
 };

@@ -166,3 +166,29 @@ test('mapa de choques: carga el map.ini y cada incidente trae su lugar', () => {
     // cae adentro del dibujo
     assert.ok(inc.every(i => i.x + 187.289 > 0 && i.x + 187.289 < 343 && i.z + 444.422 > 0 && i.z + 444.422 < 862));
 });
+
+test('plugin de choques: con el archivo _CHOQUES la vuelta es exacta (aunque el plugin se abra tarde)', () => {
+    const path = require('path');
+    const fs = require('fs');
+    const { incidentsOf } = require('../scripts/lib/ac-parser');
+    const race = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/raw/s1/magione/2026_12_1_3_55_RACE.json'), 'utf8'));
+    // Vueltas como las contaría el plugin: tiempo acumulado de cada auto. Se abre tarde: no vio la vuelta 1.
+    const cum = {};
+    const laps = [];
+    for (const l of race.Laps) {
+        cum[l.CarId] = (cum[l.CarId] || 0) + l.LapTime;
+        const n = race.Laps.filter(x => x.CarId === l.CarId && x.Timestamp <= l.Timestamp).length;
+        if (n >= 2) laps.push({ carId: l.CarId, lap: n - 1, lapTime: l.LapTime, ms: 5000 + cum[l.CarId] });
+    }
+    // Choques reales que "vio" el plugin: vuelta 1, 2, 7 y 7 (contadas desde que se abrió: 0, 1, 6, 6)
+    const real = [1, 1, 2, 2, 7, 7, 7, 7];
+    const collisions = race.Events.map((e, k) => ({ type: 'car', carId: e.CarId, otherCarId: e.OtherCarId, speed: e.ImpactSpeed,
+        lap: real[k] - 1, ms: 5000 + real[k] * 87000 - 40000 }));
+    const inc = incidentsOf(race, { collisions, laps });
+    assert.deepEqual(inc.map(i => i.lap), [1, 2, 7, 7]);
+    assert.ok(inc.every(i => i.exact && i.sure && i.lap === i.lapTo));
+    assert.ok(inc[2].from > 6 * 80000 && inc[2].from < 7 * 95000);
+    // Un archivo de otra carrera no se usa
+    const other = incidentsOf(race, { collisions: [{ type: 'env', carId: 9, lap: 3, ms: 1 }], laps: [] });
+    assert.ok(other.every(i => !i.exact));
+});

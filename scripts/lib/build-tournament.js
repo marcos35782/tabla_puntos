@@ -198,7 +198,13 @@ function buildTournament({ rawDir, championship, drivers, rawRoot, configDir, in
             const events = contactsPerDriver(raceSession.data);
             const contacts = Object.fromEntries(classified.map((g) => [resolveDriver(g), events[g] || { car: 0, wall: 0 }]));
             // Incidentes agrupados (para el panel de comisario)
-            const incidents = incidentsOf(raceSession.data).map(({ guids, ...x }) => ({ ...x, drivers: guids.map(resolveDriver) }));
+            // Si Brian subió el archivo del plugin de choques, la vuelta de cada choque es exacta
+            const pluginFile = path.join(rawDir, ev.folder, raceSession.file.replace(/\.json$/i, '_CHOQUES.json'));
+            let plugin = null;
+            if (fs.existsSync(pluginFile)) {
+                try { plugin = readJson(pluginFile); } catch (e) { warnings.push(`Ronda ${round}: no se pudo leer ${path.basename(pluginFile)}.`); }
+            }
+            const incidents = incidentsOf(raceSession.data, plugin).map(({ guids, ...x }) => ({ ...x, drivers: guids.map(resolveDriver) }));
 
             const race = {
                 id: `r_${championship.season}_${String(round).padStart(2, '0')}_${trackId}${heat ? `_c${heat}` : ''}`,

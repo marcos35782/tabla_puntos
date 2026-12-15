@@ -64,7 +64,7 @@
         </div>`;
     }
 
-    function svgHTML(map, list, sel) {
+    function svgHTML(map, list, sel, action = 'crash-pick') {
         const W = map.width, H = map.height;
         const pos = inc => ({ x: (inc.x + map.xOffset) / map.scale, y: (inc.z + map.zOffset) / map.scale });
         // Los más fuertes arriba (se dibujan al final) y el elegido encima de todos
@@ -74,7 +74,7 @@
             <image href="${escapeHTML(map.img)}" x="0" y="0" width="${W}" height="${H}" class="crash-track"/>
             ${ordered.map(p => {
                 const { x, y } = pos(p.inc), k = KIND[p.inc.kind] || KIND.car, r = radius(p.inc), on = p.idx === sel;
-                return `<g class="crash-pt ${on ? 'is-on' : ''}" data-action="crash-pick" data-idx="${p.idx}" style="--k:${k.color}">
+                return `<g class="crash-pt ${on ? 'is-on' : ''}" data-action="${action}" data-idx="${p.idx}" style="--k:${k.color}">
                     <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r * 2.2).toFixed(1)}" class="crash-halo"/>
                     <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" class="crash-dot"/>
                     <text x="${x.toFixed(1)}" y="${(y + 4.5).toFixed(1)}" text-anchor="middle" class="crash-num">${p.inc.order}</text>
@@ -83,7 +83,7 @@
         </svg>`;
     }
 
-    function body(state, race, sel) {
+    function body(state, race, sel, action = 'crash-pick') {
         const map = mapOf(state, race);
         const list = points(race);
         const car = list.filter(p => p.inc.kind === 'car' || p.inc.kind === 'multi').length;
@@ -96,8 +96,8 @@
                 <span class="flex items-center gap-1.5 whitespace-nowrap"><i class="crash-key" style="--k:#f59e0b"></i>${wall} contra el muro</span>
                 <span class="text-gray-500 whitespace-nowrap">Más grande = más fuerte</span>
             </div>
-            <div class="crash-wrap">${svgHTML(map, list, sel)}</div>
-            <div id="crash-detail">${detailHTML(state, race, chosen)}</div>
+            <div class="crash-wrap">${svgHTML(map, list, sel, action)}</div>
+            <div class="crash-detail-box">${detailHTML(state, race, chosen)}</div>
             <p class="text-[11px] text-gray-500 text-center">El número es el orden en que pasaron. La vuelta es una estimación: el servidor no anota la hora de los choques.</p>
         </div>`;
     }
@@ -107,6 +107,12 @@
         const race = state.races.find(r => r.id === current.raceId);
         const box = document.querySelector('[data-modal="crash-map"] .crash-root');
         if (box && race) box.innerHTML = body(state, race, current.sel);
+    }
+
+    /** Choque que se muestra primero: el más fuerte. */
+    function strongestIdx(race) {
+        const s = points(race).sort((a, b) => b.inc.speed - a.inc.speed)[0];
+        return s ? s.idx : null;
     }
 
     function open(raceId, idx) {
@@ -133,5 +139,5 @@
     });
 
     App.views = App.views || {};
-    App.views.crashMap = { open, available, body };
+    App.views.crashMap = { open, available, body, strongestIdx };
 })(window.App = window.App || {});

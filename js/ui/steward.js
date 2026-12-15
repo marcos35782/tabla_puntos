@@ -50,20 +50,21 @@
         return `<div class="stw-when stw-when-vague" title="Ningún involucrado perdió tiempo claro: se acota por los incidentes de antes y de después">🕒 Entre la vuelta ${inc.lap} y la ${inc.lapTo}${mins}</div>`;
     }
 
+    let mapSel = null, mapRace = null;   // choque marcado en el mapa del panel
     const hasMap = race => !!(App.views.crashMap && App.views.crashMap.available(state(), race));
 
     function incidentHTML(race, inc, idx, total) {
         const { title, sub, tag } = describe(inc);
         const sev = inc.speed >= REVIEW ? 'stw-red' : inc.speed >= LIGHT ? 'stw-amber' : 'stw-gray';
         return `
-        <div class="stw-inc ${sev}">
+        <div class="stw-inc ${sev} ${hasMap(race) && mapSel === idx ? 'is-picked' : ''}" data-stw-idx="${idx}">
             <div class="stw-speed">${inc.speed}<small>km/h</small></div>
             <div class="min-w-0 flex-1">
                 <div class="font-bold text-white">${escapeHTML(title)}${tag ? ` <span class="stw-tag">${tag}</span>` : ''}</div>
                 ${sub ? `<div class="text-xs text-gray-400 mt-0.5">${escapeHTML(sub)}</div>` : ''}
                 ${whenHTML(inc)}
                 <div class="text-[11px] text-gray-500 mt-0.5">Incidente ${inc.order} de ${total}</div>
-                ${hasMap(race) && Number.isFinite(inc.x) ? `<button type="button" data-action="crash-map-open" data-id="${race.id}" data-idx="${idx}" class="stw-maplink">📍 Ver en el mapa</button>` : ''}
+                ${hasMap(race) && Number.isFinite(inc.x) ? `<button type="button" data-action="stw-pick" data-idx="${idx}" class="stw-maplink">📍 ${mapSel === idx ? 'Marcado en el mapa' : 'Ver en el mapa'}</button>` : ''}
             </div>
             ${inc.speed >= LIGHT ? `<button type="button" data-action="stw-sanction" data-race="${race.id}" data-idx="${idx}" class="btn btn-ghost btn-sm shrink-0">Sanción…</button>` : ''}
         </div>`;
@@ -92,8 +93,10 @@
         const min = rows.length ? rows[rows.length - 1].total : 0;
         const d = id => state().drivers.find(x => x.id === id) || {};
 
+        if (mapRace !== race.id) { mapRace = race.id; mapSel = hasMap(race) ? App.views.crashMap.strongestIdx(race) : null; }
         return `
-        <div class="space-y-4">
+        <div class="stw-layout ${hasMap(race) ? 'has-map' : ''}">
+        <div class="stw-top space-y-4">
             <p class="text-sm text-gray-400">${admin
                 ? 'Incidentes según el servidor. Las sanciones que cargues acá quedan para publicar en <strong class="text-white">Pilotos</strong>.'
                 : 'Revisá los incidentes y proponé sanciones: se mandan por WhatsApp al admin, que las confirma.'}</p>
@@ -106,8 +109,10 @@
                 <div class="stw-kpi"><b>${wall}</b><span>contra el muro</span></div>
                 <div class="stw-kpi"><b class="${review.length ? 'text-red-400' : 'text-emerald-400'}">${review.length}</b><span>para revisar</span></div>
             </div>
-            ${hasMap(race) ? `<button type="button" data-action="crash-map-open" data-id="${race.id}" class="btn btn-ghost btn-sm w-full">💥 Ver todos los choques en el mapa</button>`
-                : '<p class="text-[11px] text-gray-500">Este circuito todavía no tiene mapa: se agrega con su map.png y map.ini de Assetto Corsa.</p>'}
+            ${hasMap(race) ? '' : '<p class="text-[11px] text-gray-500">Este circuito todavía no tiene mapa: se agrega con su map.png y map.ini de Assetto Corsa.</p>'}
+        </div>
+        ${hasMap(race) ? `<aside class="stw-map" id="stw-map">${mapHTML(race)}</aside>` : ''}
+        <div class="stw-list space-y-4">
             ${review.length ? `
             <div>
                 <h4 class="section-label">Para revisar (${REVIEW} km/h o más)</h4>
@@ -139,8 +144,40 @@
             <p class="text-[11px] text-gray-500">El servidor no anota la hora de los choques: la vuelta es una estimación según el orden de los
             incidentes y el tiempo que perdieron los involucrados. Los minutos cuentan desde la largada, para buscarlo en la repetición.
             Choques seguidos en el mismo lugar se agrupan como un solo incidente.</p>
+        </div>
         </div>`;
     }
+
+    function mapHTML(race) {
+        return `<h4 class="section-label">Mapa de choques</h4>${App.views.crashMap.body(state(), race, mapSel, 'stw-pick')}`;
+    }
+
+    App.ui.on('stw-pick', el => {
+        const race = state().races.find(r => r.id === raceId);
+        if (!race) return;
+        mapSel = Number(el.dataset.idx);
+        const box = document.getElementById('stw-map');
+        if (box) box.innerHTML = mapHTML(race);
+        document.querySelectorAll('[data-stw-idx]').forEach(n => {
+            const on = Number(n.dataset.stwIdx) === mapSel;
+            n.classList.toggle('is-picked', on);
+            const link = n.querySelector('.stw-maplink');
+            if (link) link.textContent = on ? '📍 Marcado en el mapa' : '📍 Ver en el mapa';
+        });
+        // Si se tocó desde la lista y el mapa no se ve (celular), se lleva el mapa a la vista
+        if (box && !el.closest('#stw-map')) {
+            const r = box.getBoundingClientRect();
+            const head = document.querySelector('header');
+            const top = head && getComputedStyle(head).position !== 'static' ? head.getBoundingClientRect().bottom : 0;
+            if (r.top < top || r.top > window.innerHeight * 0.5) window.scrollTo({ top: window.scrollY + r.top - top - 8, behavior: 'smooth' });
+        }
+        // Y al tocar en el mapa, se abre el grupo de roces leves si el choque está ahí
+        if (el.closest('#stw-map')) {
+            const row = document.querySelector(`[data-stw-idx="${mapSel}"]`);
+            const det = row && row.closest('details');
+            if (det) det.open = true;
+        }
+    });
 
     App.ui.onChange('stw-race', el => {
         raceId = el.value;

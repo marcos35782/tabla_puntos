@@ -690,3 +690,12 @@ button:hover > .garage { transform: translateY(-2px); border-color: var(--team);
 .crash-detail { border-left: 3px solid var(--k); background: rgba(255,255,255,.04); border-radius: 10px; padding: 8px 12px; }
 .stw-maplink { margin-top: 4px; font-size: 11px; font-weight: 700; color: #fca5a5; }
 .stw-maplink:hover { color: #fff; }
+.stw-layout { display: flex; flex-direction: column; gap: 1rem; }
+.stw-inc.is-picked { box-shadow: 0 0 0 2px #fde047; }
+@media (min-width: 1024px) {
+    .stw-layout.has-map { display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-areas: "top map" "list map"; column-gap: 1.25rem; row-gap: 1rem; align-items: start; }
+    .stw-layout.has-map .stw-top { grid-area: top; }
+    .stw-layout.has-map .stw-list { grid-area: list; }
+    .stw-layout.has-map .stw-map { grid-area: map; position: sticky; top: 120px; }
+}
+@media (max-width: 1023px) { .stw-map .crash-svg { max-height: 46dvh; } }

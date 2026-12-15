@@ -57,7 +57,7 @@
         const out = [];
         const add = (svg, html, extra = '') => out.push({ acc, bg: deep, svg, html, extra });
 
-        add(dots(acc) + blades(196, trio) + (w.number ? `<text x="-10" y="250" font-size="230" font-weight="800" font-style="italic" fill="none" stroke="${acc}" stroke-opacity=".35" stroke-width="2">${escapeHTML(w.number)}</text>` : ''),
+        add(dots(acc) + blades(226, trio) + (w.number ? `<text x="-10" y="250" font-size="230" font-weight="800" font-style="italic" fill="none" stroke="${acc}" stroke-opacity=".35" stroke-width="2">${escapeHTML(w.number)}</text>` : ''),
             `<div class="wr-k">Tu ${escapeHTML(w.season.toLowerCase())}</div>
              <div class="wr-t1 wr-xl">${escapeHTML(w.name)}</div>
              <div class="wr-t2">${plural(w.myRounds, 'fecha', 'fechas')}${w.laps ? `, ${w.laps} vueltas` : ''}${w.rival ? ` y una cuenta pendiente con ${escapeHTML(w.rival.name)}` : ''}. Esta fue tu temporada.</div>
@@ -65,7 +65,7 @@
 
         if (w.champion) {
             add(checker(0, .14) + checker(503, .14) + dots('#facc15'),
-                `<div class="wr-k">Campeón</div><div class="wr-huge wr-gold">🏆</div>
+                `<div class="wr-trophy">🏆</div><div class="wr-k">Campeón</div>
                  <div class="wr-t1" style="margin-top:12px">${w.points} puntos</div>
                  <div class="wr-t2">${w.lead ? `Le ganaste el campeonato a ${escapeHTML(w.lead.name)} por ${w.lead.gap} ${w.lead.gap === 1 ? 'punto' : 'puntos'}.` : 'Nadie pudo con vos.'}</div>
                  <span class="wr-chip">Campeón ${escapeHTML(w.season)}</span>`, car);
@@ -86,7 +86,7 @@
         }
 
         if (w.wins > 0) {
-            add(blades(-60, [acc, '#facc15', acc]) + dots('#facc15'),
+            add(blades(226, [acc, '#facc15', acc]) + dots('#facc15', 'left'),
                 `<div class="wr-k">Tus victorias</div><div class="wr-huge wr-fill">${w.wins}</div>
                  <div class="wr-t2">${w.winRaces.map(c => escapeHTML(short(c))).join(' · ')}</div>
                  <span class="wr-chip">${w.wins === 1 ? 'Ganador' : 'Ganador serial'}</span>`);
@@ -123,7 +123,7 @@
 
         if (w.victim) {
             const v = w.victim;
-            add(blades(196, [acc, mix(acc, '#000000', 0.5), acc]) + dots(acc, 'left'),
+            add(blades(226, [acc, mix(acc, '#000000', 0.5), acc]) + dots(acc, 'left'),
                 `<div class="wr-k">Tu víctima favorita</div><div class="wr-t1 wr-xl">${escapeHTML(v.name)}</div>
                  <div class="wr-huge wr-fill" style="font-size:96px;margin-top:8px">${v.won}–${v.lost}</div>
                  <div class="wr-t2">${v.lost === 0 ? 'Le ganaste en todas las carreras que corrieron juntos.' : `Le ganaste ${v.won} de ${v.meetings}.`}${w.victim2 ? ` A ${escapeHTML(w.victim2.name)}, ${w.victim2.won} a ${w.victim2.lost}.` : ''}</div>`);

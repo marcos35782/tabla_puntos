@@ -326,7 +326,25 @@
         </div>`;
     }
 
+    function awardsHTML(state) {
+        const awards = App.stats.seasonAwards(state);
+        if (!awards.length) return noData('Los premios aparecen cuando hay carreras con datos de Assetto Corsa.');
+        const byId = Object.fromEntries(state.drivers.map(d => [d.id, d]));
+        return `<div class="grid grid-cols-2 xl:grid-cols-4 gap-2 sm:gap-3">${awards.map(a => `
+            <div class="card-inset p-3 award-card">
+                <span class="award-medal">${a.emoji}</span>
+                <div class="min-w-0">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-gray-500">${escapeHTML(a.title)}${a.winners.length > 1 ? ' · compartido' : ''}</div>
+                    <div class="flex flex-wrap gap-x-2">${a.winners.map(w => driverChip(byId[w.id])).join('')}</div>
+                    <div class="text-[11px] text-gray-400">${escapeHTML(a.winners[0].text)}</div>
+                </div>
+            </div>`).join('')}</div>`;
+    }
+
     function render(state, derived) {
+        const box = document.getElementById('stats-awards-card');
+        if (box) box.classList.toggle('hidden', !App.scoring.seasonFinished(state));
+        App.ui.setHTML('stats-awards', awardsHTML(state));
         App.ui.setHTML('stats-champion', championHTML(state));
         App.ui.setHTML('stats-records', recordsHTML(state));
         App.ui.setHTML('stats-comebacks', comebacksHTML(state));

@@ -138,6 +138,18 @@
                  <div class="wr-t2">${w.worst ? `Nunca peor que ${ord(w.worst)}. ` : ''}${w.dnfs ? `${plural(w.dnfs, 'abandono', 'abandonos')}. ` : ''}${pods ? `${plural(pods, 'podio', 'podios')}${pods <= 4 ? `: ${w.podiumRaces.map(p => `${escapeHTML(short(p.circuit))} (${ord(p.position)})`).join(', ')}` : ''}.` : ''}</div>`);
         }
 
+        if (w.awards && w.awards.length) {
+            const quips = { clean: 'Manejaste como un caballero.', crash: 'Donde había lío, estabas vos.', wall: 'Los muros te conocen por tu nombre.',
+                overtakes: 'Nadie te frenaba en carrera.', steady: 'Vueltas calcadas, una tras otra.', quali: 'Los sábados eran tuyos.',
+                fl: 'Cuando apretabas, nadie andaba más rápido.', dnf: 'La próxima va a ser mejor.' };
+            const list = w.awards.slice(0, 4);
+            add(checker(0, .1) + speed(acc) + dots(acc, 'left'),
+                `<div class="wr-k">${list.length === 1 ? 'Tu premio' : 'Tus premios'}</div>
+                 <div class="wr-t1" style="margin-top:4px">${list.length === 1 ? escapeHTML(list[0].title) : `${list.length} premios`}</div>
+                 <div class="wr-awards">${list.map(a => `<div class="wr-award"><span class="wr-medal">${a.emoji}</span><div><b>${escapeHTML(a.title)}${a.shared ? ' <small>(compartido)</small>' : ''}</b><small>${escapeHTML(a.mine.text)}</small></div></div>`).join('')}</div>
+                 <div class="wr-t2">${list.length === 1 ? quips[list[0].key] : quips[list[0].key] + ' ' + quips[list[1].key]}</div>`);
+        }
+
         if (w.ratings) {
             const R = w.ratings, names = { pace: 'Ritmo', quali: 'Clasificación', consistency: 'Regularidad', clean: 'Limpieza', racecraft: 'Carrera' };
             const keys = Object.keys(names).filter(x => Number.isFinite(R[x])).sort((a, b) => R[b] - R[a]);

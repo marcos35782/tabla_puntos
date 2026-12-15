@@ -236,3 +236,16 @@ test('resumen de temporada: MarKE (rival Bagna, víctima Nauta) y Bagna con debu
     assert.ok(St.seasonWrapped(t, 'd_antsaws', S).champion);
     assert.equal(St.seasonWrapped(t, 'nadie', S), null);
 });
+
+test('premios de la temporada: limpio, choques, muro, adelantamientos', () => {
+    const St = require('../js/core/stats');
+    const t = require('../data/tournament.json');
+    const by = Object.fromEntries(St.seasonAwards(t).map(a => [a.key, a.winners.map(w => w.name).join(',')]));
+    assert.equal(by.clean, 'Gaspar'); assert.equal(by.crash, 'Peluca'); assert.equal(by.wall, 'Nauta');
+    assert.equal(by.overtakes, 'Bagna'); assert.equal(by.fl, 'Antsaws');
+    // empate: premio compartido
+    const tie = { drivers: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }], races: [1, 2].map(n => ({ id: 'r' + n, round: n, circuit: 'X',
+        contacts: { a: { car: 1, wall: 0 }, b: { car: 1, wall: 0 }, c: { car: 4, wall: 0 } },
+        results: [{ driverId: 'a', position: 1 }, { driverId: 'b', position: 2 }, { driverId: 'c', position: 3 }] })) };
+    assert.equal(St.seasonAwards(tie).find(a => a.key === 'clean').winners.length, 2);
+});

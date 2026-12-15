@@ -565,6 +565,77 @@
      * Todo lo que cuentan las tarjetas del resumen. `scoring` es App.scoring (para la tabla).
      * Devuelve null si el piloto no corrió en la temporada.
      */
+
+    /**
+     * Premios de la temporada: quién se destacó en cosas puntuales.
+     * Choques y remontadas salen de las carreras con archivos de Assetto Corsa
+     * (las cargadas a mano no tienen esos datos). Si hay empate, el premio es compartido.
+     * Devuelve [{ key, emoji, title, desc, winners: [{ id, name, value, text }] }].
+     */
+    const AWARDS = [
+        { key: 'clean', emoji: '🧼', title: 'El más limpio', desc: 'Menos toques por carrera' },
+        { key: 'crash', emoji: '💥', title: 'Imán de choques', desc: 'Más toques por carrera' },
+        { key: 'wall', emoji: '🧱', title: 'Amigo del muro', desc: 'Más golpes contra el muro' },
+        { key: 'overtakes', emoji: '🚀', title: 'El que más adelantó', desc: 'Más puestos ganados en carrera' },
+        { key: 'steady', emoji: '🎯', title: 'El más constante', desc: 'Las vueltas más parejas' },
+        { key: 'quali', emoji: '⏱️', title: 'Rey del sábado', desc: 'Mejor largada promedio' },
+        { key: 'fl', emoji: '⚡', title: 'Vuelta rápida', desc: 'Más vueltas rápidas' },
+        { key: 'dnf', emoji: '🍀', title: 'Mala suerte', desc: 'Más abandonos' }
+    ];
+    function seasonAwards(state) {
+        const names = Object.fromEntries((state.drivers || []).map(d => [d.id, d.name]));
+        const races = chronological(state);
+        const acc = {};
+        const get = id => (acc[id] = acc[id] || { races: 0, dataRaces: 0, car: 0, wall: 0, gained: 0, grids: [], fl: 0, dnf: 0 });
+        for (const race of races) {
+            for (const res of race.results || []) {
+                const a = get(res.driverId);
+                a.races++;
+                if (res.dnf) a.dnf++;
+                if (race.fastestLapDriverId === res.driverId) a.fl++;
+                if (race.contacts) {
+                    const c = race.contacts[res.driverId] || {};
+                    a.dataRaces++;
+                    a.car += c.car || 0; a.wall += c.wall || 0;
+                }
+                const grid = race.gridType !== 'reversed' && race.grid && race.grid[res.driverId];
+                if (grid && !race.manual) {
+                    a.grids.push(grid);
+                    if (!res.dnf && res.position && grid > res.position) a.gained += grid - res.position;
+                }
+            }
+        }
+        const ratings = driverRatings(state);
+        const ids = Object.keys(acc);
+        const maxData = Math.max(0, ...ids.map(id => acc[id].dataRaces));
+        const maxRaces = Math.max(0, ...ids.map(id => acc[id].races));
+        // Para los promedios hay que haber corrido una parte de las carreras
+        const regular = id => acc[id].dataRaces >= Math.max(2, Math.ceil(maxData / 3));
+        const regularAll = id => acc[id].races >= Math.max(2, Math.ceil(maxRaces / 2));
+        const one = n => (Math.round(n * 10) / 10).toString().replace('.', ',');
+        const pick = (key, list, value, better, text) => {
+            const vals = list.map(id => ({ id, value: value(id) })).filter(x => x.value !== null && Number.isFinite(x.value));
+            if (!vals.length) return null;
+            const top = better === 'min' ? Math.min(...vals.map(x => x.value)) : Math.max(...vals.map(x => x.value));
+            const winners = vals.filter(x => Math.abs(x.value - top) < 1e-9).map(x => ({ id: x.id, name: names[x.id] || x.id, value: x.value, text: text(x.value, x.id) }));
+            return { ...AWARDS.find(a => a.key === key), winners };
+        };
+        const touches = id => acc[id].dataRaces ? (acc[id].car + acc[id].wall) / acc[id].dataRaces : null;
+        const avgGrid = id => acc[id].grids.length >= 2 ? acc[id].grids.reduce((s, x) => s + x, 0) / acc[id].grids.length : null;
+        const out = [
+            maxData ? pick('clean', ids.filter(regular), touches, 'min', v => `${one(v)} toques por carrera`) : null,
+            maxData ? pick('crash', ids.filter(regular), touches, 'max', (v, id) => `${one(v)} toques por carrera (${acc[id].car + acc[id].wall} en total)`) : null,
+            pick('wall', ids, id => acc[id].wall || null, 'max', v => `${v} ${v === 1 ? 'golpe' : 'golpes'} contra el muro`),
+            pick('overtakes', ids, id => acc[id].gained || null, 'max', v => `${v} ${v === 1 ? 'puesto ganado' : 'puestos ganados'}`),
+            pick('steady', ids.filter(regularAll), id => ratings[id] && ratings[id].consistency !== null ? ratings[id].consistency : null, 'max', v => `${v} de constancia`),
+            pick('quali', ids.filter(regularAll), avgGrid, 'min', v => `larga ${one(v)}º en promedio`),
+            pick('fl', ids, id => acc[id].fl || null, 'max', v => `${v} ${v === 1 ? 'vuelta rápida' : 'vueltas rápidas'}`),
+            pick('dnf', ids, id => acc[id].dnf || null, 'max', v => `${v} ${v === 1 ? 'abandono' : 'abandonos'}`)
+        ];
+        // El más limpio y el imán de choques no pueden ser el mismo (pasa si corrió uno solo)
+        return out.filter(a => a && a.winners.length && a.winners.length < ids.length);
+    }
+
     function seasonWrapped(state, driverId, scoring) {
         const races = chronological(state);
         const mine = races.map(r => ({ race: r, res: (r.results || []).find(x => x.driverId === driverId) })).filter(x => x.res);
@@ -631,12 +702,13 @@
             best: best ? { circuit: best.race.circuit, label: label(best.race), position: best.res.position, dnf: !!best.res.dnf, points: best.pts, fastestLap: best.race.fastestLapDriverId === driverId, pole: best.race.poleDriverId === driverId } : null,
             rival, victim, victim2: second,
             bestLap: bestLap ? { time: bestLap.res.bestLap, circuit: bestLap.race.circuit } : null,
-            ratings, podiumRaces, winRaces, poleRaces, debut
+            ratings, podiumRaces, winRaces, poleRaces, debut,
+            awards: seasonAwards(state).filter(a => a.winners.some(x => x.id === driverId)).map(a => ({ ...a, mine: a.winners.find(x => x.id === driverId), shared: a.winners.length > 1 }))
         };
     }
 
     return {
-        seasonWrapped, prettyCar, allRaces, trackRecords, recordRaceIds, raceGains, comebacks, headToHead, racePace,
+        seasonWrapped, seasonAwards, AWARDS, prettyCar, allRaces, trackRecords, recordRaceIds, raceGains, comebacks, headToHead, racePace,
         championScenarios, resultsForPoints, positionGoals, driverRatings, RATING_KEYS,
         raceOfTheDay, ratingTrend, achievements, ACHIEVEMENTS, championships
     };

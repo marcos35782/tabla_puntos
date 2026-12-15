@@ -24,7 +24,7 @@ window.TOURNAMENT_DATA = {
       "name": "Antsaws",
       "team": "Nerv",
       "color": "#9333ea",
-      "number": null,
+      "number": "1",
       "active": true,
       "licensePoints": 5,
       "adjustments": [],
@@ -2190,5 +2190,5 @@ window.TOURNAMENT_DATA = {
     "racesPerRound": 1,
     "race2": null
   },
-  "generatedAt": "2026-12-11T16:29:46.557Z"
+  "generatedAt": "2026-12-15T21:52:52.680Z"
 };

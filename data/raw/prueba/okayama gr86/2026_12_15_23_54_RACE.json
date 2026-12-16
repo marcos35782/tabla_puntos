@@ -1,0 +1,1068 @@
+{
+	"TrackName": "csp/2053/../D/../okayama",
+	"TrackConfig": "circuit_gp",
+	"Type": "RACE",
+	"DurationSecs": 0,
+	"RaceLaps": 6,
+	"Cars": [
+		{
+			"CarId": 0,
+			"Driver": {
+				"Name": "antsaws",
+				"Team": "",
+				"Nation": "CHL",
+				"Guid": "76561198012125830",
+				"GuidsList": [
+					"76561198012125830"
+				]
+			},
+			"Model": "toyota_gr86_2022",
+			"Skin": "zz_luckystrike_27",
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"CarId": 1,
+			"Driver": {
+				"Name": "GasparTrooper",
+				"Team": "",
+				"Nation": "ARG",
+				"Guid": "76561198125014864",
+				"GuidsList": [
+					"76561198125014864"
+				]
+			},
+			"Model": "toyota_gr86_2022",
+			"Skin": "zBB21 Gaspar",
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"CarId": 2,
+			"Driver": {
+				"Name": "stefano",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198080462192",
+				"GuidsList": [
+					"76561198080462192"
+				]
+			},
+			"Model": "toyota_gr86_2022",
+			"Skin": "Irwin Tools",
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"CarId": 3,
+			"Driver": {
+				"Name": "Bagna",
+				"Team": "",
+				"Nation": "AFG",
+				"Guid": "76561198837224223",
+				"GuidsList": [
+					"76561198837224223"
+				]
+			},
+			"Model": "toyota_gr86_2022",
+			"Skin": "zBB21 Bagna",
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"CarId": 4,
+			"Driver": {
+				"Name": "Peluca",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198126616939",
+				"GuidsList": [
+					"76561198126616939"
+				]
+			},
+			"Model": "toyota_gr86_2022",
+			"Skin": "zBB21 Peluca",
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"CarId": 5,
+			"Driver": {
+				"Name": "Nau",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198170493259",
+				"GuidsList": [
+					"76561198170493259"
+				]
+			},
+			"Model": "toyota_gr86_2022",
+			"Skin": "zz_nautalio",
+			"BallastKG": 0,
+			"Restrictor": 0
+		}
+	],
+	"Result": [
+		{
+			"DriverName": "Bagna",
+			"DriverGuid": "76561198837224223",
+			"CarId": 3,
+			"CarModel": "toyota_gr86_2022",
+			"BestLap": 108556,
+			"TotalTime": 662939,
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "GasparTrooper",
+			"DriverGuid": "76561198125014864",
+			"CarId": 1,
+			"CarModel": "toyota_gr86_2022",
+			"BestLap": 108517,
+			"TotalTime": 664813,
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "antsaws",
+			"DriverGuid": "76561198012125830",
+			"CarId": 0,
+			"CarModel": "toyota_gr86_2022",
+			"BestLap": 108686,
+			"TotalTime": 669469,
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Peluca",
+			"DriverGuid": "76561198126616939",
+			"CarId": 4,
+			"CarModel": "toyota_gr86_2022",
+			"BestLap": 110734,
+			"TotalTime": 680558,
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "stefano",
+			"DriverGuid": "76561198080462192",
+			"CarId": 2,
+			"CarModel": "toyota_gr86_2022",
+			"BestLap": 112290,
+			"TotalTime": 938678,
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Nau",
+			"DriverGuid": "76561198170493259",
+			"CarId": 5,
+			"CarModel": "toyota_gr86_2022",
+			"BestLap": 999999999,
+			"TotalTime": 0,
+			"BallastKG": 0,
+			"Restrictor": 0
+		}
+	],
+	"Laps": [
+		{
+			"DriverName": "antsaws",
+			"DriverGuid": "76561198012125830",
+			"CarId": 0,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 3967294,
+			"LapTime": 115655,
+			"Sectors": [
+				32230,
+				46760,
+				36665
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Bagna",
+			"DriverGuid": "76561198837224223",
+			"CarId": 3,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 3968505,
+			"LapTime": 116831,
+			"Sectors": [
+				33572,
+				46810,
+				36449
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Peluca",
+			"DriverGuid": "76561198126616939",
+			"CarId": 4,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 3970483,
+			"LapTime": 118823,
+			"Sectors": [
+				33306,
+				48285,
+				37232
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "GasparTrooper",
+			"DriverGuid": "76561198125014864",
+			"CarId": 1,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 3971917,
+			"LapTime": 120264,
+			"Sectors": [
+				32864,
+				50643,
+				36757
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "stefano",
+			"DriverGuid": "76561198080462192",
+			"CarId": 2,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 3973073,
+			"LapTime": 121411,
+			"Sectors": [
+				33279,
+				51363,
+				36769
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "antsaws",
+			"DriverGuid": "76561198012125830",
+			"CarId": 0,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 4075977,
+			"LapTime": 108686,
+			"Sectors": [
+				25824,
+				46350,
+				36512
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Bagna",
+			"DriverGuid": "76561198837224223",
+			"CarId": 3,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 4077061,
+			"LapTime": 108556,
+			"Sectors": [
+				25315,
+				46800,
+				36441
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "GasparTrooper",
+			"DriverGuid": "76561198125014864",
+			"CarId": 1,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 4081182,
+			"LapTime": 109268,
+			"Sectors": [
+				25415,
+				46756,
+				37097
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Peluca",
+			"DriverGuid": "76561198126616939",
+			"CarId": 4,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 4084857,
+			"LapTime": 114375,
+			"Sectors": [
+				26642,
+				50396,
+				37337
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "stefano",
+			"DriverGuid": "76561198080462192",
+			"CarId": 2,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 4085370,
+			"LapTime": 112290,
+			"Sectors": [
+				27338,
+				47449,
+				37503
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Bagna",
+			"DriverGuid": "76561198837224223",
+			"CarId": 3,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 4185961,
+			"LapTime": 108901,
+			"Sectors": [
+				25422,
+				46664,
+				36815
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "antsaws",
+			"DriverGuid": "76561198012125830",
+			"CarId": 0,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 4188282,
+			"LapTime": 112305,
+			"Sectors": [
+				25724,
+				49978,
+				36603
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "GasparTrooper",
+			"DriverGuid": "76561198125014864",
+			"CarId": 1,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 4190281,
+			"LapTime": 109100,
+			"Sectors": [
+				25535,
+				46544,
+				37021
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "stefano",
+			"DriverGuid": "76561198080462192",
+			"CarId": 2,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 4198133,
+			"LapTime": 112761,
+			"Sectors": [
+				26158,
+				47885,
+				38718
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Peluca",
+			"DriverGuid": "76561198126616939",
+			"CarId": 4,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 4199231,
+			"LapTime": 114372,
+			"Sectors": [
+				26531,
+				50261,
+				37580
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Bagna",
+			"DriverGuid": "76561198837224223",
+			"CarId": 3,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 4295810,
+			"LapTime": 109850,
+			"Sectors": [
+				25808,
+				47133,
+				36909
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "antsaws",
+			"DriverGuid": "76561198012125830",
+			"CarId": 0,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 4297521,
+			"LapTime": 109241,
+			"Sectors": [
+				25811,
+				46908,
+				36522
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "GasparTrooper",
+			"DriverGuid": "76561198125014864",
+			"CarId": 1,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 4299431,
+			"LapTime": 109154,
+			"Sectors": [
+				25670,
+				46832,
+				36652
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Peluca",
+			"DriverGuid": "76561198126616939",
+			"CarId": 4,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 4310703,
+			"LapTime": 111473,
+			"Sectors": [
+				25848,
+				47745,
+				37880
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "stefano",
+			"DriverGuid": "76561198080462192",
+			"CarId": 2,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 4322910,
+			"LapTime": 124775,
+			"Sectors": [
+				26099,
+				47259,
+				51417
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Bagna",
+			"DriverGuid": "76561198837224223",
+			"CarId": 3,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 4405875,
+			"LapTime": 110064,
+			"Sectors": [
+				25446,
+				46646,
+				37972
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "GasparTrooper",
+			"DriverGuid": "76561198125014864",
+			"CarId": 1,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 4407956,
+			"LapTime": 108525,
+			"Sectors": [
+				25374,
+				46538,
+				36613
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "antsaws",
+			"DriverGuid": "76561198012125830",
+			"CarId": 0,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 4411879,
+			"LapTime": 114357,
+			"Sectors": [
+				25761,
+				50121,
+				38475
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Peluca",
+			"DriverGuid": "76561198126616939",
+			"CarId": 4,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 4421437,
+			"LapTime": 110734,
+			"Sectors": [
+				26152,
+				47142,
+				37440
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Bagna",
+			"DriverGuid": "76561198837224223",
+			"CarId": 3,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 4514613,
+			"LapTime": 108737,
+			"Sectors": [
+				25663,
+				46138,
+				36936
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "GasparTrooper",
+			"DriverGuid": "76561198125014864",
+			"CarId": 1,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 4516471,
+			"LapTime": 108517,
+			"Sectors": [
+				25064,
+				46139,
+				37314
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "antsaws",
+			"DriverGuid": "76561198012125830",
+			"CarId": 0,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 4521112,
+			"LapTime": 109233,
+			"Sectors": [
+				25902,
+				46525,
+				36806
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Peluca",
+			"DriverGuid": "76561198126616939",
+			"CarId": 4,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 4532220,
+			"LapTime": 110782,
+			"Sectors": [
+				26128,
+				47174,
+				37480
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "stefano",
+			"DriverGuid": "76561198080462192",
+			"CarId": 2,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 4790338,
+			"LapTime": 467413,
+			"Sectors": [
+				371167,
+				53829,
+				42417
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		}
+	],
+	"Events": [
+		{
+			"Type": "COLLISION_WITH_CAR",
+			"CarId": 1,
+			"Driver": {
+				"Name": "GasparTrooper",
+				"Team": "",
+				"Nation": "ARG",
+				"Guid": "76561198125014864",
+				"GuidsList": [
+					"76561198125014864"
+				]
+			},
+			"OtherCarId": 0,
+			"OtherDriver": {
+				"Name": "antsaws",
+				"Team": "",
+				"Nation": "CHL",
+				"Guid": "76561198012125830",
+				"GuidsList": [
+					"76561198012125830"
+				]
+			},
+			"ImpactSpeed": 13.121314,
+			"WorldPosition": {
+				"X": -78.39063,
+				"Y": 22.847174,
+				"Z": 207.50426
+			},
+			"RelPosition": {
+				"X": -0.902112,
+				"Y": 0.21929464,
+				"Z": 1.2436434
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_CAR",
+			"CarId": 0,
+			"Driver": {
+				"Name": "antsaws",
+				"Team": "",
+				"Nation": "CHL",
+				"Guid": "76561198012125830",
+				"GuidsList": [
+					"76561198012125830"
+				]
+			},
+			"OtherCarId": 1,
+			"OtherDriver": {
+				"Name": "GasparTrooper",
+				"Team": "",
+				"Nation": "ARG",
+				"Guid": "76561198125014864",
+				"GuidsList": [
+					"76561198125014864"
+				]
+			},
+			"ImpactSpeed": 11.566207,
+			"WorldPosition": {
+				"X": -80.01655,
+				"Y": 22.907022,
+				"Z": 207.216
+			},
+			"RelPosition": {
+				"X": 0.8935177,
+				"Y": 0.29358044,
+				"Z": -2.051746
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_CAR",
+			"CarId": 2,
+			"Driver": {
+				"Name": "stefano",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198080462192",
+				"GuidsList": [
+					"76561198080462192"
+				]
+			},
+			"OtherCarId": 1,
+			"OtherDriver": {
+				"Name": "GasparTrooper",
+				"Team": "",
+				"Nation": "ARG",
+				"Guid": "76561198125014864",
+				"GuidsList": [
+					"76561198125014864"
+				]
+			},
+			"ImpactSpeed": 53.91818,
+			"WorldPosition": {
+				"X": -547.055,
+				"Y": 7.846971,
+				"Z": -189.59447
+			},
+			"RelPosition": {
+				"X": -0.18942861,
+				"Y": -0.0328517,
+				"Z": 1.8290317
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_CAR",
+			"CarId": 1,
+			"Driver": {
+				"Name": "GasparTrooper",
+				"Team": "",
+				"Nation": "ARG",
+				"Guid": "76561198125014864",
+				"GuidsList": [
+					"76561198125014864"
+				]
+			},
+			"OtherCarId": 2,
+			"OtherDriver": {
+				"Name": "stefano",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198080462192",
+				"GuidsList": [
+					"76561198080462192"
+				]
+			},
+			"ImpactSpeed": 56.035606,
+			"WorldPosition": {
+				"X": -546.83246,
+				"Y": 7.852456,
+				"Z": -189.75029
+			},
+			"RelPosition": {
+				"X": 0.044686344,
+				"Y": -0.14525945,
+				"Z": -2.3805146
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_CAR",
+			"CarId": 4,
+			"Driver": {
+				"Name": "Peluca",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198126616939",
+				"GuidsList": [
+					"76561198126616939"
+				]
+			},
+			"OtherCarId": 2,
+			"OtherDriver": {
+				"Name": "stefano",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198080462192",
+				"GuidsList": [
+					"76561198080462192"
+				]
+			},
+			"ImpactSpeed": 27.14088,
+			"WorldPosition": {
+				"X": -590.0069,
+				"Y": 7.993652,
+				"Z": -220.06004
+			},
+			"RelPosition": {
+				"X": -0.8934881,
+				"Y": -0.17388625,
+				"Z": -2.0833225
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_CAR",
+			"CarId": 2,
+			"Driver": {
+				"Name": "stefano",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198080462192",
+				"GuidsList": [
+					"76561198080462192"
+				]
+			},
+			"OtherCarId": 4,
+			"OtherDriver": {
+				"Name": "Peluca",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198126616939",
+				"GuidsList": [
+					"76561198126616939"
+				]
+			},
+			"ImpactSpeed": 24.852467,
+			"WorldPosition": {
+				"X": -590.10474,
+				"Y": 8.019341,
+				"Z": -219.83374
+			},
+			"RelPosition": {
+				"X": 0.8089544,
+				"Y": 0.01665282,
+				"Z": 1.5927271
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_ENV",
+			"CarId": 2,
+			"Driver": {
+				"Name": "stefano",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198080462192",
+				"GuidsList": [
+					"76561198080462192"
+				]
+			},
+			"OtherCarId": -1,
+			"OtherDriver": {
+				"Name": "",
+				"Team": "",
+				"Nation": "",
+				"Guid": "",
+				"GuidsList": null
+			},
+			"ImpactSpeed": 34.174343,
+			"WorldPosition": {
+				"X": 345.47482,
+				"Y": 37.215317,
+				"Z": -66.4512
+			},
+			"RelPosition": {
+				"X": -0.59380895,
+				"Y": -0.14577217,
+				"Z": -2.3218298
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_ENV",
+			"CarId": 0,
+			"Driver": {
+				"Name": "antsaws",
+				"Team": "",
+				"Nation": "CHL",
+				"Guid": "76561198012125830",
+				"GuidsList": [
+					"76561198012125830"
+				]
+			},
+			"OtherCarId": -1,
+			"OtherDriver": {
+				"Name": "",
+				"Team": "",
+				"Nation": "",
+				"Guid": "",
+				"GuidsList": null
+			},
+			"ImpactSpeed": 50.190605,
+			"WorldPosition": {
+				"X": 154.63545,
+				"Y": 21.983372,
+				"Z": 81.07633
+			},
+			"RelPosition": {
+				"X": 0.8224374,
+				"Y": 0.33808124,
+				"Z": 1.5989188
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_CAR",
+			"CarId": 3,
+			"Driver": {
+				"Name": "Bagna",
+				"Team": "",
+				"Nation": "AFG",
+				"Guid": "76561198837224223",
+				"GuidsList": [
+					"76561198837224223"
+				]
+			},
+			"OtherCarId": 1,
+			"OtherDriver": {
+				"Name": "GasparTrooper",
+				"Team": "",
+				"Nation": "ARG",
+				"Guid": "76561198125014864",
+				"GuidsList": [
+					"76561198125014864"
+				]
+			},
+			"ImpactSpeed": 13.271766,
+			"WorldPosition": {
+				"X": 88.98459,
+				"Y": 22.281595,
+				"Z": -69.253624
+			},
+			"RelPosition": {
+				"X": 0.8824258,
+				"Y": 0.25930902,
+				"Z": 1.3676629
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_CAR",
+			"CarId": 1,
+			"Driver": {
+				"Name": "GasparTrooper",
+				"Team": "",
+				"Nation": "ARG",
+				"Guid": "76561198125014864",
+				"GuidsList": [
+					"76561198125014864"
+				]
+			},
+			"OtherCarId": 3,
+			"OtherDriver": {
+				"Name": "Bagna",
+				"Team": "",
+				"Nation": "AFG",
+				"Guid": "76561198837224223",
+				"GuidsList": [
+					"76561198837224223"
+				]
+			},
+			"ImpactSpeed": 5.9940853,
+			"WorldPosition": {
+				"X": 87.68937,
+				"Y": 21.671953,
+				"Z": -68.83607
+			},
+			"RelPosition": {
+				"X": -0.91268,
+				"Y": -0.14213558,
+				"Z": 1.2644076
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_CAR",
+			"CarId": 3,
+			"Driver": {
+				"Name": "Bagna",
+				"Team": "",
+				"Nation": "AFG",
+				"Guid": "76561198837224223",
+				"GuidsList": [
+					"76561198837224223"
+				]
+			},
+			"OtherCarId": 1,
+			"OtherDriver": {
+				"Name": "GasparTrooper",
+				"Team": "",
+				"Nation": "ARG",
+				"Guid": "76561198125014864",
+				"GuidsList": [
+					"76561198125014864"
+				]
+			},
+			"ImpactSpeed": 75.094086,
+			"WorldPosition": {
+				"X": 450.43646,
+				"Y": 26.962526,
+				"Z": 157.1373
+			},
+			"RelPosition": {
+				"X": -0.09611765,
+				"Y": -0.1453064,
+				"Z": -2.375005
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_CAR",
+			"CarId": 1,
+			"Driver": {
+				"Name": "GasparTrooper",
+				"Team": "",
+				"Nation": "ARG",
+				"Guid": "76561198125014864",
+				"GuidsList": [
+					"76561198125014864"
+				]
+			},
+			"OtherCarId": 3,
+			"OtherDriver": {
+				"Name": "Bagna",
+				"Team": "",
+				"Nation": "AFG",
+				"Guid": "76561198837224223",
+				"GuidsList": [
+					"76561198837224223"
+				]
+			},
+			"ImpactSpeed": 76.58941,
+			"WorldPosition": {
+				"X": 450.4544,
+				"Y": 26.981472,
+				"Z": 157.15129
+			},
+			"RelPosition": {
+				"X": 0.010609343,
+				"Y": -0.045936506,
+				"Z": 1.7661179
+			}
+		}
+	]
+}

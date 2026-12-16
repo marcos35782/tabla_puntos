@@ -1,0 +1,1094 @@
+{
+	"TrackName": "csp/2053/../D/../summit_point_main",
+	"TrackConfig": "",
+	"Type": "RACE",
+	"DurationSecs": 0,
+	"RaceLaps": 5,
+	"Cars": [
+		{
+			"CarId": 0,
+			"Driver": {
+				"Name": "antsaws",
+				"Team": "",
+				"Nation": "CHL",
+				"Guid": "76561198012125830",
+				"GuidsList": [
+					"76561198012125830"
+				]
+			},
+			"Model": "toyota_gr86_2022",
+			"Skin": "zz_luckystrike_27",
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"CarId": 1,
+			"Driver": {
+				"Name": "GasparTrooper",
+				"Team": "",
+				"Nation": "ARG",
+				"Guid": "76561198125014864",
+				"GuidsList": [
+					"76561198125014864"
+				]
+			},
+			"Model": "toyota_gr86_2022",
+			"Skin": "zBB21 Gaspar",
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"CarId": 2,
+			"Driver": {
+				"Name": "stefano",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198080462192",
+				"GuidsList": [
+					"76561198080462192"
+				]
+			},
+			"Model": "toyota_gr86_2022",
+			"Skin": "Irwin Tools",
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"CarId": 3,
+			"Driver": {
+				"Name": "",
+				"Team": "",
+				"Nation": "",
+				"Guid": "76561198837224223",
+				"GuidsList": [
+					"76561198837224223"
+				]
+			},
+			"Model": "toyota_gr86_2022",
+			"Skin": "zBB21 Bagna",
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"CarId": 4,
+			"Driver": {
+				"Name": "Peluca",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198126616939",
+				"GuidsList": [
+					"76561198126616939"
+				]
+			},
+			"Model": "toyota_gr86_2022",
+			"Skin": "zBB21 Peluca",
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"CarId": 5,
+			"Driver": {
+				"Name": "Nau",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198170493259",
+				"GuidsList": [
+					"76561198170493259"
+				]
+			},
+			"Model": "toyota_gr86_2022",
+			"Skin": "zz_nautalio",
+			"BallastKG": 0,
+			"Restrictor": 0
+		}
+	],
+	"Result": [
+		{
+			"DriverName": "antsaws",
+			"DriverGuid": "76561198012125830",
+			"CarId": 0,
+			"CarModel": "toyota_gr86_2022",
+			"BestLap": 94071,
+			"TotalTime": 496376,
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Peluca",
+			"DriverGuid": "76561198126616939",
+			"CarId": 4,
+			"CarModel": "toyota_gr86_2022",
+			"BestLap": 96549,
+			"TotalTime": 500921,
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "GasparTrooper",
+			"DriverGuid": "76561198125014864",
+			"CarId": 1,
+			"CarModel": "toyota_gr86_2022",
+			"BestLap": 95191,
+			"TotalTime": 521861,
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Nau",
+			"DriverGuid": "76561198170493259",
+			"CarId": 5,
+			"CarModel": "toyota_gr86_2022",
+			"BestLap": 98729,
+			"TotalTime": 542716,
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "stefano",
+			"DriverGuid": "76561198080462192",
+			"CarId": 2,
+			"CarModel": "toyota_gr86_2022",
+			"BestLap": 92096,
+			"TotalTime": 585339,
+			"BallastKG": 0,
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "",
+			"DriverGuid": "76561198837224223",
+			"CarId": 3,
+			"CarModel": "toyota_gr86_2022",
+			"BestLap": 999999999,
+			"TotalTime": 0,
+			"BallastKG": 0,
+			"Restrictor": 0
+		}
+	],
+	"Laps": [
+		{
+			"DriverName": "Peluca",
+			"DriverGuid": "76561198126616939",
+			"CarId": 4,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 1531610,
+			"LapTime": 109399,
+			"Sectors": [
+				38889,
+				36274,
+				34236
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "WET",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Nau",
+			"DriverGuid": "76561198170493259",
+			"CarId": 5,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 1535462,
+			"LapTime": 113261,
+			"Sectors": [
+				37923,
+				37619,
+				37719
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "SS",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "antsaws",
+			"DriverGuid": "76561198012125830",
+			"CarId": 0,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 1535493,
+			"LapTime": 113300,
+			"Sectors": [
+				46520,
+				33732,
+				33048
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "WET",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "GasparTrooper",
+			"DriverGuid": "76561198125014864",
+			"CarId": 1,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 1545975,
+			"LapTime": 123768,
+			"Sectors": [
+				35815,
+				52592,
+				35361
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "WET",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "stefano",
+			"DriverGuid": "76561198080462192",
+			"CarId": 2,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 1560026,
+			"LapTime": 137814,
+			"Sectors": [
+				70750,
+				33840,
+				33224
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "WET",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Peluca",
+			"DriverGuid": "76561198126616939",
+			"CarId": 4,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 1628159,
+			"LapTime": 96549,
+			"Sectors": [
+				27798,
+				34096,
+				34655
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "WET",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "antsaws",
+			"DriverGuid": "76561198012125830",
+			"CarId": 0,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 1635313,
+			"LapTime": 99822,
+			"Sectors": [
+				26579,
+				36045,
+				37198
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "WET",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "GasparTrooper",
+			"DriverGuid": "76561198125014864",
+			"CarId": 1,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 1643287,
+			"LapTime": 97316,
+			"Sectors": [
+				28777,
+				34812,
+				33727
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "WET",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "stefano",
+			"DriverGuid": "76561198080462192",
+			"CarId": 2,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 1652122,
+			"LapTime": 92096,
+			"Sectors": [
+				26779,
+				28715,
+				36602
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "WET",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Peluca",
+			"DriverGuid": "76561198126616939",
+			"CarId": 4,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 1725673,
+			"LapTime": 97514,
+			"Sectors": [
+				27314,
+				34907,
+				35293
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "WET",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "antsaws",
+			"DriverGuid": "76561198012125830",
+			"CarId": 0,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 1729585,
+			"LapTime": 94274,
+			"Sectors": [
+				27562,
+				33678,
+				33034
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "WET",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "GasparTrooper",
+			"DriverGuid": "76561198125014864",
+			"CarId": 1,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 1738477,
+			"LapTime": 95191,
+			"Sectors": [
+				27930,
+				33853,
+				33408
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "WET",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Peluca",
+			"DriverGuid": "76561198126616939",
+			"CarId": 4,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 1824374,
+			"LapTime": 98697,
+			"Sectors": [
+				28325,
+				34704,
+				35668
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "WET",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "antsaws",
+			"DriverGuid": "76561198012125830",
+			"CarId": 0,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 1824499,
+			"LapTime": 94916,
+			"Sectors": [
+				26728,
+				33561,
+				34627
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "WET",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "GasparTrooper",
+			"DriverGuid": "76561198125014864",
+			"CarId": 1,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 1837151,
+			"LapTime": 98673,
+			"Sectors": [
+				26771,
+				37949,
+				33953
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "WET",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Nau",
+			"DriverGuid": "76561198170493259",
+			"CarId": 5,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 1866193,
+			"LapTime": 330717,
+			"Sectors": [
+				251481,
+				40841,
+				38395
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "WET",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "antsaws",
+			"DriverGuid": "76561198012125830",
+			"CarId": 0,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 1918570,
+			"LapTime": 94071,
+			"Sectors": [
+				27875,
+				33616,
+				32580
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "WET",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Peluca",
+			"DriverGuid": "76561198126616939",
+			"CarId": 4,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 1923134,
+			"LapTime": 98765,
+			"Sectors": [
+				27773,
+				36590,
+				34402
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "WET",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "GasparTrooper",
+			"DriverGuid": "76561198125014864",
+			"CarId": 1,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 1944069,
+			"LapTime": 106920,
+			"Sectors": [
+				27913,
+				40415,
+				38592
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "WET",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "Nau",
+			"DriverGuid": "76561198170493259",
+			"CarId": 5,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 1964917,
+			"LapTime": 98729,
+			"Sectors": [
+				28264,
+				35249,
+				35216
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "WET",
+			"Restrictor": 0
+		},
+		{
+			"DriverName": "stefano",
+			"DriverGuid": "76561198080462192",
+			"CarId": 2,
+			"CarModel": "toyota_gr86_2022",
+			"Timestamp": 2007550,
+			"LapTime": 355417,
+			"Sectors": [
+				286153,
+				34763,
+				34501
+			],
+			"Cuts": 0,
+			"BallastKG": 0,
+			"Tyre": "WET",
+			"Restrictor": 0
+		}
+	],
+	"Events": [
+		{
+			"Type": "COLLISION_WITH_CAR",
+			"CarId": 0,
+			"Driver": {
+				"Name": "antsaws",
+				"Team": "",
+				"Nation": "CHL",
+				"Guid": "76561198012125830",
+				"GuidsList": [
+					"76561198012125830"
+				]
+			},
+			"OtherCarId": 4,
+			"OtherDriver": {
+				"Name": "Peluca",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198126616939",
+				"GuidsList": [
+					"76561198126616939"
+				]
+			},
+			"ImpactSpeed": 9.120268,
+			"WorldPosition": {
+				"X": 357.8795,
+				"Y": 5.2502155,
+				"Z": 675.45715
+			},
+			"RelPosition": {
+				"X": -0.4126488,
+				"Y": -0.14560123,
+				"Z": -2.341172
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_CAR",
+			"CarId": 4,
+			"Driver": {
+				"Name": "Peluca",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198126616939",
+				"GuidsList": [
+					"76561198126616939"
+				]
+			},
+			"OtherCarId": 0,
+			"OtherDriver": {
+				"Name": "antsaws",
+				"Team": "",
+				"Nation": "CHL",
+				"Guid": "76561198012125830",
+				"GuidsList": [
+					"76561198012125830"
+				]
+			},
+			"ImpactSpeed": 8.827894,
+			"WorldPosition": {
+				"X": 358.69247,
+				"Y": 5.266145,
+				"Z": 675.03796
+			},
+			"RelPosition": {
+				"X": -0.00009862287,
+				"Y": -0.027646767,
+				"Z": 1.8784
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_CAR",
+			"CarId": 5,
+			"Driver": {
+				"Name": "Nau",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198170493259",
+				"GuidsList": [
+					"76561198170493259"
+				]
+			},
+			"OtherCarId": 4,
+			"OtherDriver": {
+				"Name": "Peluca",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198126616939",
+				"GuidsList": [
+					"76561198126616939"
+				]
+			},
+			"ImpactSpeed": 20.337015,
+			"WorldPosition": {
+				"X": 310.49918,
+				"Y": 5.2044673,
+				"Z": 653.44696
+			},
+			"RelPosition": {
+				"X": -0.8625541,
+				"Y": -0.21250811,
+				"Z": 1.2697787
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_CAR",
+			"CarId": 0,
+			"Driver": {
+				"Name": "antsaws",
+				"Team": "",
+				"Nation": "CHL",
+				"Guid": "76561198012125830",
+				"GuidsList": [
+					"76561198012125830"
+				]
+			},
+			"OtherCarId": 4,
+			"OtherDriver": {
+				"Name": "Peluca",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198126616939",
+				"GuidsList": [
+					"76561198126616939"
+				]
+			},
+			"ImpactSpeed": 8.375042,
+			"WorldPosition": {
+				"X": 337.01318,
+				"Y": 5.4015875,
+				"Z": 674.73706
+			},
+			"RelPosition": {
+				"X": -0.89351207,
+				"Y": -0.17388631,
+				"Z": -2.0833247
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_CAR",
+			"CarId": 4,
+			"Driver": {
+				"Name": "Peluca",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198126616939",
+				"GuidsList": [
+					"76561198126616939"
+				]
+			},
+			"OtherCarId": 5,
+			"OtherDriver": {
+				"Name": "Nau",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198170493259",
+				"GuidsList": [
+					"76561198170493259"
+				]
+			},
+			"ImpactSpeed": 43.794144,
+			"WorldPosition": {
+				"X": 305.61768,
+				"Y": 5.694597,
+				"Z": 645.6006
+			},
+			"RelPosition": {
+				"X": 0.8934898,
+				"Y": 0.2909422,
+				"Z": -2.0519035
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_CAR",
+			"CarId": 5,
+			"Driver": {
+				"Name": "Nau",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198170493259",
+				"GuidsList": [
+					"76561198170493259"
+				]
+			},
+			"OtherCarId": 4,
+			"OtherDriver": {
+				"Name": "Peluca",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198126616939",
+				"GuidsList": [
+					"76561198126616939"
+				]
+			},
+			"ImpactSpeed": 21.436813,
+			"WorldPosition": {
+				"X": 370.58466,
+				"Y": 8.578795,
+				"Z": 127.46169
+			},
+			"RelPosition": {
+				"X": 0.60128194,
+				"Y": -0.14906964,
+				"Z": -2.2860897
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_CAR",
+			"CarId": 4,
+			"Driver": {
+				"Name": "Peluca",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198126616939",
+				"GuidsList": [
+					"76561198126616939"
+				]
+			},
+			"OtherCarId": 5,
+			"OtherDriver": {
+				"Name": "Nau",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198170493259",
+				"GuidsList": [
+					"76561198170493259"
+				]
+			},
+			"ImpactSpeed": 22.537434,
+			"WorldPosition": {
+				"X": 370.55548,
+				"Y": 8.576383,
+				"Z": 127.317894
+			},
+			"RelPosition": {
+				"X": -0.44357616,
+				"Y": -0.12634772,
+				"Z": 1.8427184
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_ENV",
+			"CarId": 5,
+			"Driver": {
+				"Name": "Nau",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198170493259",
+				"GuidsList": [
+					"76561198170493259"
+				]
+			},
+			"OtherCarId": -1,
+			"OtherDriver": {
+				"Name": "",
+				"Team": "",
+				"Nation": "",
+				"Guid": "",
+				"GuidsList": null
+			},
+			"ImpactSpeed": 14.593256,
+			"WorldPosition": {
+				"X": 471.9988,
+				"Y": 3.451123,
+				"Z": 469.48865
+			},
+			"RelPosition": {
+				"X": 0.8935099,
+				"Y": -0.17388621,
+				"Z": -2.0833228
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_ENV",
+			"CarId": 0,
+			"Driver": {
+				"Name": "antsaws",
+				"Team": "",
+				"Nation": "CHL",
+				"Guid": "76561198012125830",
+				"GuidsList": [
+					"76561198012125830"
+				]
+			},
+			"OtherCarId": -1,
+			"OtherDriver": {
+				"Name": "",
+				"Team": "",
+				"Nation": "",
+				"Guid": "",
+				"GuidsList": null
+			},
+			"ImpactSpeed": 76.27123,
+			"WorldPosition": {
+				"X": 175.5083,
+				"Y": -0.5042329,
+				"Z": -268.17334
+			},
+			"RelPosition": {
+				"X": -0.8019588,
+				"Y": 0.31093055,
+				"Z": 1.605145
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_ENV",
+			"CarId": 0,
+			"Driver": {
+				"Name": "antsaws",
+				"Team": "",
+				"Nation": "CHL",
+				"Guid": "76561198012125830",
+				"GuidsList": [
+					"76561198012125830"
+				]
+			},
+			"OtherCarId": -1,
+			"OtherDriver": {
+				"Name": "",
+				"Team": "",
+				"Nation": "",
+				"Guid": "",
+				"GuidsList": null
+			},
+			"ImpactSpeed": 52.60005,
+			"WorldPosition": {
+				"X": 178.2463,
+				"Y": -0.5008555,
+				"Z": -280.29175
+			},
+			"RelPosition": {
+				"X": -0.8165801,
+				"Y": 0.2921543,
+				"Z": -2.0776837
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_CAR",
+			"CarId": 2,
+			"Driver": {
+				"Name": "stefano",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198080462192",
+				"GuidsList": [
+					"76561198080462192"
+				]
+			},
+			"OtherCarId": 5,
+			"OtherDriver": {
+				"Name": "Nau",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198170493259",
+				"GuidsList": [
+					"76561198170493259"
+				]
+			},
+			"ImpactSpeed": 43.223106,
+			"WorldPosition": {
+				"X": 66.44476,
+				"Y": -0.8856105,
+				"Z": -386.0432
+			},
+			"RelPosition": {
+				"X": 0.81358206,
+				"Y": 0.14531939,
+				"Z": 1.5938934
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_CAR",
+			"CarId": 5,
+			"Driver": {
+				"Name": "Nau",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198170493259",
+				"GuidsList": [
+					"76561198170493259"
+				]
+			},
+			"OtherCarId": 2,
+			"OtherDriver": {
+				"Name": "stefano",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198080462192",
+				"GuidsList": [
+					"76561198080462192"
+				]
+			},
+			"ImpactSpeed": 42.596985,
+			"WorldPosition": {
+				"X": 66.38734,
+				"Y": -1.1512825,
+				"Z": -386.04575
+			},
+			"RelPosition": {
+				"X": 0.82543087,
+				"Y": -0.16749932,
+				"Z": -2.137506
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_ENV",
+			"CarId": 0,
+			"Driver": {
+				"Name": "antsaws",
+				"Team": "",
+				"Nation": "CHL",
+				"Guid": "76561198012125830",
+				"GuidsList": [
+					"76561198012125830"
+				]
+			},
+			"OtherCarId": -1,
+			"OtherDriver": {
+				"Name": "",
+				"Team": "",
+				"Nation": "",
+				"Guid": "",
+				"GuidsList": null
+			},
+			"ImpactSpeed": 54.86456,
+			"WorldPosition": {
+				"X": 672.80756,
+				"Y": 5.3325505,
+				"Z": -159.9996
+			},
+			"RelPosition": {
+				"X": -0.6882242,
+				"Y": 0.16500871,
+				"Z": 1.6317563
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_CAR",
+			"CarId": 2,
+			"Driver": {
+				"Name": "stefano",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198080462192",
+				"GuidsList": [
+					"76561198080462192"
+				]
+			},
+			"OtherCarId": 1,
+			"OtherDriver": {
+				"Name": "GasparTrooper",
+				"Team": "",
+				"Nation": "ARG",
+				"Guid": "76561198125014864",
+				"GuidsList": [
+					"76561198125014864"
+				]
+			},
+			"ImpactSpeed": 67.76859,
+			"WorldPosition": {
+				"X": 151.09149,
+				"Y": -1.2189287,
+				"Z": -317.0616
+			},
+			"RelPosition": {
+				"X": -0.8930405,
+				"Y": 0.17079617,
+				"Z": -2.059433
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_CAR",
+			"CarId": 1,
+			"Driver": {
+				"Name": "GasparTrooper",
+				"Team": "",
+				"Nation": "ARG",
+				"Guid": "76561198125014864",
+				"GuidsList": [
+					"76561198125014864"
+				]
+			},
+			"OtherCarId": 2,
+			"OtherDriver": {
+				"Name": "stefano",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198080462192",
+				"GuidsList": [
+					"76561198080462192"
+				]
+			},
+			"ImpactSpeed": 70.85001,
+			"WorldPosition": {
+				"X": 151.082,
+				"Y": -1.5855329,
+				"Z": -317.06555
+			},
+			"RelPosition": {
+				"X": -0.4442954,
+				"Y": -0.11444839,
+				"Z": 1.8432685
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_ENV",
+			"CarId": 4,
+			"Driver": {
+				"Name": "Peluca",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198126616939",
+				"GuidsList": [
+					"76561198126616939"
+				]
+			},
+			"OtherCarId": -1,
+			"OtherDriver": {
+				"Name": "",
+				"Team": "",
+				"Nation": "",
+				"Guid": "",
+				"GuidsList": null
+			},
+			"ImpactSpeed": 47.877007,
+			"WorldPosition": {
+				"X": 308.79614,
+				"Y": 6.1605067,
+				"Z": 702.71765
+			},
+			"RelPosition": {
+				"X": 0.4172965,
+				"Y": 0.2476778,
+				"Z": 1.8025703
+			}
+		},
+		{
+			"Type": "COLLISION_WITH_ENV",
+			"CarId": 5,
+			"Driver": {
+				"Name": "Nau",
+				"Team": "",
+				"Nation": "ITA",
+				"Guid": "76561198170493259",
+				"GuidsList": [
+					"76561198170493259"
+				]
+			},
+			"OtherCarId": -1,
+			"OtherDriver": {
+				"Name": "",
+				"Team": "",
+				"Nation": "",
+				"Guid": "",
+				"GuidsList": null
+			},
+			"ImpactSpeed": 93.13816,
+			"WorldPosition": {
+				"X": 340.80573,
+				"Y": 6.064136,
+				"Z": 724.0827
+			},
+			"RelPosition": {
+				"X": -0.82246524,
+				"Y": -0.24596769,
+				"Z": 1.6296005
+			}
+		}
+	]
+}

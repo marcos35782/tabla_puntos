@@ -87,9 +87,26 @@
                 ${App.views.crashMap && App.views.crashMap.available(state, race) ? `<button type="button" data-action="crash-map-open" data-id="${race.id}" class="btn btn-ghost btn-sm">💥 Choques en el mapa</button>` : ''}
                 <button type="button" data-action="share-race" data-id="${race.id}" class="btn btn-ghost btn-sm">${App.ui.icon('upload')} Compartir</button>
             </div>
-            ${race.manual ? `<div class="text-[11px] text-gray-500">Resultado cargado a mano: sin tiempos ni estadísticas de esta carrera.</div>` : ''}
+            ${offsLine(race, state)}
+            ${race.manual ? `<div class="text-[11px] text-gray-500">${race.replay
+                ? `Resultado cargado a mano. Tiempos sacados de la repetición${race.replay.recordedBy && byId(race.replay.recordedBy) ? ` de ${escapeHTML(byId(race.replay.recordedBy).name)}` : ''}: los toques entre autos no figuran.`
+                : 'Resultado cargado a mano: sin tiempos ni estadísticas de esta carrera.'}</div>` : ''}
             ${absent.length ? `<div class="text-[11px] text-gray-500">No corrieron: ${absent.map(d => escapeHTML(d.name)).join(', ')}</div>` : ''}
         </article>`;
+    }
+
+    /** Trompos y salidas de pista (salen de la repetición, en las fechas que la tienen). */
+    function offsLine(race, state) {
+        if (!race.offs || !race.offs.length) return '';
+        const by = {};
+        for (const o of race.offs) (by[o.driverId] = by[o.driverId] || []).push(o);
+        const items = Object.entries(by).map(([id, list]) => {
+            const d = state.drivers.find(x => x.id === id);
+            const spins = list.filter(o => o.kind === 'spin').length, offs = list.length - spins;
+            const parts = [spins ? `${spins} ${spins === 1 ? 'trompo' : 'trompos'}` : '', offs ? `${offs} ${offs === 1 ? 'salida' : 'salidas'}` : ''].filter(Boolean).join(' y ');
+            return { name: d ? d.name : id, n: list.length, text: `${escapeHTML(d ? d.name : id)} (${parts}, ${list.length === 1 ? 'vuelta' : 'vueltas'} ${[...new Set(list.map(o => o.lap))].join(', ')})` };
+        }).sort((a, b) => b.n - a.n);
+        return `<div class="text-[11px] text-gray-400">🌀 Trompos y salidas de pista: ${items.map(i => i.text).join(' · ')}</div>`;
     }
 
     /** Ronda que existe en el calendario pero todavía no suma puntos (ej: falta el RACE.json). */

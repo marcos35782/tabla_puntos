@@ -192,3 +192,17 @@ test('plugin de choques: con el archivo _CHOQUES la vuelta es exacta (aunque el 
     const other = incidentsOf(race, { collisions: [{ type: 'env', carId: 9, lap: 3, ms: 1 }], laps: [] });
     assert.ok(other.every(i => !i.exact));
 });
+
+test('repetición: las fechas cargadas a mano tienen tiempos de vuelta y coinciden con el resultado', () => {
+    const t = require('../data/tournament.json');
+    const lime = t.races.find(r => r.trackId === 'rt_lime_rock_park');
+    assert.ok(lime.manual && lime.replay);
+    assert.equal(lime.raceLaps, 10);
+    assert.equal(lime.lapTimes.d_antsaws.length, 10);
+    assert.equal(lime.fastestLapTime, 61077);
+    assert.equal(lime.lapTimes.d_gaspar[0], 73686);   // el que grabó: tiempos exactos
+    assert.deepEqual(t.warnings.filter(w => /repetición/.test(w)), []);
+    const summit = t.races.find(r => r.trackId === 'summit_point_main');
+    assert.equal(summit.results.find(r => r.driverId === 'd_nauta').laps, 7);   // le sacaron una vuelta
+    assert.ok(summit.offs.length > 0 && summit.offs.every(o => o.driverId && Number.isFinite(o.x)));
+});

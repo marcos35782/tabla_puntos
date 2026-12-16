@@ -102,6 +102,16 @@ function buildTournament({ rawDir, championship, drivers, rawRoot, configDir, in
 
     const races = [];
     const pendingRounds = [];
+    // Nombre en el juego → piloto (para las repeticiones, que traen nombres y no Steam GUID)
+    const nameToId = {};
+    for (const d of driverList) nameToId[d.name.toLowerCase()] = d.id;
+    for (const ev of events) {
+        for (const ses of Object.values(ev.sessions || {}).flat()) {
+            for (const r of (ses.data && ses.data.Result) || []) {
+                if (r.DriverName && r.DriverGuid && guidToId[r.DriverGuid]) nameToId[r.DriverName.trim().toLowerCase()] = guidToId[r.DriverGuid];
+            }
+        }
+    }
 
     events.forEach((ev, idx) => {
         const round = idx + 1;
@@ -141,6 +151,9 @@ function buildTournament({ rawDir, championship, drivers, rawRoot, configDir, in
                     totalTime: null,
                 })),
             });
+            // Si hay una repetición procesada (scripts/replay.js), se completan tiempos y salidas de pista
+            const replayFile = path.join(rawDir, ev.folder, 'replay.json');
+            if (fs.existsSync(replayFile)) applyReplay(races[races.length - 1], readJson(replayFile), nameToId, warnings, round);
             return;
         }
         const anySession = Object.values(ev.sessions).flat()[0];
@@ -311,6 +324,46 @@ function buildTournament({ rawDir, championship, drivers, rawRoot, configDir, in
         rules,
         trackMaps: loadTrackMaps(tracksDir === undefined ? path.join(__dirname, '..', '..', 'assets', 'tracks') : tracksDir, races.map(r => r.trackId)),
     };
+}
+
+/**
+ * Completa una fecha cargada a mano con lo que salió de la repetición (data/raw/.../replay.json):
+ * tiempos de vuelta, mejor vuelta y salidas de pista. Los puntos no cambian: el resultado sigue
+ * siendo el cargado a mano (si el orden de la repetición no coincide, se avisa).
+ */
+function applyReplay(race, rep, nameToId, warnings, round) {
+    const ids = {};
+    for (const c of rep.cars || []) {
+        const id = nameToId[String(c.name).trim().toLowerCase()];
+        if (id) ids[c.name] = id;
+        else warnings.push(`Ronda ${round}: en la repetición hay un piloto que no se reconoce ("${c.name}").`);
+    }
+    const byId = Object.fromEntries((rep.cars || []).filter(c => ids[c.name]).map(c => [ids[c.name], c]));
+    // Control: el orden de llegada de la repetición tiene que ser el cargado a mano
+    const order = (rep.cars || []).filter(c => ids[c.name] && c.laps.length)
+        .sort((a, b) => (b.laps.length - a.laps.length) || (a.finishTime - b.finishTime)).map(c => ids[c.name]);
+    const manualOrder = race.results.filter(r => !r.dnf && byId[r.driverId]).sort((a, b) => a.position - b.position).map(r => r.driverId);
+    if (order.slice(0, manualOrder.length).join() !== manualOrder.join()) {
+        warnings.push(`Ronda ${round} (${race.circuit}): el orden de la repetición (${order.join(', ')}) no coincide con el cargado a mano.`);
+    }
+    race.replay = { recordedBy: nameToId[String(rep.recordedBy).toLowerCase()] || rep.recordedBy, source: rep.source || null };
+    race.raceLaps = rep.laps || null;
+    race.car = rep.model || race.car;
+    for (const res of race.results) {
+        const c = byId[res.driverId];
+        if (!c || !c.laps.length) continue;
+        race.lapTimes[res.driverId] = c.laps;
+        res.laps = c.laps.length;
+        res.bestLap = Math.min(...c.laps);
+        res.totalTime = c.laps.length === rep.laps ? c.finishTime : null;
+    }
+    const fl = race.results.find(r => r.driverId === race.fastestLapDriverId);
+    const bestAll = race.results.filter(r => r.bestLap).sort((a, b) => a.bestLap - b.bestLap)[0];
+    race.fastestLapTime = fl && fl.bestLap ? fl.bestLap : (bestAll ? bestAll.bestLap : null);
+    if (!race.fastestLapDriverId && bestAll) race.fastestLapDriverId = bestAll.driverId;
+    // Trompos y salidas de pista (posición en el mundo de AC, para el mapa)
+    race.offs = (rep.cars || []).filter(c => ids[c.name]).flatMap(c => (c.offs || []).map(o => ({ driverId: ids[c.name], ...o })))
+        .sort((a, b) => a.ms - b.ms);
 }
 
 /**

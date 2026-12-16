@@ -1,0 +1,182 @@
+{
+ "track": "rt_lime_rock_park",
+ "config": "chicane",
+ "hz": 33.333333333333336,
+ "start": 19980,
+ "finish": {
+  "x": -98.77248985290947,
+  "z": 175.02044754028321
+ },
+ "laps": 10,
+ "recordedBy": "GasparTrooper",
+ "model": "ks_mazda_mx5_cup",
+ "cars": [
+  {
+   "name": "GasparTrooper",
+   "skin": "20_gaspar_911",
+   "laps": [
+    73686,
+    64647,
+    62927,
+    62508,
+    63269,
+    63488,
+    62719,
+    63114,
+    62936,
+    71201
+   ],
+   "finishTime": 650491,
+   "offs": []
+  },
+  {
+   "name": "MarKE",
+   "skin": "21_marke_35",
+   "laps": [
+    74797,
+    67389,
+    65536,
+    66504,
+    65444,
+    66119,
+    63581,
+    65874,
+    64145,
+    63388
+   ],
+   "finishTime": 662777,
+   "offs": [
+    {
+     "kind": "off",
+     "lap": 1,
+     "ms": 44640,
+     "x": 163.5,
+     "z": -357.6,
+     "seconds": 1,
+     "minSpeed": 77
+    },
+    {
+     "kind": "off",
+     "lap": 4,
+     "ms": 228150,
+     "x": -151,
+     "z": -83.4,
+     "seconds": 1.3,
+     "minSpeed": 84
+    },
+    {
+     "kind": "off",
+     "lap": 8,
+     "ms": 476640,
+     "x": -408.1,
+     "z": 118.3,
+     "seconds": 4.5,
+     "minSpeed": 74
+    }
+   ]
+  },
+  {
+   "name": "antsaws",
+   "skin": "99_rei_ayanami",
+   "laps": [
+    72325,
+    64712,
+    63436,
+    62287,
+    69011,
+    62734,
+    61077,
+    63818,
+    61298,
+    62690
+   ],
+   "finishTime": 643388,
+   "offs": [
+    {
+     "kind": "off",
+     "lap": 5,
+     "ms": 313650,
+     "x": 383.4,
+     "z": 73,
+     "seconds": 3.1,
+     "minSpeed": 48
+    }
+   ]
+  },
+  {
+   "name": "stefano",
+   "skin": "23_kiwi_25",
+   "laps": [
+    79757,
+    71713,
+    69430,
+    67434,
+    68068,
+    68023,
+    66549,
+    67683,
+    67209,
+    64808
+   ],
+   "finishTime": 690674,
+   "offs": [
+    {
+     "kind": "off",
+     "lap": 2,
+     "ms": 86580,
+     "x": -391.8,
+     "z": 146.2,
+     "seconds": 1.6,
+     "minSpeed": 84
+    },
+    {
+     "kind": "off",
+     "lap": 2,
+     "ms": 101700,
+     "x": -150.5,
+     "z": -83.5,
+     "seconds": 1.6,
+     "minSpeed": 89
+    },
+    {
+     "kind": "off",
+     "lap": 8,
+     "ms": 497340,
+     "x": -380.8,
+     "z": 157.7,
+     "seconds": 1.3,
+     "minSpeed": 50
+    }
+   ]
+  },
+  {
+   "name": "Bagna",
+   "skin": "18_antsaws_27",
+   "laps": [
+    79850,
+    65227,
+    63719,
+    65483,
+    65433,
+    63864,
+    63245,
+    62731,
+    64456,
+    63091
+   ],
+   "finishTime": 657099,
+   "offs": [
+    {
+     "kind": "off",
+     "lap": 1,
+     "ms": 30420,
+     "x": -157,
+     "z": -93,
+     "seconds": 2.8,
+     "minSpeed": 40
+    }
+   ]
+  }
+ ],
+ "source": "AC_011226-233209_R_ks_mazda_mx5_cup_rt_lime_rock_park_chicane.acreplay"
+}

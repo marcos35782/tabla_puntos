@@ -710,16 +710,77 @@
       "folder": "lime rock park",
       "date": "2026-12-01",
       "manual": true,
-      "raceLaps": null,
+      "raceLaps": 10,
       "sourceFile": "lime rock park/resultados.json",
       "fastestLapDriverId": "d_antsaws",
-      "fastestLapTime": null,
+      "fastestLapTime": 61077,
       "poleDriverId": "d_antsaws",
       "poleTime": null,
-      "car": null,
+      "car": "ks_mazda_mx5_cup",
       "grid": null,
       "qualiTimes": null,
-      "lapTimes": {},
+      "lapTimes": {
+        "d_antsaws": [
+          72325,
+          64712,
+          63436,
+          62287,
+          69011,
+          62734,
+          61077,
+          63818,
+          61298,
+          62690
+        ],
+        "d_gaspar": [
+          73686,
+          64647,
+          62927,
+          62508,
+          63269,
+          63488,
+          62719,
+          63114,
+          62936,
+          71201
+        ],
+        "d_bagna": [
+          79850,
+          65227,
+          63719,
+          65483,
+          65433,
+          63864,
+          63245,
+          62731,
+          64456,
+          63091
+        ],
+        "d_marke": [
+          74797,
+          67389,
+          65536,
+          66504,
+          65444,
+          66119,
+          63581,
+          65874,
+          64145,
+          63388
+        ],
+        "d_kiwi": [
+          79757,
+          71713,
+          69430,
+          67434,
+          68068,
+          68023,
+          66549,
+          67683,
+          67209,
+          64808
+        ]
+      },
       "lapCuts": {},
       "contacts": null,
       "incidents": [],
@@ -730,41 +791,41 @@
           "driverId": "d_antsaws",
           "position": 1,
           "dnf": false,
-          "laps": null,
-          "bestLap": null,
-          "totalTime": null
+          "laps": 10,
+          "bestLap": 61077,
+          "totalTime": 643388
         },
         {
           "driverId": "d_gaspar",
           "position": 2,
           "dnf": false,
-          "laps": null,
-          "bestLap": null,
-          "totalTime": null
+          "laps": 10,
+          "bestLap": 62508,
+          "totalTime": 650491
         },
         {
           "driverId": "d_bagna",
           "position": 3,
           "dnf": false,
-          "laps": null,
-          "bestLap": null,
-          "totalTime": null
+          "laps": 10,
+          "bestLap": 62731,
+          "totalTime": 657099
         },
         {
           "driverId": "d_marke",
           "position": 4,
           "dnf": false,
-          "laps": null,
-          "bestLap": null,
-          "totalTime": null
+          "laps": 10,
+          "bestLap": 63388,
+          "totalTime": 662777
         },
         {
           "driverId": "d_kiwi",
           "position": 5,
           "dnf": false,
-          "laps": null,
-          "bestLap": null,
-          "totalTime": null
+          "laps": 10,
+          "bestLap": 64808,
+          "totalTime": 690674
         },
         {
           "driverId": "d_nauta",
@@ -773,6 +834,92 @@
           "laps": null,
           "bestLap": null,
           "totalTime": null
+        }
+      ],
+      "replay": {
+        "recordedBy": "d_gaspar",
+        "source": "AC_011226-233209_R_ks_mazda_mx5_cup_rt_lime_rock_park_chicane.acreplay"
+      },
+      "offs": [
+        {
+          "driverId": "d_bagna",
+          "kind": "off",
+          "lap": 1,
+          "ms": 30420,
+          "x": -157,
+          "z": -93,
+          "seconds": 2.8,
+          "minSpeed": 40
+        },
+        {
+          "driverId": "d_marke",
+          "kind": "off",
+          "lap": 1,
+          "ms": 44640,
+          "x": 163.5,
+          "z": -357.6,
+          "seconds": 1,
+          "minSpeed": 77
+        },
+        {
+          "driverId": "d_kiwi",
+          "kind": "off",
+          "lap": 2,
+          "ms": 86580,
+          "x": -391.8,
+          "z": 146.2,
+          "seconds": 1.6,
+          "minSpeed": 84
+        },
+        {
+          "driverId": "d_kiwi",
+          "kind": "off",
+          "lap": 2,
+          "ms": 101700,
+          "x": -150.5,
+          "z": -83.5,
+          "seconds": 1.6,
+          "minSpeed": 89
+        },
+        {
+          "driverId": "d_marke",
+          "kind": "off",
+          "lap": 4,
+          "ms": 228150,
+          "x": -151,
+          "z": -83.4,
+          "seconds": 1.3,
+          "minSpeed": 84
+        },
+        {
+          "driverId": "d_antsaws",
+          "kind": "off",
+          "lap": 5,
+          "ms": 313650,
+          "x": 383.4,
+          "z": 73,
+          "seconds": 3.1,
+          "minSpeed": 48
+        },
+        {
+          "driverId": "d_marke",
+          "kind": "off",
+          "lap": 8,
+          "ms": 476640,
+          "x": -408.1,
+          "z": 118.3,
+          "seconds": 4.5,
+          "minSpeed": 74
+        },
+        {
+          "driverId": "d_kiwi",
+          "kind": "off",
+          "lap": 8,
+          "ms": 497340,
+          "x": -380.8,
+          "z": 157.7,
+          "seconds": 1.3,
+          "minSpeed": 50
         }
       ]
     },
@@ -2141,16 +2288,100 @@
       "folder": "okayama",
       "date": "2026-12-03",
       "manual": true,
-      "raceLaps": null,
+      "raceLaps": 10,
       "sourceFile": "okayama/resultados.json",
       "fastestLapDriverId": "d_bagna",
-      "fastestLapTime": null,
+      "fastestLapTime": 62182,
       "poleDriverId": "d_antsaws",
       "poleTime": null,
-      "car": null,
+      "car": "ks_mazda_mx5_cup",
       "grid": null,
       "qualiTimes": null,
-      "lapTimes": {},
+      "lapTimes": {
+        "d_bagna": [
+          74881,
+          65068,
+          65084,
+          63353,
+          63245,
+          63694,
+          63090,
+          62182,
+          62188,
+          62892
+        ],
+        "d_antsaws": [
+          73597,
+          70372,
+          64469,
+          63130,
+          64282,
+          62992,
+          62238,
+          64120,
+          62990,
+          63014
+        ],
+        "d_gaspar": [
+          74911,
+          66758,
+          63691,
+          63640,
+          64067,
+          62597,
+          64272,
+          65371,
+          64036,
+          64238
+        ],
+        "d_kiwi": [
+          75711,
+          65750,
+          64967,
+          64631,
+          64195,
+          62604,
+          63058,
+          65120,
+          65173,
+          63824
+        ],
+        "d_marke": [
+          74230,
+          68388,
+          64868,
+          63701,
+          62863,
+          62294,
+          63714,
+          66058,
+          65028,
+          65461
+        ],
+        "d_peluca": [
+          78028,
+          65699,
+          69770,
+          64879,
+          65520,
+          68028,
+          65489,
+          66461,
+          64248,
+          70794
+        ],
+        "d_nauta": [
+          77547,
+          70975,
+          72877,
+          71474,
+          66788,
+          66966,
+          67457,
+          69645,
+          65521
+        ]
+      },
       "lapCuts": {},
       "contacts": null,
       "incidents": [],
@@ -2161,57 +2392,133 @@
           "driverId": "d_bagna",
           "position": 1,
           "dnf": false,
-          "laps": null,
-          "bestLap": null,
-          "totalTime": null
+          "laps": 10,
+          "bestLap": 62182,
+          "totalTime": 645677
         },
         {
           "driverId": "d_antsaws",
           "position": 2,
           "dnf": false,
-          "laps": null,
-          "bestLap": null,
-          "totalTime": null
+          "laps": 10,
+          "bestLap": 62238,
+          "totalTime": 651205
         },
         {
           "driverId": "d_gaspar",
           "position": 3,
           "dnf": false,
-          "laps": null,
-          "bestLap": null,
-          "totalTime": null
+          "laps": 10,
+          "bestLap": 62597,
+          "totalTime": 653567
         },
         {
           "driverId": "d_kiwi",
           "position": 4,
           "dnf": false,
-          "laps": null,
-          "bestLap": null,
-          "totalTime": null
+          "laps": 10,
+          "bestLap": 62604,
+          "totalTime": 655032
         },
         {
           "driverId": "d_marke",
           "position": 5,
           "dnf": false,
-          "laps": null,
-          "bestLap": null,
-          "totalTime": null
+          "laps": 10,
+          "bestLap": 62294,
+          "totalTime": 656604
         },
         {
           "driverId": "d_peluca",
           "position": 6,
           "dnf": false,
-          "laps": null,
-          "bestLap": null,
-          "totalTime": null
+          "laps": 10,
+          "bestLap": 64248,
+          "totalTime": 678914
         },
         {
           "driverId": "d_nauta",
           "position": 7,
           "dnf": false,
-          "laps": null,
-          "bestLap": null,
+          "laps": 9,
+          "bestLap": 65521,
           "totalTime": null
+        }
+      ],
+      "replay": {
+        "recordedBy": "d_gaspar",
+        "source": "AC_031226-225325_R_ks_mazda_mx5_cup_okayama_circuit_piper.acreplay"
+      },
+      "offs": [
+        {
+          "driverId": "d_nauta",
+          "kind": "off",
+          "lap": 2,
+          "ms": 84060,
+          "x": -129.6,
+          "z": 162.9,
+          "seconds": 3.3,
+          "minSpeed": 46
+        },
+        {
+          "driverId": "d_nauta",
+          "kind": "spin",
+          "lap": 3,
+          "ms": 153630,
+          "x": -104.5,
+          "z": 207.7,
+          "seconds": 3.7,
+          "minSpeed": 14
+        },
+        {
+          "driverId": "d_nauta",
+          "kind": "off",
+          "lap": 3,
+          "ms": 171900,
+          "x": 68.5,
+          "z": 62,
+          "seconds": 0.7,
+          "minSpeed": 102
+        },
+        {
+          "driverId": "d_peluca",
+          "kind": "off",
+          "lap": 3,
+          "ms": 176310,
+          "x": 393.6,
+          "z": 57.9,
+          "seconds": 1.9,
+          "minSpeed": 39
+        },
+        {
+          "driverId": "d_nauta",
+          "kind": "spin",
+          "lap": 4,
+          "ms": 226800,
+          "x": -115.6,
+          "z": 194.5,
+          "seconds": 2.3,
+          "minSpeed": 24
+        },
+        {
+          "driverId": "d_marke",
+          "kind": "off",
+          "lap": 10,
+          "ms": 596430,
+          "x": -112.5,
+          "z": 198.3,
+          "seconds": 1.4,
+          "minSpeed": 43
+        },
+        {
+          "driverId": "d_peluca",
+          "kind": "off",
+          "lap": 10,
+          "ms": 661050,
+          "x": 538.4,
+          "z": 169.7,
+          "seconds": 2.5,
+          "minSpeed": 41
         }
       ]
     },
@@ -2223,16 +2530,86 @@
       "folder": "summit point",
       "date": "2026-12-04",
       "manual": true,
-      "raceLaps": null,
+      "raceLaps": 8,
       "sourceFile": "summit point/resultados.json",
       "fastestLapDriverId": "d_marke",
-      "fastestLapTime": null,
+      "fastestLapTime": 84609,
       "poleDriverId": "d_bagna",
       "poleTime": null,
-      "car": null,
+      "car": "ks_mazda_mx5_cup",
       "grid": null,
       "qualiTimes": null,
-      "lapTimes": {},
+      "lapTimes": {
+        "d_bagna": [
+          101590,
+          85958,
+          86700,
+          86490,
+          85346,
+          85293,
+          86859,
+          85206
+        ],
+        "d_marke": [
+          105231,
+          88965,
+          85880,
+          86330,
+          85562,
+          87321,
+          85885,
+          84609
+        ],
+        "d_gaspar": [
+          105840,
+          90643,
+          88512,
+          87875,
+          86533,
+          87432,
+          87700,
+          86181
+        ],
+        "d_antsaws": [
+          112312,
+          91916,
+          87394,
+          88170,
+          86006,
+          85016,
+          84826,
+          85545
+        ],
+        "d_kiwi": [
+          111862,
+          89277,
+          96562,
+          88988,
+          91001,
+          87956,
+          88615,
+          92174
+        ],
+        "d_peluca": [
+          114189,
+          98203,
+          90820,
+          91993,
+          101476,
+          91657,
+          92878,
+          91333
+        ],
+        "d_nauta": [
+          115866,
+          126892,
+          98607,
+          96316,
+          94207,
+          91988,
+          127202
+        ]
+      },
       "lapCuts": {},
       "contacts": null,
       "incidents": [],
@@ -2243,57 +2620,253 @@
           "driverId": "d_bagna",
           "position": 1,
           "dnf": false,
-          "laps": null,
-          "bestLap": null,
-          "totalTime": null
+          "laps": 8,
+          "bestLap": 85206,
+          "totalTime": 703442
         },
         {
           "driverId": "d_marke",
           "position": 2,
           "dnf": false,
-          "laps": null,
-          "bestLap": null,
-          "totalTime": null
+          "laps": 8,
+          "bestLap": 84609,
+          "totalTime": 709783
         },
         {
           "driverId": "d_gaspar",
           "position": 3,
           "dnf": false,
-          "laps": null,
-          "bestLap": null,
-          "totalTime": null
+          "laps": 8,
+          "bestLap": 86181,
+          "totalTime": 720710
         },
         {
           "driverId": "d_antsaws",
           "position": 4,
           "dnf": false,
-          "laps": null,
-          "bestLap": null,
-          "totalTime": null
+          "laps": 8,
+          "bestLap": 84826,
+          "totalTime": 721186
         },
         {
           "driverId": "d_kiwi",
           "position": 5,
           "dnf": false,
-          "laps": null,
-          "bestLap": null,
-          "totalTime": null
+          "laps": 8,
+          "bestLap": 87956,
+          "totalTime": 746435
         },
         {
           "driverId": "d_peluca",
           "position": 6,
           "dnf": false,
-          "laps": null,
-          "bestLap": null,
-          "totalTime": null
+          "laps": 8,
+          "bestLap": 90820,
+          "totalTime": 772548
         },
         {
           "driverId": "d_nauta",
           "position": 7,
           "dnf": false,
-          "laps": null,
-          "bestLap": null,
+          "laps": 7,
+          "bestLap": 91988,
           "totalTime": null
+        }
+      ],
+      "replay": {
+        "recordedBy": "d_gaspar",
+        "source": "AC_031226-235002_R_ks_mazda_mx5_cup_summit_point_main_.acreplay"
+      },
+      "offs": [
+        {
+          "driverId": "d_nauta",
+          "kind": "spin",
+          "lap": 1,
+          "ms": 28890,
+          "x": 282.1,
+          "z": 612,
+          "seconds": 7.2,
+          "minSpeed": 1
+        },
+        {
+          "driverId": "d_bagna",
+          "kind": "off",
+          "lap": 1,
+          "ms": 40500,
+          "x": 390.2,
+          "z": 126.4,
+          "seconds": 2.9,
+          "minSpeed": 74
+        },
+        {
+          "driverId": "d_marke",
+          "kind": "off",
+          "lap": 1,
+          "ms": 43920,
+          "x": 364.2,
+          "z": 102.3,
+          "seconds": 0.6,
+          "minSpeed": 67
+        },
+        {
+          "driverId": "d_peluca",
+          "kind": "off",
+          "lap": 1,
+          "ms": 60030,
+          "x": 145,
+          "z": -327.5,
+          "seconds": 6.4,
+          "minSpeed": 46
+        },
+        {
+          "driverId": "d_kiwi",
+          "kind": "off",
+          "lap": 1,
+          "ms": 64350,
+          "x": 143.6,
+          "z": -327.6,
+          "seconds": 3.1,
+          "minSpeed": 36
+        },
+        {
+          "driverId": "d_antsaws",
+          "kind": "off",
+          "lap": 1,
+          "ms": 64530,
+          "x": 149.1,
+          "z": -324.8,
+          "seconds": 4.2,
+          "minSpeed": 42
+        },
+        {
+          "driverId": "d_nauta",
+          "kind": "off",
+          "lap": 1,
+          "ms": 70740,
+          "x": 107.7,
+          "z": -323.9,
+          "seconds": 1.9,
+          "minSpeed": 47
+        },
+        {
+          "driverId": "d_marke",
+          "kind": "off",
+          "lap": 2,
+          "ms": 118080,
+          "x": 347.1,
+          "z": 684.3,
+          "seconds": 0.9,
+          "minSpeed": 48
+        },
+        {
+          "driverId": "d_nauta",
+          "kind": "spin",
+          "lap": 2,
+          "ms": 128430,
+          "x": 352.8,
+          "z": 684.4,
+          "seconds": 8.1,
+          "minSpeed": 0
+        },
+        {
+          "driverId": "d_peluca",
+          "kind": "off",
+          "lap": 2,
+          "ms": 161370,
+          "x": 146.6,
+          "z": -326,
+          "seconds": 8.3,
+          "minSpeed": 51
+        },
+        {
+          "driverId": "d_antsaws",
+          "kind": "off",
+          "lap": 2,
+          "ms": 171450,
+          "x": 103,
+          "z": -381.4,
+          "seconds": 3.1,
+          "minSpeed": 48
+        },
+        {
+          "driverId": "d_nauta",
+          "kind": "off",
+          "lap": 2,
+          "ms": 195120,
+          "x": 120.5,
+          "z": -328.6,
+          "seconds": 2.3,
+          "minSpeed": 32
+        },
+        {
+          "driverId": "d_kiwi",
+          "kind": "spin",
+          "lap": 3,
+          "ms": 249930,
+          "x": 146.3,
+          "z": -326.5,
+          "seconds": 2.4,
+          "minSpeed": 14
+        },
+        {
+          "driverId": "d_nauta",
+          "kind": "spin",
+          "lap": 3,
+          "ms": 293310,
+          "x": 139,
+          "z": -328.5,
+          "seconds": 1.3,
+          "minSpeed": 0
+        },
+        {
+          "driverId": "d_kiwi",
+          "kind": "off",
+          "lap": 5,
+          "ms": 417960,
+          "x": 378.5,
+          "z": 116.4,
+          "seconds": 1.7,
+          "minSpeed": 85
+        },
+        {
+          "driverId": "d_peluca",
+          "kind": "off",
+          "lap": 5,
+          "ms": 442350,
+          "x": 150.9,
+          "z": -323.8,
+          "seconds": 3.2,
+          "minSpeed": 33
+        },
+        {
+          "driverId": "d_peluca",
+          "kind": "off",
+          "lap": 5,
+          "ms": 466020,
+          "x": 243.3,
+          "z": -503.1,
+          "seconds": 4,
+          "minSpeed": 54
+        },
+        {
+          "driverId": "d_nauta",
+          "kind": "off",
+          "lap": 5,
+          "ms": 483660,
+          "x": 152,
+          "z": -323.3,
+          "seconds": 2.3,
+          "minSpeed": 30
+        },
+        {
+          "driverId": "d_nauta",
+          "kind": "spin",
+          "lap": 7,
+          "ms": 707040,
+          "x": 712.7,
+          "z": -227.5,
+          "seconds": 9.4,
+          "minSpeed": 0
         }
       ]
     }
@@ -2322,5 +2895,5 @@
       "margin": 20
     }
   },
-  "generatedAt": "2026-12-15T23:12:05.266Z"
+  "generatedAt": "2026-12-16T00:37:19.337Z"
 }

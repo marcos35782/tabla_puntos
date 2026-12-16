@@ -230,7 +230,7 @@ test('resumen de temporada: MarKE (rival Bagna, víctima Nauta) y Bagna con debu
     assert.equal(w.victim.name, 'Nauta'); assert.equal(`${w.victim.won}-${w.victim.lost}`, '7-0');
     assert.equal(w.best.circuit, 'GP de Summit Point Main'); assert.equal(w.best.points, 19);
     assert.equal(`${w.finished}/${w.races}`, '8/8'); assert.equal(w.worst, 5); assert.equal(w.debut, null);
-    assert.equal(w.laps, null);   // hay fechas cargadas a mano, sin vueltas
+    assert.equal(w.laps, 71);     // las fechas a mano tienen las vueltas de la repetición
     const b = St.seasonWrapped(t, 'd_bagna', S);
     assert.equal(b.debut.circuit, 'GP de Lime Rock Park');
     assert.ok(St.seasonWrapped(t, 'd_antsaws', S).champion);

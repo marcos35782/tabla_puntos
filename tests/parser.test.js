@@ -48,7 +48,7 @@ test('extrae el id de pista del TrackName de CSP', () => {
 test('todos los JSON crudos se leen sin errores y tienen la estructura esperada', () => {
     for (const folder of fs.readdirSync(RAW)) {
         for (const file of fs.readdirSync(path.join(RAW, folder))) {
-            if (file === 'resultados.json') continue; // fecha cargada a mano
+            if (file === 'resultados.json' || file === 'replay.json' || /_CHOQUES\.json$/i.test(file)) continue; // fecha a mano, repetición, plugin
             const meta = parseSessionFilename(file);
             assert.ok(meta, `nombre inesperado: ${folder}/${file}`);
             const data = readJson(path.join(RAW, folder, file));

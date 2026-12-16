@@ -4,6 +4,10 @@ Sitio estático que publica la clasificación del campeonato. Los resultados sal
 archivos JSON del servidor de Assetto Corsa: posiciones, DNF, pole, vuelta rápida y tiempos.
 Cada push a `main` recalcula todo, corre los tests y publica en GitHub Pages.
 
+## Repeticiones (fechas cargadas a mano)
+
+Si una fecha no tiene los archivos del servidor pero sí la repetición (`.acreplay`), `node scripts/replay.js <archivo.acreplay> "data/raw/<temporada>/<carpeta>"` deja un `replay.json` chico con los tiempos de vuelta de todos (medidos por el cruce de la línea de llegada; los del que grabó son exactos) y los trompos y salidas de pista. El build lo usa para completar la fecha; los puntos siguen siendo los cargados a mano (avisa si el orden no coincide). Los toques entre autos no salen de la repetición. La repetición en sí no se sube al repo.
+
 ## Mapa de choques
 
 Cada carrera con archivos del servidor muestra "💥 Choques en el mapa" si el circuito tiene su dibujo en `assets/tracks/<pista>/` (`map.png` + `map.ini`, sacados de `assettocorsa/content/tracks/<pista>/map.png` y `data/map.ini`; en pistas con variantes, de la carpeta de la variante). El nombre de la carpeta es el `trackId` de la carrera (ej: `magione`, `rt_oulton_park`, `summit_point_main`).

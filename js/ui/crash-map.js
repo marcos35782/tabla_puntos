@@ -11,7 +11,9 @@
         car: { color: '#ef4444', label: 'Auto contra auto' },
         multi: { color: '#ef4444', label: 'Choque múltiple' },
         wall: { color: '#f59e0b', label: 'Contra el muro' },
-        walls: { color: '#f59e0b', label: 'Contra el muro (varios golpes)' }
+        walls: { color: '#f59e0b', label: 'Contra el muro (varios golpes)' },
+        spin: { color: '#a855f7', label: 'Trompo (según la repetición)' },
+        off: { color: '#a855f7', label: 'Salida de pista (según la repetición)' }
     };
 
     let current = null;   // { raceId, sel }
@@ -21,7 +23,12 @@
     }
 
     function points(race) {
-        return (race.incidents || []).map((inc, idx) => ({ inc, idx })).filter(p => Number.isFinite(p.inc.x) && Number.isFinite(p.inc.z));
+        const incs = (race.incidents || []).map((inc, idx) => ({ inc, idx }));
+        // Trompos y salidas de pista de la repetición (fechas cargadas a mano)
+        const n = incs.length;
+        const offs = (race.offs || []).map((o, k) => ({ idx: 1000 + k, inc: { kind: o.kind, x: o.x, z: o.z, speed: o.minSpeed || 0, drivers: [o.driverId],
+            lap: o.lap, lapTo: o.lap, sure: true, exact: true, from: o.ms, contacts: 1, order: n + k + 1 } }));
+        return [...incs, ...offs].filter(p => Number.isFinite(p.inc.x) && Number.isFinite(p.inc.z));
     }
 
     function available(state, race) {
@@ -61,7 +68,7 @@
         <div class="crash-detail" style="--k:${k.color}">
             <div class="flex items-center gap-2 min-w-0">${dots}<b class="truncate">${escapeHTML(who(state, inc))}</b></div>
             <div class="text-xs text-gray-300 mt-1">${k.label} · <b>${inc.speed} km/h</b>${lapText(inc) ? ` · ${lapText(inc)}` : ''}${inc.contacts > 1 ? ` · ${inc.contacts} golpes` : ''}</div>
-            <div class="text-[11px] text-gray-500 mt-0.5">Incidente ${inc.order} de ${race.incidents.length}</div>
+            <div class="text-[11px] text-gray-500 mt-0.5">${inc.kind === 'spin' || inc.kind === 'off' ? `${inc.speed} km/h como mínimo` : `Incidente ${inc.order} de ${race.incidents.length}`}</div>
         </div>`;
     }
 
@@ -88,13 +95,15 @@
         const map = mapOf(state, race);
         const list = points(race);
         const car = list.filter(p => p.inc.kind === 'car' || p.inc.kind === 'multi').length;
-        const wall = list.length - car;
+        const offN = list.filter(p => p.inc.kind === 'spin' || p.inc.kind === 'off').length;
+        const wall = list.length - car - offN;
         const chosen = list.find(p => p.idx === sel) || null;
         return `
         <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-gray-300">
                 <span class="flex items-center gap-1.5 whitespace-nowrap"><i class="crash-key" style="--k:#ef4444"></i>${car} entre autos</span>
-                <span class="flex items-center gap-1.5 whitespace-nowrap"><i class="crash-key" style="--k:#f59e0b"></i>${wall} contra el muro</span>
+                ${offN && !car && !wall ? '' : `<span class="flex items-center gap-1.5 whitespace-nowrap"><i class="crash-key" style="--k:#f59e0b"></i>${wall} contra el muro</span>`}
+                ${offN ? `<span class="flex items-center gap-1.5 whitespace-nowrap"><i class="crash-key" style="--k:#a855f7"></i>${offN} trompos y salidas</span>` : ''}
                 <span class="text-gray-500 whitespace-nowrap">Más grande = más fuerte</span>
             </div>
             <div class="crash-wrap">${svgHTML(map, list, sel, action)}</div>

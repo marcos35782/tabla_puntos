@@ -1,0 +1,304 @@
+{
+ "track": "summit_point_main",
+ "config": "",
+ "hz": 33.333333333333336,
+ "start": 20010,
+ "finish": {
+  "x": 569.4713574727366,
+  "z": 161.1196669896469
+ },
+ "laps": 8,
+ "recordedBy": "GasparTrooper",
+ "model": "ks_mazda_mx5_cup",
+ "cars": [
+  {
+   "name": "GasparTrooper",
+   "skin": "20_gaspar_911",
+   "laps": [
+    105840,
+    90643,
+    88512,
+    87875,
+    86533,
+    87432,
+    87700,
+    86181
+   ],
+   "finishTime": 720710,
+   "offs": []
+  },
+  {
+   "name": "antsaws",
+   "skin": "99_rei_ayanami",
+   "laps": [
+    112312,
+    91916,
+    87394,
+    88170,
+    86006,
+    85016,
+    84826,
+    85545
+   ],
+   "finishTime": 721186,
+   "offs": [
+    {
+     "kind": "off",
+     "lap": 1,
+     "ms": 64530,
+     "x": 149.1,
+     "z": -324.8,
+     "seconds": 4.2,
+     "minSpeed": 42
+    },
+    {
+     "kind": "off",
+     "lap": 2,
+     "ms": 171450,
+     "x": 103,
+     "z": -381.4,
+     "seconds": 3.1,
+     "minSpeed": 48
+    }
+   ]
+  },
+  {
+   "name": "MarKE",
+   "skin": "21_marke_35",
+   "laps": [
+    105231,
+    88965,
+    85880,
+    86330,
+    85562,
+    87321,
+    85885,
+    84609
+   ],
+   "finishTime": 709783,
+   "offs": [
+    {
+     "kind": "off",
+     "lap": 1,
+     "ms": 43920,
+     "x": 364.2,
+     "z": 102.3,
+     "seconds": 0.6,
+     "minSpeed": 67
+    },
+    {
+     "kind": "off",
+     "lap": 2,
+     "ms": 118080,
+     "x": 347.1,
+     "z": 684.3,
+     "seconds": 0.9,
+     "minSpeed": 48
+    }
+   ]
+  },
+  {
+   "name": "stefano",
+   "skin": "23_kiwi_25",
+   "laps": [
+    111862,
+    89277,
+    96562,
+    88988,
+    91001,
+    87956,
+    88615,
+    92174
+   ],
+   "finishTime": 746435,
+   "offs": [
+    {
+     "kind": "off",
+     "lap": 1,
+     "ms": 64350,
+     "x": 143.6,
+     "z": -327.6,
+     "seconds": 3.1,
+     "minSpeed": 36
+    },
+    {
+     "kind": "spin",
+     "lap": 3,
+     "ms": 249930,
+     "x": 146.3,
+     "z": -326.5,
+     "seconds": 2.4,
+     "minSpeed": 14
+    },
+    {
+     "kind": "off",
+     "lap": 5,
+     "ms": 417960,
+     "x": 378.5,
+     "z": 116.4,
+     "seconds": 1.7,
+     "minSpeed": 85
+    }
+   ]
+  },
+  {
+   "name": "Nau",
+   "skin": "26_sexoanal_79",
+   "laps": [
+    115866,
+    126892,
+    98607,
+    96316,
+    94207,
+    91988,
+    127202
+   ],
+   "finishTime": 751077,
+   "offs": [
+    {
+     "kind": "spin",
+     "lap": 1,
+     "ms": 28890,
+     "x": 282.1,
+     "z": 612,
+     "seconds": 7.2,
+     "minSpeed": 1
+    },
+    {
+     "kind": "off",
+     "lap": 1,
+     "ms": 70740,
+     "x": 107.7,
+     "z": -323.9,
+     "seconds": 1.9,
+     "minSpeed": 47
+    },
+    {
+     "kind": "spin",
+     "lap": 2,
+     "ms": 128430,
+     "x": 352.8,
+     "z": 684.4,
+     "seconds": 8.1,
+     "minSpeed": 0
+    },
+    {
+     "kind": "off",
+     "lap": 2,
+     "ms": 195120,
+     "x": 120.5,
+     "z": -328.6,
+     "seconds": 2.3,
+     "minSpeed": 32
+    },
+    {
+     "kind": "spin",
+     "lap": 3,
+     "ms": 293310,
+     "x": 139,
+     "z": -328.5,
+     "seconds": 1.3,
+     "minSpeed": 0
+    },
+    {
+     "kind": "off",
+     "lap": 5,
+     "ms": 483660,
+     "x": 152,
+     "z": -323.3,
+     "seconds": 2.3,
+     "minSpeed": 30
+    },
+    {
+     "kind": "spin",
+     "lap": 7,
+     "ms": 707040,
+     "x": 712.7,
+     "z": -227.5,
+     "seconds": 9.4,
+     "minSpeed": 0
+    }
+   ]
+  },
+  {
+   "name": "Peluca",
+   "skin": "25_Peluca_07",
+   "laps": [
+    114189,
+    98203,
+    90820,
+    91993,
+    101476,
+    91657,
+    92878,
+    91333
+   ],
+   "finishTime": 772548,
+   "offs": [
+    {
+     "kind": "off",
+     "lap": 1,
+     "ms": 60030,
+     "x": 145,
+     "z": -327.5,
+     "seconds": 6.4,
+     "minSpeed": 46
+    },
+    {
+     "kind": "off",
+     "lap": 2,
+     "ms": 161370,
+     "x": 146.6,
+     "z": -326,
+     "seconds": 8.3,
+     "minSpeed": 51
+    },
+    {
+     "kind": "off",
+     "lap": 5,
+     "ms": 442350,
+     "x": 150.9,
+     "z": -323.8,
+     "seconds": 3.2,
+     "minSpeed": 33
+    },
+    {
+     "kind": "off",
+     "lap": 5,
+     "ms": 466020,
+     "x": 243.3,
+     "z": -503.1,
+     "seconds": 4,
+     "minSpeed": 54
+    }
+   ]
+  },
+  {
+   "name": "Bagna",
+   "skin": "24_Bagna_22",
+   "laps": [
+    101590,
+    85958,
+    86700,
+    86490,
+    85346,
+    85293,
+    86859,
+    85206
+   ],
+   "finishTime": 703442,
+   "offs": [
+    {
+     "kind": "off",
+     "lap": 1,
+     "ms": 40500,
+     "x": 390.2,
+     "z": 126.4,
+     "seconds": 2.9,
+     "minSpeed": 74
+    }
+   ]
+  }
+ ],
+ "source": "AC_031226-235002_R_ks_mazda_mx5_cup_summit_point_main_.acreplay"
+}

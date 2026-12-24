@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0d0f14">
+    <meta name="description" content="Tabla de posiciones, carreras, adelantamientos y repeticiones de Liga Austral GT. Página de muestra.">
+    <title>Liga Austral GT • Clasificación</title>
+    <link rel="icon" type="image/png" href="assets/brand/favicon-64.png">
+    <link rel="apple-touch-icon" href="assets/brand/apple-touch-180.png">
+
+    <!-- Fuentes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Titillium+Web:ital,wght@0,600;0,700;0,900;1,700&display=swap" rel="stylesheet">
+
+
+    <!-- Chart.js para el gráfico de evolución -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+
+    <link rel="stylesheet" href="css/tailwind.css?v=570b72cea5">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Liga Austral GT">
+    <meta property="og:locale" content="es_AR">
+    <meta property="og:title" content="Liga Austral GT">
+    <meta property="og:description" content="Tabla de posiciones, carreras, adelantamientos y repeticiones de Liga Austral GT. Página de muestra.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Liga Austral GT">
+    <meta name="twitter:description" content="Tabla de posiciones, carreras, adelantamientos y repeticiones de Liga Austral GT. Página de muestra.">
+    </head>
+<body data-tab="standings" class="min-h-screen flex flex-col antialiased selection:bg-f1-red selection:text-white">
+
+    <div id="toast-container" class="fixed top-4 sm:top-auto sm:bottom-4 right-4 left-4 sm:left-auto z-[60] flex flex-col items-center sm:items-end gap-2 pointer-events-none" aria-live="polite"></div>
+    <div id="modal-root"></div>
+
+    <!-- ============ HEADER ============ -->
+    <header class="site-header sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between py-3 sm:py-4 gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="logo-mark logo-crest" aria-hidden="true">
+                        <img src="assets/brand/escudo-solo-96.png" alt="" width="48" height="48">
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span id="live-badge" class="live-badge"><span class="live-dot"></span><span id="live-badge-text">EN VIVO</span></span>
+                            <span id="season-subtitle-short" class="season-short"></span>
+                            <span id="season-subtitle" class="season-long text-[11px] font-medium text-gray-400 uppercase tracking-widest truncate">Temporada</span>
+                        </div>
+                        <h1 id="championship-title" class="font-racing text-lg sm:text-2xl md:text-3xl font-black uppercase tracking-tight text-white leading-tight line-clamp-2 sm:truncate">Campeonato</h1>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="register-head-btn" type="button" data-action="register-open" class="admin-btn reg-head-btn hidden" aria-label="Registrarme como piloto">
+                        <span class="reg-head-flag" aria-hidden="true">🏁</span><span class="reg-head-text">Registrarme</span>
+                    </button>
+                    <button id="admin-toggle-btn" type="button" data-action="admin-toggle" aria-pressed="false" aria-label="Admin" class="admin-btn admin-toggle shrink-0">
+                        <span id="admin-lock-icon" class="text-f1-red"></span>
+                        <span id="admin-btn-text">Admin</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="checker-strip" aria-hidden="true"></div>
+    </header>
+
+    <!-- ============ CONTENIDO ============ -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 sm:space-y-6">
+
+        <!-- Pestañas -->
+        <div class="tabs-bar" id="tabs-bar"><nav class="tabs" role="tablist" aria-label="Secciones">
+            <button type="button" id="tab-btn-standings" data-action="tab" data-tab="standings" role="tab" class="tab-btn">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                Clasificación
+            </button>
+            <button type="button" id="tab-btn-grid" data-action="tab" data-tab="grid" role="tab" class="tab-btn">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                Parrilla
+            </button>
+            <button type="button" id="tab-btn-history" data-action="tab" data-tab="history" role="tab" class="tab-btn">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/></svg>
+                Carreras <span id="races-count-badge" class="tab-count">0</span>
+            </button>
+            <button type="button" id="tab-btn-chart" data-action="tab" data-tab="chart" role="tab" class="tab-btn">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+                Evolución
+            </button>
+            <button type="button" id="tab-btn-stats" data-action="tab" data-tab="stats" role="tab" class="tab-btn">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                Estadísticas
+            </button>
+            <button type="button" id="tab-btn-seasons" data-action="tab" data-tab="seasons" role="tab" class="tab-btn">
+                <svg class="w-4 h-4 text-f1-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                Salón de la Fama <span id="seasons-count-badge" class="tab-count tab-count-gold">0</span>
+            </button>
+            <button type="button" id="tab-btn-rules" data-action="tab" data-tab="rules" role="tab" class="tab-btn">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.25v13m0-13C10.8 5.5 9.2 5 7.5 5S4.2 5.5 3 6.25v13C4.2 18.5 5.8 18 7.5 18s3.3.5 4.5 1.25m0-13C13.2 5.5 14.8 5 16.5 5s3.3.5 4.5 1.25v13C19.8 18.5 18.2 18 16.5 18s-3.3.5-4.5 1.25"/></svg>
+                Reglamento
+            </button>
+        </nav></div>
+
+        <!-- Banner de la temporada (los textos los completa standings.js) -->
+        <section class="season-hero home-only" aria-label="Temporada">
+            <picture>
+                <source media="(max-width: 640px)" srcset="assets/brand/banner-m.webp">
+                <img src="assets/brand/banner.webp" alt="" class="season-hero-img" fetchpriority="high">
+            </picture>
+            <div class="season-hero-text" id="season-hero-text"></div>
+        </section>
+
+        <!-- KPIs -->
+        <section id="kpis" class="home-only grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="Resumen del campeonato">
+            <div class="kpi kpi-gold">
+                <div class="kpi-head"><span id="kpi-leader-label">Líder</span><span class="kpi-icon">🏆</span></div>
+                <div id="kpi-leader-name" class="kpi-value">-</div>
+                <div id="kpi-leader-sub" class="kpi-sub text-f1-gold">-</div>
+            </div>
+            <div class="kpi kpi-purple">
+                <div class="kpi-head"><span>Rey de la VR</span><span class="kpi-icon">⏱</span></div>
+                <div id="kpi-fl-name" class="kpi-value">-</div>
+                <div id="kpi-fl-sub" class="kpi-sub text-purple-400">-</div>
+            </div>
+            <div class="kpi kpi-red">
+                <div class="kpi-head"><span>Más victorias</span><span class="kpi-icon">🥇</span></div>
+                <div id="kpi-wins-name" class="kpi-value">-</div>
+                <div id="kpi-wins-sub" class="kpi-sub text-red-400">-</div>
+            </div>
+            <div class="kpi kpi-green">
+                <div class="kpi-head"><span>Última fecha</span><span class="kpi-icon">📍</span></div>
+                <div id="kpi-last-circuit" class="kpi-value">-</div>
+                <div id="kpi-last-winner" class="kpi-sub text-emerald-400">-</div>
+            </div>
+        </section>
+
+        <!-- Calendario de la temporada (tira; lo completa js/ui/calendar.js) -->
+        <div id="season-calendar-strip" class="home-only"></div>
+
+        <!-- Panel de administración (lo completa js/ui/admin.js) -->
+        <section id="admin-panel" class="admin-panel hidden" aria-label="Panel de administración"></section>
+
+        <!-- Vista 1: Clasificación -->
+        <section id="view-standings" class="space-y-4" role="tabpanel">
+            <div id="champion-banner"></div>
+            <div id="podium" class="hidden"></div>
+            <div id="share-last"></div>
+            <div class="seg" role="group" aria-label="Tipo de tabla">
+                <button type="button" data-action="standings-mode" data-mode="drivers" class="seg-btn">Pilotos</button>
+                <button type="button" data-action="standings-mode" data-mode="constructors" class="seg-btn">Constructores</button>
+            </div>
+            <div id="standings-content"></div>
+        </section>
+
+        <!-- Vista: Parrilla (autos y pilotos) -->
+        <section id="view-grid" class="hidden" role="tabpanel">
+            <div id="grid-toolbar" class="flex justify-end mb-4"></div>
+            <div id="grid-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- Vista 2: Carreras -->
+        <section id="view-history" class="hidden" role="tabpanel">
+            <div id="races-history-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- Vista 3: Evolución -->
+        <section id="view-chart" class="hidden" role="tabpanel">
+            <div class="card p-4 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="font-racing text-xl font-bold uppercase text-white">Evolución del campeonato</h3>
+                        <p class="text-xs text-gray-400">Tocá un nombre de la leyenda para ocultarlo o mostrarlo</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="seg" role="group" aria-label="Tipo de gráfico">
+                            <button type="button" data-action="chart-mode" data-mode="points" class="seg-btn">Puntos</button>
+                            <button type="button" data-action="chart-mode" data-mode="position" class="seg-btn">Posición</button>
+                        </div>
+                        <div class="seg"><button type="button" id="chart-top-toggle" data-action="chart-top" class="seg-btn">Top 5</button></div>
+                    </div>
+                </div>
+                <div id="chart-wrap" class="relative w-full h-[340px] sm:h-[440px]">
+                    <canvas id="points-chart" aria-label="Gráfico de evolución de puntos" role="img"></canvas>
+                </div>
+                <div id="chart-empty" class="hidden py-16 text-center text-sm text-gray-400"></div>
+            </div>
+        </section>
+
+        <!-- Vista 4: Estadísticas -->
+        <section id="view-stats" class="hidden space-y-6" role="tabpanel">
+            <div id="stats-awards-card" class="card p-4 sm:p-6 space-y-4 hidden">
+                <div>
+                    <h3 class="font-racing text-xl font-bold uppercase text-white">🏅 Premios de la temporada</h3>
+                    <p class="text-xs text-gray-400">Los que se destacaron en algo. Choques y remontadas salen de las carreras con archivos de Assetto Corsa (las cargadas a mano no los tienen).</p>
+                </div>
+                <div id="stats-awards"></div>
+            </div>
+            <p id="stats-waiting" class="stats-waiting">Cuando se corra la primera fecha, acá aparecen quién puede ser campeón, el cara a cara y las remontadas de esta temporada.</p>
+            <div class="needs-races card p-4 sm:p-6 space-y-4">
+                <div>
+                    <h3 class="font-racing text-xl font-bold uppercase text-white">¿Quién puede ser campeón?</h3>
+                    <p class="text-xs text-gray-400">Lo que necesita cada piloto según las fechas que faltan.</p>
+                </div>
+                <div id="stats-champion"></div>
+            </div>
+            <div class="needs-races card p-4 sm:p-6 space-y-4">
+                <div>
+                    <h3 class="font-racing text-xl font-bold uppercase text-white">Cara a cara</h3>
+                    <p class="text-xs text-gray-400">Elegí dos pilotos: quién terminó adelante, quién clasificó mejor y quién hizo la vuelta más rápida en cada carrera.</p>
+                </div>
+                <div id="stats-h2h"></div>
+            </div>
+            <div class="needs-races card p-4 sm:p-6 space-y-4">
+                <div>
+                    <h3 class="font-racing text-xl font-bold uppercase text-white">Remontadas</h3>
+                    <p class="text-xs text-gray-400">Posiciones ganadas entre la largada (orden de la clasificación) y la llegada. Los abandonos no cuentan.</p>
+                </div>
+                <div id="stats-comebacks"></div>
+            </div>
+            <div class="card p-4 sm:p-6 space-y-4">
+                <div>
+                    <h3 class="font-racing text-xl font-bold uppercase text-white">⚔ Adelantamientos</h3>
+                    <p class="text-xs text-gray-400">Pasadas reales en pista, sacadas del recorrido de cada carrera.</p>
+                </div>
+                <div id="stats-overtakes" class="space-y-3"></div>
+            </div>
+            <div class="card p-4 sm:p-6 space-y-4">
+                <div>
+                    <h3 class="font-racing text-xl font-bold uppercase text-white">Récords de pista</h3>
+                    <p class="text-xs text-gray-400">La vuelta más rápida de cada circuito, en carrera (sin cortes de pista) y en clasificación. Incluye temporadas anteriores.</p>
+                </div>
+                <div id="stats-records"></div>
+            </div>
+        </section>
+
+        <!-- Vista 5: Salón de la Fama -->
+        <section id="view-seasons" class="hidden" role="tabpanel">
+            <div id="past-seasons-container" class="space-y-4"></div>
+        </section>
+
+        <!-- Vista 6: Reglamento -->
+        <section id="view-rules" class="hidden" role="tabpanel">
+            <div id="rules-container"></div>
+        </section>
+    </main>
+
+    <!-- ============ FOOTER ============ -->
+    <footer class="border-t border-f1-border bg-f1-card/40 py-5 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
+            <div class="flex items-center gap-2">
+                <span id="data-source-dot" class="w-2 h-2 rounded-full bg-sky-400"></span>
+                <span id="data-source-label">Cargando…</span>
+            </div>
+            <div>Liga Austral GT • <span id="app-version"></span></div>
+        </div>
+    </footer>
+
+    <!-- Datos oficiales opcionales: si existe data/tournament.js, se usa como fuente principal -->
+    <script src="data/tournament.js?v=570b72cea5" onerror="this.remove()"></script>
+
+    <!-- Núcleo (sin DOM) -->
+    <script src="js/core/utils.js?v=570b72cea5"></script>
+    <script src="js/core/sha256.js?v=570b72cea5"></script>
+    <script src="js/core/config.js?v=570b72cea5"></script>
+    <script src="js/core/scoring.js?v=570b72cea5"></script>
+    <script src="js/core/store.js?v=570b72cea5"></script>
+    <script src="js/core/github.js?v=570b72cea5"></script>
+    <script src="js/core/stats.js?v=570b72cea5"></script>
+    <script src="js/core/cutout.js?v=570b72cea5"></script>
+
+    <!-- Interfaz -->
+    <script src="js/ui/dom.js?v=570b72cea5"></script>
+    <script src="js/ui/components.js?v=570b72cea5"></script>
+    <script src="js/ui/me.js?v=570b72cea5"></script>
+    <script src="js/ui/standings.js?v=570b72cea5"></script>
+    <script src="js/ui/driver-modal.js?v=570b72cea5"></script>
+    <script src="js/ui/history.js?v=570b72cea5"></script>
+    <script src="js/ui/pace.js?v=570b72cea5"></script>
+    <script src="js/ui/share-image.js?v=570b72cea5"></script>
+    <script src="js/ui/standings-image.js?v=570b72cea5"></script>
+    <script src="js/ui/garage.js?v=570b72cea5"></script>
+    <script src="js/ui/cards.js?v=570b72cea5"></script>
+    <script src="js/ui/car-upload.js?v=570b72cea5"></script>
+    <script src="js/ui/season-image.js?v=570b72cea5"></script>
+    <script src="js/ui/stats-view.js?v=570b72cea5"></script>
+    <script src="js/ui/chart.js?v=570b72cea5"></script>
+    <script src="js/ui/seasons.js?v=570b72cea5"></script>
+    <script src="js/ui/rules.js?v=570b72cea5"></script>
+    <script src="js/ui/race-form.js?v=570b72cea5"></script>
+    <script src="js/ui/admin.js?v=570b72cea5"></script>
+    <script src="js/ui/github-panel.js?v=570b72cea5"></script>
+    <script src="js/ui/steward.js?v=570b72cea5"></script>
+    <script src="js/ui/calculator.js?v=570b72cea5"></script>
+    <script src="js/ui/fx.js?v=570b72cea5"></script>
+    <script src="js/ui/wrapped.js?v=570b72cea5"></script>
+    <script src="js/ui/crash-map.js?v=570b72cea5"></script>
+    <script src="js/ui/calendar.js?v=570b72cea5"></script>
+    <script src="js/ui/race-tv.js?v=570b72cea5"></script>
+    <script src="js/ui/race-player.js?v=570b72cea5"></script>
+    <script src="js/ui/overtakes.js?v=570b72cea5"></script>
+    <script src="js/ui/register.js?v=570b72cea5"></script>
+    <script src="js/ui/unsaved.js?v=570b72cea5"></script>
+    <script src="js/ui/updates.js?v=570b72cea5"></script>
+    <script src="js/ui/nav.js?v=570b72cea5"></script>
+
+    <!-- Arranque -->
+    <script src="js/app.js?v=570b72cea5"></script>
+</body>
+</html>
